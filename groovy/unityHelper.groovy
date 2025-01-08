@@ -48,44 +48,44 @@ def getUnityExecutable(workspace, projectDir) {
 def runUnityTests(unityExecutable, reportDir, projectDir, testType, enableReporting, deploymentBuild) {
     def logFile = "${reportDir}/test_results/${testType}-tests.log"
     
-    def getReportSettings = { reportDir, testType, enableReporting ->
-        if (enableReporting) {
+    def getReportSettings = { rDir, tType, eReporting ->
+        if (eReporting) {
             return """ \
-            -testResults ${reportDir}/test_results/${testType}-results.xml \
+            -testResults ${rDir}/test_results/${tType}-results.xml \
             -debugCodeOptimization \
             -enableCodeCoverage \
-            -coverageResultsPath ${REPORT_DIR}/coverage_results \
+            -coverageResultsPath ${rDir}/coverage_results \
             -coverageOptions useProjectSettings"""
         } else {
             return """ \
-            -testResults ${reportDir}/test_results/${testType}-results.xml \
+            -testResults ${rDir}/test_results/${tType}-results.xml \
             -debugCodeOptimization"""
         }
     }
 
-    def getFlags = { projectDir, testType, logFile, reportSettings ->
-        def flags = "-projectPath ${projectDir} \
+    def getFlags = { pDir, tType, lFile, rSettings ->
+        def flags = "-projectPath ${pDir} \
             -batchmode \
-            -testPlatform ${testType} \
+            -testPlatform ${tType} \
             -runTests \
-            -logFile ${logFile}${reportSettings}"
+            -logFile ${lFile}${rSettings}"
 
-        if (testType == "EditMode") {
+        if (tType == "EditMode") {
             flags += " -nographics"
-        } else if (testType == "PlayMode") {
+        } else if (tType == "PlayMode") {
             flags += " -testCategory BuildServer"
         }
         return flags
     }
 
-    def handleExitCode = { exitCode, deploymentBuild ->
-        if (exitCode != 0) {
-            if (deploymentBuild) {
-                error("Test failed with exit code ${exitCode}. Check the log file for more details.")
-                sh "exit ${exitCode}"
+    def handleExitCode = { eCode, dBuild ->
+        if (eCode != 0) {
+            if (dBuild) {
+                error("Test failed with exit code ${eCode}. Check the log file for more details.")
+                sh "exit ${eCode}"
             }
             catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
-                error("Test failed with exit code ${exitCode}. Check the log file for more details.")
+                error("Test failed with exit code ${eCode}. Check the log file for more details.")
             }
         }
     }
@@ -98,12 +98,13 @@ def runUnityTests(unityExecutable, reportDir, projectDir, testType, enableReport
         exitCode = sh(script: """${unityExecutable} ${flags}""", returnStatus: true)
     }
     else if (testType == "PlayMode") {
-        exitCode = sh(script: """${unityExecutable} ${flags}""", returnStatus: true)
         unityExecutable = "/usr/bin/xvfb-run -a ${unityExecutable}"
+        exitCode = sh(script: """${unityExecutable} ${flags}""", returnStatus: true)
     }
 
     handleExitCode(exitCode, deploymentBuild)
 }
+
 
 // Converts a Unity test result XML file to an HTML file.
 def convertTestResultsToHtml(reportDir, testType) {
