@@ -135,20 +135,20 @@ pipeline {
         // }
         // Runs the project's EditMode tests, and then generates a test report and a code coverage report.
         // Sends the test results to Bitbucket once the tests complete.
-        // stage('EditMode Tests') {
-        //     steps {
-        //         dir ("${REPORT_DIR}") {
-        //             sh "mkdir -p test_results"
-        //             sh "mkdir -p coverage_results"
-        //         }
-        //         echo "Running EditMode tests..."
-        //         dir ("${PROJECT_DIR}") {
-        //             script {
-        //                 unityUtil.runUnityTests(UNITY_EXECUTABLE, REPORT_DIR, PROJECT_DIR, editMode, true, false)
-        //             }
-        //         }
-        //     }
-        // }
+        stage('EditMode Tests') {
+            steps {
+                dir ("${REPORT_DIR}") {
+                    sh "mkdir -p test_results"
+                    sh "mkdir -p coverage_results"
+                }
+                echo "Running EditMode tests..."
+                dir ("${PROJECT_DIR}") {
+                    script {
+                        unityUtil.runUnityTests(UNITY_EXECUTABLE, REPORT_DIR, PROJECT_DIR, editMode, true, false)
+                    }
+                }
+            }
+        }
         // Runs the project's PlayMode tests, and then generates a code coverage report.
         // PlayMode tests need to be run once in the editor to generate the overall coverage report.
         stage('PlayMode Tests in Editor') {
