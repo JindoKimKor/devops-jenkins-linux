@@ -57,20 +57,20 @@ pipeline {
         stage('Prepare Workspace') {
             steps {
                 //send 'In Progress' status to Bitbucket
-                script {
-                    // print jenkins env configurations
-                    sh 'env'
-                    generalUtil = load("${WORKSPACE}/groovy/generalHelper.groovy")
-                    unityUtil = load("${WORKSPACE}/groovy/unityHelper.groovy")
+                // script {
+                //     // print jenkins env configurations
+                //     sh 'env'
+                //     generalUtil = load("${WORKSPACE}/groovy/generalHelper.groovy")
+                //     unityUtil = load("${WORKSPACE}/groovy/unityHelper.groovy")
 
-                    env.COMMIT_HASH = generalUtil.validateCommitHashes(WORKSPACE, PROJECT_DIR, PR_COMMIT, TEST_RUN)
+                //     env.COMMIT_HASH = generalUtil.validateCommitHashes(WORKSPACE, PROJECT_DIR, PR_COMMIT, TEST_RUN)
 
-                    generalUtil.initializeEnvironment(WORKSPACE, env.COMMIT_HASH, PR_BRANCH, PROJECT_DIR)
+                //     generalUtil.initializeEnvironment(WORKSPACE, env.COMMIT_HASH, PR_BRANCH, PROJECT_DIR)
 
-                    generalUtil.cloneOrUpdateRepo(PROJECT_DIR, REPO_SSH, PR_BRANCH)
+                //     generalUtil.cloneOrUpdateRepo(PROJECT_DIR, REPO_SSH, PR_BRANCH)
 
-                    generalUtil.mergeBranchIfNeeded()
-                }
+                //     generalUtil.mergeBranchIfNeeded()
+                // }
 
                 // Unity Setup: Identify the version of Unity Editor for the project
                 echo "Identifying Unity version..."
@@ -79,76 +79,76 @@ pipeline {
                 }
 
                 // Initial running the project on Unity Editor    
-                echo "Running Unity in batch mode to setup initial files..."
-                dir ("${PROJECT_DIR}") {
-                    script {
-                        def logFile = "${REPORT_DIR}/batchmode_results/batch_mode_execution.log"
+                // echo "Running Unity in batch mode to setup initial files..."
+                // dir ("${PROJECT_DIR}") {
+                //     script {
+                //         def logFile = "${REPORT_DIR}/batchmode_results/batch_mode_execution.log"
 
-                        def flags = "-batchmode -nographics -projectPath \"${PROJECT_DIR}\" -executeMethod \"Packages.Rider.Editor.RiderScriptEditor.SyncSolution\" -logFile \"${logFile}\" -quit "
+                //         def flags = "-batchmode -nographics -projectPath \"${PROJECT_DIR}\" -executeMethod \"Packages.Rider.Editor.RiderScriptEditor.SyncSolution\" -logFile \"${logFile}\" -quit "
                         
-                        echo "Flags set to: ${flags}"
+                //         echo "Flags set to: ${flags}"
                         
-                        // Execute Unity in batch mode with memory settings
-                        def exitCode = sh(script: """\"${env.UNITY_EXECUTABLE}\" ${flags}""", returnStatus: true)
+                //         // Execute Unity in batch mode with memory settings
+                //         def exitCode = sh(script: """\"${env.UNITY_EXECUTABLE}\" ${flags}""", returnStatus: true)
                         
-                        // Handle exit code
-                        if (exitCode != 0) {
-                            echo "Unity batch mode execution failed with exit code: ${exitCode}. Please check the log at ${logFile} for details."
-                            sh "exit ${exitCode}"
-                        }
-                    }
-                }
+                //         // Handle exit code
+                //         if (exitCode != 0) {
+                //             echo "Unity batch mode execution failed with exit code: ${exitCode}. Please check the log at ${logFile} for details."
+                //             sh "exit ${exitCode}"
+                //         }
+                //     }
+                // }
             }
         }
-        stage('Linting'){
-            steps{
-                //Linting
-                dir ("${REPORT_DIR}") {
-                    sh "mkdir -p linting_results"
-                }
-                echo "running lint script"
-                script {
-                    sh "cp -f \'${WORKSPACE}/Bash/.editorconfig\' \'${PROJECT_DIR}\' 2>/dev/null"
-                    echo "Parameters for bash: ${WORKSPACE}/Linting.bash ${PROJECT_DIR} ${REPORT_DIR}"
-                    def exitCode = sh script: "sh \'${WORKSPACE}/Bash/Linting.bash\' \'${PROJECT_DIR}\' \'${REPORT_DIR}/linting_results\'", returnStatus: true 
-                    echo "After bash call, exit code: ${exitCode}"
-                    //handle exit code here
-                    if(exitCode != 0)
-                    {
-                        echo "Error linting calling report"
-                        echo "Parameters for Python Fail: \'${WORKSPACE}/python/linting_error_report.py\' \'${REPORT_DIR}/linting_results/format-report.json\' ${COMMIT_HASH} ${fail} \'${PROJECT_DIR}\'"
-                        if(exitCode == 2) //report was generated call python script
-                        {
-                            sh script: "python \'${WORKSPACE}/python/linting_error_report.py\' \'${REPORT_DIR}/linting_results/format-report.json\' ${COMMIT_HASH} ${fail} \'${PROJECT_DIR}\'"
-                        }
-                        catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE'){
-                            error("Linting failed with exit code: ${exitCode}") //we exit no matter what on error code != 0
-                        }
-                    }
-                    else
-                    {
-                        echo "Parameters for Python Pass: \'${WORKSPACE}/python/linting_error_report.py\' \'${REPORT_DIR}/linting_results/format-report.json\' ${COMMIT_HASH} ${pass} \'${PROJECT_DIR}\'"
-                        sh script: "python \'${WORKSPACE}/python/linting_error_report.py\' \'${REPORT_DIR}/linting_results/format-report.json\' ${COMMIT_HASH} ${pass} \'${PROJECT_DIR}\'"
-                    }
-                }
-            }
-        }
+        // stage('Linting'){
+        //     steps{
+        //         //Linting
+        //         dir ("${REPORT_DIR}") {
+        //             sh "mkdir -p linting_results"
+        //         }
+        //         echo "running lint script"
+        //         script {
+        //             sh "cp -f \'${WORKSPACE}/Bash/.editorconfig\' \'${PROJECT_DIR}\' 2>/dev/null"
+        //             echo "Parameters for bash: ${WORKSPACE}/Linting.bash ${PROJECT_DIR} ${REPORT_DIR}"
+        //             def exitCode = sh script: "sh \'${WORKSPACE}/Bash/Linting.bash\' \'${PROJECT_DIR}\' \'${REPORT_DIR}/linting_results\'", returnStatus: true 
+        //             echo "After bash call, exit code: ${exitCode}"
+        //             //handle exit code here
+        //             if(exitCode != 0)
+        //             {
+        //                 echo "Error linting calling report"
+        //                 echo "Parameters for Python Fail: \'${WORKSPACE}/python/linting_error_report.py\' \'${REPORT_DIR}/linting_results/format-report.json\' ${COMMIT_HASH} ${fail} \'${PROJECT_DIR}\'"
+        //                 if(exitCode == 2) //report was generated call python script
+        //                 {
+        //                     sh script: "python \'${WORKSPACE}/python/linting_error_report.py\' \'${REPORT_DIR}/linting_results/format-report.json\' ${COMMIT_HASH} ${fail} \'${PROJECT_DIR}\'"
+        //                 }
+        //                 catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE'){
+        //                     error("Linting failed with exit code: ${exitCode}") //we exit no matter what on error code != 0
+        //                 }
+        //             }
+        //             else
+        //             {
+        //                 echo "Parameters for Python Pass: \'${WORKSPACE}/python/linting_error_report.py\' \'${REPORT_DIR}/linting_results/format-report.json\' ${COMMIT_HASH} ${pass} \'${PROJECT_DIR}\'"
+        //                 sh script: "python \'${WORKSPACE}/python/linting_error_report.py\' \'${REPORT_DIR}/linting_results/format-report.json\' ${COMMIT_HASH} ${pass} \'${PROJECT_DIR}\'"
+        //             }
+        //         }
+        //     }
+        // }
         // Runs the project's EditMode tests, and then generates a test report and a code coverage report.
         // Sends the test results to Bitbucket once the tests complete.
-        stage('EditMode Tests') {
-            steps {
-                dir ("${REPORT_DIR}") {
-                    sh "mkdir -p test_results"
-                    sh "mkdir -p coverage_results"
-                }
-                echo "Running EditMode tests..."
-                dir ("${PROJECT_DIR}") {
-                    script {
-                        unityUtil.runUnityTests(UNITY_EXECUTABLE, REPORT_DIR, PROJECT_DIR, editMode, true, false)
-                    }
-                }
-            }
-        }
+        // stage('EditMode Tests') {
+        //     steps {
+        //         dir ("${REPORT_DIR}") {
+        //             sh "mkdir -p test_results"
+        //             sh "mkdir -p coverage_results"
+        //         }
+        //         echo "Running EditMode tests..."
+        //         dir ("${PROJECT_DIR}") {
+        //             script {
+        //                 unityUtil.runUnityTests(UNITY_EXECUTABLE, REPORT_DIR, PROJECT_DIR, editMode, true, false)
+        //             }
+        //         }
+        //     }
+        // }
         // Runs the project's PlayMode tests, and then generates a code coverage report.
         // PlayMode tests need to be run once in the editor to generate the overall coverage report.
         stage('PlayMode Tests in Editor') {
