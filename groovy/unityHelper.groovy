@@ -46,58 +46,63 @@ def getUnityExecutable(workspace, projectDir) {
 
 // Runs a Unity project's tests of a specified type, while also allowing optional code coverage and test reporting.
 def runUnityTests(unityExecutable, reportDir, projectDir, testType, enableReporting, deploymentBuild) {
-    //setup for commands/executable
- 
     def logFile = "${reportDir}/test_results/${testType}-tests.log"
- 
-    def reportSettings = ""
     
-    if(enableReporting){
-        reportSettings = """ \
-        -testResults \"${reportDir}/test_results/${testType}-results.xml\" \
-        -debugCodeOptimization \
-        -enableCodeCoverage \
-        -coverageResultsPath \"${REPORT_DIR}/coverage_results\" \
-        -coverageOptions \"useProjectSettings\""""
-    }else{
-        reportSettings = """ \
-        -testResults \"${reportDir}/test_results/${testType}-results.xml\" \
-        -debugCodeOptimization"""
-    }
- 
-    def flags = "-projectPath \"${projectDir}\" \
-        -batchmode \
-        -testPlatform ${testType} \
-        -runTests \
-        -logFile \"${logFile}\"${reportSettings}"
-
-    // Allows only PlayMode to run with graphics enabled
-    if(testType == "EditMode"){
-        flags += " -nographics"
+    def getReportSettings = { reportDir, testType, enableReporting ->
+        if (enableReporting) {
+            return """ \
+            -testResults ${reportDir}/test_results/${testType}-results.xml \
+            -debugCodeOptimization \
+            -enableCodeCoverage \
+            -coverageResultsPath ${REPORT_DIR}/coverage_results \
+            -coverageOptions useProjectSettings"""
+        } else {
+            return """ \
+            -testResults ${reportDir}/test_results/${testType}-results.xml \
+            -debugCodeOptimization"""
+        }
     }
 
-    if(testType == "PlayMode"){
-        flags += " -testCategory BuildServer"
+    def getFlags = { projectDir, testType, logFile, reportSettings ->
+        def flags = "-projectPath ${projectDir} \
+            -batchmode \
+            -testPlatform ${testType} \
+            -runTests \
+            -logFile ${logFile}${reportSettings}"
+
+        if (testType == "EditMode") {
+            flags += " -nographics"
+        } else if (testType == "PlayMode") {
+            flags += " -testCategory BuildServer"
+        }
+        return flags
+    }
+
+    def handleExitCode = { exitCode, deploymentBuild ->
+        if (exitCode != 0) {
+            if (deploymentBuild) {
+                error("Test failed with exit code ${exitCode}. Check the log file for more details.")
+                sh "exit ${exitCode}"
+            }
+            catchError(buildResult: 'FAILURE', stageResult: 'FAILURE') {
+                error("Test failed with exit code ${exitCode}. Check the log file for more details.")
+            }
+        }
+    }
+
+    def reportSettings = getReportSettings(reportDir, testType, enableReporting)
+    def flags = getFlags(projectDir, testType, logFile, reportSettings)
+
+    def exitCode = "";
+    if (testType == "EditMode") {
+        exitCode = sh(script: """${unityExecutable} ${flags}""", returnStatus: true)
+    }
+    else if (testType == "PlayMode") {
+        exitCode = sh(script: """${unityExecutable} ${flags}""", returnStatus: true)
         unityExecutable = "/usr/bin/xvfb-run -a ${unityExecutable}"
     }
-    echo "------------------------------------------------"
-    echo "Unity Executable: ${unityExecutable}"
-    echo "------------------------------------------------"
-    echo "Flags set to: ${flags}"
-    echo "------------------------------------------------"
 
-    def exitCode = sh (script: """\"${unityExecutable}\" \
-        ${flags}""", returnStatus: true)
-
-    if ((exitCode != 0)) {
-        if(deploymentBuild){
-            error("Test failed with exit code ${exitCode}. Check the log file for more details.")
-            sh "exit ${exitCode}"
-        }
-        catchError(buildResult: 'FAILURE', stageResult: 'FAILURE'){
-            error("Test failed with exit code ${exitCode}. Check the log file for more details.")
-        }
-    }
+    handleExitCode(exitCode, deploymentBuild)
 }
 
 // Converts a Unity test result XML file to an HTML file.
