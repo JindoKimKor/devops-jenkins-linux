@@ -68,6 +68,7 @@ pipeline {
                     generalUtil = load("${WORKSPACE}/groovy/generalHelper.groovy")
                     jsUtil = load("${WORKSPACE}/groovy/jsHelper.groovy")
 
+                    echo "checking if project directory exists"
                     if (!fileExists("${PROJECT_DIR}")) {
                         echo "First time running pipeline. Cloning main branch..."
                         sh "git clone ${REPO_SSH} \"${PROJECT_DIR}\""
