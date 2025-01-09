@@ -67,6 +67,12 @@ pipeline {
                     sh 'env'
                     generalUtil = load("${WORKSPACE}/groovy/generalHelper.groovy")
                     jsUtil = load("${WORKSPACE}/groovy/jsHelper.groovy")
+
+                    if (!fileExists("${PROJECT_DIR}")) {
+                        echo "First time running pipeline. Cloning main branch..."
+                        sh "git clone ${REPO_SSH} \"${PROJECT_DIR}\""
+                    }
+
                     echo "validating commit hashes"
                     env.COMMIT_HASH = generalUtil.validateCommitHashes(WORKSPACE, PROJECT_DIR, PR_COMMIT, TEST_RUN)
                     echo env.COMMIT_HASH
