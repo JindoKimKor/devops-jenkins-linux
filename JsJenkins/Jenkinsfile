@@ -41,7 +41,7 @@ pipeline {
 
     environment {
         CI_PIPELINE = "true"
-        PROJECT_DIR = "${WORKSPACE}\\JS_Project" 
+        PROJECT_DIR = "${WORKSPACE}/JS_Project" 
         REPORT_DIR = "${WORKSPACE}/PRJob/${PR_BRANCH}/Build_${BUILD_NUMBER}"
         JOB_REPO = "${PR_REPO_HTML}"
         BITBUCKET_ACCESS_TOKEN = credentials('bitbucket-access-token')
@@ -67,12 +67,6 @@ pipeline {
                     sh 'env'
                     generalUtil = load("${WORKSPACE}/groovy/generalHelper.groovy")
                     jsUtil = load("${WORKSPACE}/groovy/jsHelper.groovy")
-
-                    echo "checking if project directory exists"
-                    if (!fileExists("${PROJECT_DIR}")) {
-                        echo "First time running pipeline. Cloning main branch..."
-                        sh "git clone ${REPO_SSH} \"${PROJECT_DIR}\""
-                    }
 
                     echo "validating commit hashes"
                     env.COMMIT_HASH = generalUtil.validateCommitHashes(WORKSPACE, PROJECT_DIR, PR_COMMIT, TEST_RUN)
