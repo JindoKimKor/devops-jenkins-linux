@@ -7,23 +7,25 @@ def cloneOrUpdateRepo(String projectDir, String repoSsh, String branch) {
     }
 
     echo "Checking if the project directory exists..."
-    if (!new File(projectDir).exists()) {
+    def projectExists = sh(script: "test -d \"${projectDir}\" && echo exists || echo missing", returnStdout: true).trim() == "exists"
+
+    if (!projectExists) {
         echo "Cloning repository..."
         sh "git clone ${repoSsh} \"${projectDir}\""
     } else {
-        if (new File("${projectDir}/.git").exists()) {
+        def isGitRepo = sh(script: "test -d \"${projectDir}/.git\" && echo git || echo invalid", returnStdout: true).trim() == "git"
+        if (isGitRepo) {
             echo "Project already exists. Fetching latest changes..."
             dir(projectDir) {
                 echo "Current branch before checkout:"
                 sh "git branch --show-current"
 
                 // Remove lock file if it exists
-                sh "rm -f '.git/index.lock'"
+                sh "rm -f .git/index.lock"
                 sh "git fetch origin"
 
-                // Check if the branch exist or not
-                // And then check out to the PR branch
-                checkoutBranch(projectDir, branch);
+                // Check if the branch exists and check it out
+                checkoutBranch(branch)
 
                 echo "Current branch after checkout:"
                 sh "git branch --show-current"
@@ -32,7 +34,7 @@ def cloneOrUpdateRepo(String projectDir, String repoSsh, String branch) {
             }
         } else {
             echo "Invalid git repository. Cleaning up and cloning afresh..."
-            sh "rm -rf '${projectDir}'"
+            sh "rm -rf \"${projectDir}\""
             sh "git clone ${repoSsh} \"${projectDir}\""
         }
     }
