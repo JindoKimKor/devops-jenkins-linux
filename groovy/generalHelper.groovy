@@ -8,6 +8,7 @@ def cloneOrUpdateRepo(String projectDir, String repoSsh, String branch) {
 
     echo "Checking if the project directory exists..."
     def projectExists = sh(script: "test -d \"${projectDir}\" && echo exists || echo missing", returnStdout: true).trim() == "exists"
+    echo "Project exists: ${projectExists}"
 
     if (!projectExists) {
         echo "Cloning repository..."
