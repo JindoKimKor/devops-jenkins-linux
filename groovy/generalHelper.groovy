@@ -7,14 +7,14 @@ def cloneOrUpdateRepo(String projectDir, String repoSsh, String branch) {
     }
 
     echo "Checking if the project directory exists..."
-    def projectExists = sh(script: "test -d \"${projectDir}\" && echo exists || echo missing", returnStdout: true).trim() == "exists"
+    def projectExists = fileExists("${projectDir}")
     echo "Project exists: ${projectExists}"
 
     if (!projectExists) {
         echo "Cloning repository..."
         sh "git clone ${repoSsh} \"${projectDir}\""
     } else {
-        def isGitRepo = sh(script: "test -d \"${projectDir}/.git\" && echo git || echo invalid", returnStdout: true).trim() == "git"
+        def isGitRepo = fileExists("${projectDir}/.git")
         if (isGitRepo) {
             echo "Project already exists. Fetching latest changes..."
             dir(projectDir) {
