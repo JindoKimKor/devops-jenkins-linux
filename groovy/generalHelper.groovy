@@ -8,6 +8,7 @@ def cloneOrUpdateRepo(String projectDir, String repoSsh, String branch) {
 
     echo "Checking if the project directory exists..."
     def projectExists = fileExists("${projectDir}")
+    echo "Project directory: ${projectDir}"
     echo "Project exists: ${projectExists}"
 
     if (!projectExists) {
