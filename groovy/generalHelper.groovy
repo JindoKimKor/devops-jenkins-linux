@@ -27,7 +27,7 @@ def cloneOrUpdateRepo(String projectDir, String repoSsh, String branch) {
                 sh "git fetch origin"
 
                 // Check if the branch exists and check it out
-                checkoutBranch(branch)
+                checkoutBranch(projectDir, branch)
 
                 echo "Current branch after checkout:"
                 sh "git branch --show-current"
