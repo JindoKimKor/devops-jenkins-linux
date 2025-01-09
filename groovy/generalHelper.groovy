@@ -11,7 +11,7 @@ def cloneOrUpdateRepo(String projectDir, String repoSsh, String branch) {
     echo "Project directory: ${projectDir}"
     echo "Project exists: ${projectExists}"
 
-    if (!projectExists) {
+    if (projectExists) {
         echo "Cloning repository..."
         sh "git clone ${repoSsh} ${projectDir}"
     } else {
