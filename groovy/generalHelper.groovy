@@ -7,13 +7,13 @@ def cloneOrUpdateRepo(String projectDir, String repoSsh, String branch) {
     }
 
     echo "Checking if the project directory exists..."
-    def projectExists = fileExists("${projectDir}")
+    def projectExists = fileExists(projectDir)
     echo "Project directory: ${projectDir}"
     echo "Project exists: ${projectExists}"
 
     if (!projectExists) {
         echo "Cloning repository..."
-        sh "git clone ${repoSsh} \"${projectDir}\""
+        sh "git clone ${repoSsh} ${projectDir}"
     } else {
         def isGitRepo = fileExists("${projectDir}/.git")
         if (isGitRepo) {
@@ -36,11 +36,12 @@ def cloneOrUpdateRepo(String projectDir, String repoSsh, String branch) {
             }
         } else {
             echo "Invalid git repository. Cleaning up and cloning afresh..."
-            sh "rm -rf \"${projectDir}\""
-            sh "git clone ${repoSsh} \"${projectDir}\""
+            sh "rm -rf ${projectDir}"
+            sh "git clone ${repoSsh} ${projectDir}"
         }
     }
 }
+
 
 def getDefaultBranch() {
     // Use git remote show to get the default branch
