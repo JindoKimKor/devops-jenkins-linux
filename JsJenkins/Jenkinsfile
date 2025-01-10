@@ -141,7 +141,7 @@ pipeline {
                         echo "SonarQube scanner located at: ${scannerHome}"
 
                         withSonarQubeEnv(SONARQUBE_SERVER) {
-                            String sonarCommand = "${scannerHome}\\bin\\sonar-scanner.bat " +
+                            String sonarCommand = "${scannerHome}/bin/sonar-scanner.bat " +
                                 "-Dsonar.projectKey=${env.SONAR_PROJECT_KEY} " +
                                 "-Dsonar.sources=. " +
                                 "-Dsonar.login=${env.SONAR_AUTH_TOKEN} "
