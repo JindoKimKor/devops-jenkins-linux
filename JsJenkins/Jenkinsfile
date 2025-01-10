@@ -53,7 +53,7 @@ pipeline {
         SONARQUBE_SERVER="SonarServer"
         SONARQUBE_SCANNER="sonarqube-scanner"
         SONAR_PROJECT_KEY="${env.JOB_NAME.split('/')[0]}-PR"
-        SONAR_AUTH_TOKEN="squ_8f0b6b1b3cfd5f621b1ff21a836a569ee9d4cf75"
+        SONAR_AUTH_TOKEN="squ_f63c3b687bb04651018d57338c7a5303dd35b866"
     }
 
     stages {
