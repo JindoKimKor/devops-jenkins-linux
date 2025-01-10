@@ -170,16 +170,16 @@ pipeline {
             }
         }
         //Builds the project and saves it. containerization?
-        stage('Build Project') {
-            steps {
-                script {
-                    echo "Build Step"
+        // stage('Build Project') {
+        //     steps {
+        //         script {
+        //             echo "Build Step"
 
-                    echo "Returning to the main branch..."
-                    generalUtil.checkoutBranch(PROJECT_DIR, DESTINATION_BRANCH);
-                }
-            }
-        }
+        //             echo "Returning to the main branch..."
+        //             generalUtil.checkoutBranch(PROJECT_DIR, DESTINATION_BRANCH);
+        //         }
+        //     }
+        // }
     }
 
     // When the pipeline finishes, sends the build status to Bitbucket.
