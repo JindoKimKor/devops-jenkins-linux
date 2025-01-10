@@ -130,7 +130,7 @@ def runCommand(command, String workingDir = ".") {
     if (isWindows()) {
         return bat(script: command, returnStatus: true)
     } else {
-        return sh(script: "cd \"${workingDir}\" && ${command}", returnStatus: true)
+        return sh(script: "cd ${workingDir} && ${command}", returnStatus: true)
     }
 }
 
