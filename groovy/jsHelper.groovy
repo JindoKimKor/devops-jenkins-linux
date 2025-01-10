@@ -87,7 +87,7 @@ def runUnitTestsInTestingDirs(testingDirs, deploymentBuild) {
             echo "Currently working on ${dirPath} directory."
 
             // Run unit testing with error handling
-            def testCommand = "cd \"${dirPath}\" && npm run test"
+            def testCommand = "cd ${dirPath} && npm run test"
             echo "Running command: ${testCommand}"
             exitCode = runCommand(testCommand) // Run jest unit testing
             if (exitCode != 0) {
