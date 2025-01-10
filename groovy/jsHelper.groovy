@@ -119,9 +119,9 @@ def checkNodeVersion(){
             echo "NPM version: ${npmVersion}"
             echo "NPM config: ${npmConfig}"
         } else {
-            def nodeVersion = bat(script: 'node -v', returnStdout: true).trim()
-            def npmVersion = bat(script: 'npm -v', returnStdout: true).trim()
-            def npmConfig = bat(script: 'npm config ls', returnStdout: true).trim()
+            def nodeVersion = sh(script: 'node -v', returnStdout: true).trim()
+            def npmVersion = sh(script: 'npm -v', returnStdout: true).trim()
+            def npmConfig = sh(script: 'npm config ls', returnStdout: true).trim()
 
             echo "Node.js version: ${nodeVersion}"
             echo "NPM version: ${npmVersion}"
@@ -135,7 +135,7 @@ def checkNodeVersion(){
 // Helper function to run commands with platform-specific handling.
 def runCommand(command, String workingDir = ".") {
     if (isWindows()) {
-        return bat(script: command, returnStatus: true)
+        return sh(script: command, returnStatus: true)
     } else {
         return sh(script: "cd ${workingDir} && ${command}", returnStatus: true)
     }
