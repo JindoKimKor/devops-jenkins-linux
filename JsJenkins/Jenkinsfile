@@ -102,7 +102,7 @@ pipeline {
                     jsUtil.installNpmInTestingDirs(env.TEST_DIRECTORIES)
 
                     // Change back to default directory
-                    bat(script: 'cd "' + WORKSPACE + '"') 
+                    sh(script: 'cd "' + WORKSPACE + '"') 
                 }
             }
         }
