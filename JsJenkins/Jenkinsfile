@@ -127,7 +127,7 @@ pipeline {
                     jsUtil.runUnitTestsInTestingDirs(env.TEST_DIRECTORIES, false)
 
                     // Change back to default directory
-                    bat(script: 'cd "' + WORKSPACE + '"') 
+                    sh(script: 'cd "' + WORKSPACE + '"') 
                 }
             }
         }
