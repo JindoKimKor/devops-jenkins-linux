@@ -20,56 +20,59 @@ def findTestingDirs(projectFolder){
 }
 
 // This function will change directory to testing directories to install dependencies.
-def installNpmInTestingDirs(testingDirs) {
-    def testDirs = testingDirs.split(',')
-    if (testDirs) {
-        for (def dirPath : testDirs) {
-            // Check if directory exists
-            def dir = new File(dirPath)
-            if (!dir.exists() || !dir.isDirectory()) {
-                echo "Directory does not exist: ${dirPath}. Skipping..."
-                continue
-            }
-
-            // Run npm audit before installing dependencies
-            def npmAuditCommand = "cd \"${dirPath}\" && npm audit --json > audit-report.json"
-            echo "Running command: ${npmAuditCommand}"
-            def exitCode = runCommand(npmAuditCommand) // Run audit first
-            if (exitCode != 0) {
-                echo "npm audit failed in directory: ${dirPath} with exit code: ${exitCode}. Proceeding with caution."
-            }
-
-            // Check and read the audit report
-            def reportFile = new File("${dirPath}/audit-report.json")
-            if (reportFile.exists()) {
-                echo "Audit Report Content:"
-                echo reportFile.text
-
-                // Call the Python script to process the audit report
-                def pythonCommand = "python \"${WORKSPACE}/python/npm_audit.py\" \"${env.COMMIT_HASH}\" \"${dirPath}/audit-report.json\""
-                echo "Executing Python script for audit analysis: ${pythonCommand}"
-                exitCode = sh(script: pythonCommand, returnStatus: true)
-
-                if (exitCode != 0) {
-                    echo "npm_audit.py script encountered an issue. Exit code: ${exitCode}"
-                }
-            } else {
-                echo "Audit report not generated for path: ${dirPath}"
-            }
-
-            // Run npm install with error handling
-            def npmCommand = "cd \"${dirPath}\" && npm install"
-            echo "Running command: ${npmCommand}"
-            exitCode = runCommand(npmCommand) // Run npm install
-            if (exitCode != 0) {
-                echo "npm install failed in directory: ${dirPath} with exit code: ${exitCode}. Skipping further operations."
-                continue
-            }
-        }
-    } else {
+void installNpmInTestingDirs(String testingDirs) {
+    if (testingDirs == null || testingDirs.isEmpty()) {
         echo "Testing directories don't exist."
+        return
+    }
+
+    List<String> testDirs = testingDirs.split(',') as List<String>
+    for (String dirPath : testDirs) {
+        // Check if directory exists
+        File dir = new File(dirPath)
+        if (!dir.exists() || !dir.isDirectory()) {
+            echo "Directory does not exist: ${dirPath}. Skipping..."
+            continue
+        }
+
+        // Run npm audit before installing dependencies
+        String npmAuditCommand = "cd '${dirPath}' && npm audit --json > audit-report.json"
+        echo "Running command: ${npmAuditCommand}"
+        int exitCode = runCommand(npmAuditCommand) // Run audit first
+        if (exitCode != 0) {
+            echo "npm audit failed in directory: ${dirPath} with exit code: ${exitCode}. Proceeding with caution."
+        }
+
+        // Check and read the audit report
+        File reportFile = new File("${dirPath}/audit-report.json")
+        if (reportFile.exists()) {
+            echo "Audit Report Content:"
+            echo reportFile.text
+
+            // Call the Python script to process the audit report
+            String pythonCommand = "python '${WORKSPACE}/python/npm_audit.py' '${env.COMMIT_HASH}' '${dirPath}/audit-report.json'"
+            echo "Executing Python script for audit analysis: ${pythonCommand}"
+            exitCode = sh(script: pythonCommand, returnStatus: true)
+
+            if (exitCode != 0) {
+                echo "npm_audit.py script encountered an issue. Exit code: ${exitCode}"
+            }
+        } else {
+            echo "Audit report not generated for path: ${dirPath}"
+        }
+
+        // Run npm install with error handling
+        String npmCommand = "cd '${dirPath}' && npm install"
+        echo "Running command: ${npmCommand}"
+        exitCode = runCommand(npmCommand) // Run npm install
+        if (exitCode != 0) {
+            echo "npm install failed in directory: ${dirPath} with exit code: ${exitCode}. Skipping further operations."
+            continue
+        }
     }
 }
+
+
 
 def runUnitTestsInTestingDirs(testingDirs, deploymentBuild) {
     def testDirs = testingDirs.split(',')
