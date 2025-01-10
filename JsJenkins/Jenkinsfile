@@ -137,24 +137,33 @@ pipeline {
                 dir ("${PROJECT_DIR}") {
                     script {
                         sh "pwd"
-                        def scannerHome = tool "sonarqube-scanner"
+                        String scannerHome = tool 'sonarqube-scanner'
+                        echo "SonarQube scanner located at: ${scannerHome}"
+
                         withSonarQubeEnv(SONARQUBE_SERVER) {
-                            bat "${scannerHome}\\bin\\sonar-scanner.bat " +
-                            "-Dsonar.projectKey=${SONAR_PROJECT_KEY} " +
-                            "-Dsonar.sources=. " +
-                            "-Dsonar.login=${SONAR_AUTH_TOKEN} "
+                            String sonarCommand = "${scannerHome}\\bin\\sonar-scanner.bat " +
+                                "-Dsonar.projectKey=${env.SONAR_PROJECT_KEY} " +
+                                "-Dsonar.sources=. " +
+                                "-Dsonar.login=${env.SONAR_AUTH_TOKEN} "
+                            echo "Executing SonarQube scanner with command: ${sonarCommand}"
+                            sh sonarCommand
                         }
                     }
                 }
-                script{
-                    timeout(time: 1, unit: 'HOURS') {
-                        // Parameter indicates whether to set pipeline to UNSTABLE if Quality Gate fails
+                script {
+                    // Set a timeout for waiting on the Quality Gate result
+                    int timeoutDuration = 1
+                    String timeoutUnit = 'HOURS'
 
-                        catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE'){
+                    timeout(time: timeoutDuration, unit: timeoutUnit) {
+                        catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
+                            // Wait for SonarQube Quality Gate results
                             def qualityGate = waitForQualityGate()
-                            if(qualityGate.status != "OK"){
+                            echo "Quality Gate Status: ${qualityGate.status}"
+
+                            if (qualityGate.status != 'OK') {
                                 error "SonarQube Quality Gate failed"
-                            }                            
+                            }
                         }
                     }
                 }
