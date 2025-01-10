@@ -72,34 +72,38 @@ void installNpmInTestingDirs(String testingDirs) {
     }
 }
 
-
-
-def runUnitTestsInTestingDirs(testingDirs, deploymentBuild) {
-    def testDirs = testingDirs.split(',')
-    if (testDirs) {
-        for (def dirPath : testDirs) {
-            // Check if directory exists
-            def dir = new File(dirPath)
-            if (!dir.exists() || !dir.isDirectory()) {
-                echo "Directory does not exist: ${dirPath}. Skipping..."
-                continue
-            }
-            echo "Currently working on ${dirPath} directory."
-
-            // Run unit testing with error handling
-            def testCommand = "cd ${dirPath} && npm run test"
-            echo "Running command: ${testCommand}"
-            exitCode = runCommand(testCommand) // Run jest unit testing
-            if (exitCode != 0) {
-                echo "npx jest failed with exit code: ${exitCode}."
-                if(deploymentBuild){
-                    error("npx jest failed with exit code: ${exitCode}. Aborting the deployment pipeline...")
-                }
-                continue
-            }
-        }
-    } else {
+void runUnitTestsInTestingDirs(String testingDirs, boolean deploymentBuild) {
+    if (testingDirs == null || testingDirs.isEmpty()) {
         echo "Testing directories don't exist."
+        return
+    }
+
+    // Split testingDirs into a list of directories
+    List<String> testDirs = testingDirs.split(',') as List<String>
+
+    for (String dirPath : testDirs) {
+        // Check if the directory exists
+        File dir = new File(dirPath)
+        if (!dir.exists() || !dir.isDirectory()) {
+            echo "Directory does not exist: ${dirPath}. Skipping..."
+            continue
+        }
+
+        echo "Currently working on ${dirPath} directory."
+
+        // Construct the test command
+        String testCommand = "cd ${dirPath} && npm run test"
+        echo "Running command: ${testCommand}"
+
+        // Run the unit testing command and capture the exit code
+        int exitCode = runCommand(testCommand) // Run Jest unit testing
+        if (exitCode != 0) {
+            echo "npx jest failed with exit code: ${exitCode}."
+            if (deploymentBuild) {
+                error("npx jest failed with exit code: ${exitCode}. Aborting the deployment pipeline...")
+            }
+            continue
+        }
     }
 }
 
