@@ -164,7 +164,7 @@ void executeLintingInTestingDirs(String testingDirs, boolean deploymentBuild) {
         catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
             // Construct the lint command
             String lintCommand = "cd ${dirPath} && npm run lint"
-            int exitCode = bat(script: lintCommand, returnStatus: true)
+            int exitCode = sh(script: lintCommand, returnStatus: true)
 
             // Handle linting results
             if (exitCode == 0) {
