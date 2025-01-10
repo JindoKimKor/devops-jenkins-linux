@@ -142,32 +142,39 @@ def isWindows() {
     return System.properties['os.name'].toLowerCase().contains('windows')
 }
 
-def executeLintingInTestingDirs(testingDirs, deploymentBuild) {
-    def testDirs = testingDirs.split(',')
+void executeLintingInTestingDirs(String testingDirs, boolean deploymentBuild) {
+    if (testingDirs == null || testingDirs.isEmpty()) {
+        echo "Testing directories don't exist."
+        return
+    }
 
-    if (testDirs) {
-        for (def dirPath : testDirs) {
-            def dirName = dirPath.split('\\\\')[-1]
-            echo "Currently working on ${dirName} directory."
+    // Split testingDirs into a list of directories
+    List<String> testDirs = testingDirs.split(',') as List<String>
 
-            catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
-                def lintCommand = "cd ${dirPath} && npm run lint"
-                def exitCode = bat(script: lintCommand, returnStatus: true)
+    for (String dirPath : testDirs) {
+        // Extract the directory name for logging
+        String dirName = dirPath.split('\\\\')[-1]
+        echo "Currently working on ${dirName} directory."
 
-                if (exitCode == 0) {
-                    echo "Linting completed successfully for \"${dirPath}\""
-                } else {
-                    error ("Linting failed exit code ${exitCode}.")
-                    if (deploymentBuild) {
-                        error("Linting failed with exit code ${exitCode}. Aborting the deployment pipeline...")
-                    }
+        // Error handling for lint command execution
+        catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
+            // Construct the lint command
+            String lintCommand = "cd ${dirPath} && npm run lint"
+            int exitCode = bat(script: lintCommand, returnStatus: true)
+
+            // Handle linting results
+            if (exitCode == 0) {
+                echo "Linting completed successfully for \"${dirPath}\""
+            } else {
+                echo "Linting failed with exit code ${exitCode}."
+                if (deploymentBuild) {
+                    error("Linting failed with exit code ${exitCode}. Aborting the deployment pipeline...")
                 }
             }
         }
-    } else {
-        echo "Testing directories don't exist."
     }
 }
+
 
 
 return this
