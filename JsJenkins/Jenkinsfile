@@ -76,8 +76,8 @@ pipeline {
                     generalUtil.initializeEnvironment(WORKSPACE, env.COMMIT_HASH, PR_BRANCH, PROJECT_DIR)
 
                     echo "clone Or Update Repo"
-                    generalUtil.cloneOrUpdateRepo(WORKSPACE, PROJECT_DIR, REPO_SSH, PR_BRANCH)
-
+                    generalUtil.cloneOrUpdateRepo(env.WORKSPACE, PROJECT_DIR, REPO_SSH, PR_BRANCH)
+ 
                     echo "merge Branch If Needed"
                     generalUtil.mergeBranchIfNeeded()
 
