@@ -36,8 +36,14 @@ def cloneOrUpdateRepo(String projectDir, String repoSsh, String branch) {
                 sh "git pull"
             }
         } else {
-            echo "Invalid git repository. Cleaning up and cloning afresh..."
-            sh "rm -rf ${projectDir}"
+            echo "Invalid git repository. Cleaning up and cloning a fresh..."
+            try {
+                def output = sh(script: "rm -rf ${projectDir}", returnStdout: true)
+                echo "Command output: ${output}"
+            } catch (Exception e) {
+                echo "Error: ${e.message}"
+                error("Failed to execute rm -rf ${projectDir}")
+            }
             sh "git clone ${repoSsh} ${projectDir}"
         }
     }
