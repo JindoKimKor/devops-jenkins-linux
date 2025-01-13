@@ -1,13 +1,13 @@
 // Clones or updates a repository in the specified directory.
 // If the directory exists and is a valid git repository, it fetches the latest changes.
 // Otherwise, it clones the repository from scratch.
-def cloneOrUpdateRepo(String projectDir, String repoSsh, String branch) {
+def cloneOrUpdateRepo(Sring workingDir, String projectDir, String repoSsh, String branch) {
     if (!projectDir || !repoSsh || !branch) {
         error "Missing required parameters for cloneOrUpdateRepo()"
     }
 
     echo "Checking if the project directory exists..."
-    def projectExists = sh (script: "/usr/bin/find / -type d -path \"${projectDir}\"", returnStdout: true)
+    def projectExists = sh (script: "/usr/bin/find \"${workingDir}\" -type d -name JS_Project", returnStdout: true)
     echo "Project directory: ${projectDir}"
     echo "Project exists: ${projectExists}"
 
