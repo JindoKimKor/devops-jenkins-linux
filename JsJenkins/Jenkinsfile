@@ -144,7 +144,7 @@ pipeline {
                             String sonarCommand = "\"${scannerHome}/bin/sonar-scanner\" " +
                                                 "\"-Dsonar.projectKey=${env.SONAR_PROJECT_KEY}\" " +
                                                 "\"-Dsonar.host.url=http://localhost:9000\" " +
-                                                "\"-Dsonar.sources=.\ " " +
+                                                "\"-Dsonar.sources=.\" " +
                                                 "\"-Dsonar.token=${env.SONAR_AUTH_TOKEN}\""
 
                             echo "Executing SonarQube scanner with command: ${sonarCommand}"
