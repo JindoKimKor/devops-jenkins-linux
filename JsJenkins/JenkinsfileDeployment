@@ -121,15 +121,15 @@ pipeline {
                     echo "Dependencies step"
                     echo "Check NPM"
 
-                    bat 'node -v'
-                    bat 'npm -v'
-                    bat 'npm config ls'
+                    sh 'node -v'
+                    sh 'npm -v'
+                    sh 'npm config ls'
 
                     echo 'Install dependencies in testing directories'
                     jsUtil.installNpmInTestingDirs(env.TEST_DIRECTORIES)
 
                     // Change back to default directory
-                    bat(script: 'cd "' + WORKSPACE + '"') 
+                    sh(script: 'cd "' + WORKSPACE + '"') 
                 }
             }
         }
