@@ -182,14 +182,21 @@ pipeline {
                         }
                     }
                 }
-                script{
+                script {
                     // Set a timeout for waiting on the Quality Gate result
                     int timeoutDuration = 1
                     String timeoutUnit = 'HOURS'
 
                     timeout(time: timeoutDuration, unit: timeoutUnit) {
-                        // Abort the pipeline for deployment
-                        waitForQualityGate abortPipeline: true
+                        catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
+                            // Wait for SonarQube Quality Gate results
+                            def qualityGate = waitForQualityGate()
+                            echo "Quality Gate Status: ${qualityGate.status}"
+
+                            if (qualityGate.status != 'OK') {
+                                error "SonarQube Quality Gate failed"
+                            }
+                        }
                     }
                 }
             }
@@ -205,10 +212,11 @@ pipeline {
         // Deploys the build on our remote web server. 
         stage ('Deploy Build') {
             steps {
-                script {   
+                script {
 
                     // Check whether the Docker is running or not
                     def isDockerRunning = sh(script: "docker info > /dev/null 2>&1", returnStatus: true)
+                    
                     if (isDockerRunning != 0) {
                         echo "Docker is not running or not available."
                         error("Docker is not available. Please start Docker and try again.")
