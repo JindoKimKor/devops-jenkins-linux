@@ -270,24 +270,24 @@ pipeline {
 
                     // Push each container to the Azure Container Registry
                     echo "Push The Server Container Image to Azure Container Registry"
-                    sh "docker push webbuilds.azurecr.io/assetstore-server:latest"
+                    sh "sudo docker push webbuilds.azurecr.io/assetstore-server:latest"
 
                     echo "Push The Client Container Image to Azure Container Registry"
-                    sh "docker push webbuilds.azurecr.io/assetstore-client:latest"  
+                    sh "sudo docker push webbuilds.azurecr.io/assetstore-client:latest"  
 
 
                     // Update each instance from Azure Container App 
                     echo "Upupdate The Server Container App to the Latest Version"
-                    powershell "az containerapp update --name assetstore-server --resource-group AssetStore --image webbuilds.azurecr.io/assetstore-server:latest"      
+                    sh "sudo az containerapp update --name assetstore-server --resource-group AssetStore --image webbuilds.azurecr.io/assetstore-server:latest"      
 
                     //echo "Upupdate The Client Container App to the Latest Version"
-                    powershell "az containerapp update --name assetstore-client --resource-group AssetStore --image webbuilds.azurecr.io/assetstore-client:latest"  
+                    sh "sudo az containerapp update --name assetstore-client --resource-group AssetStore --image webbuilds.azurecr.io/assetstore-client:latest"  
 
 
                     // Clean up local images
                     echo "Delete The Server & Client Container Image from dlx-webhost Server"
-                    sh "docker rmi webbuilds.azurecr.io/assetstore-server:latest"
-                    sh "docker rmi webbuilds.azurecr.io/assetstore-client:latest"
+                    sh "sudo docker rmi webbuilds.azurecr.io/assetstore-server:latest"
+                    sh "sudo docker rmi webbuilds.azurecr.io/assetstore-client:latest"
                       
                 }
             }
