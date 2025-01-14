@@ -157,7 +157,7 @@ pipeline {
                     jsUtil.runUnitTestsInTestingDirs(env.TEST_DIRECTORIES, false) //* Set the deploymentBuild argument as "false" for now 
 
                     // Change back to default directory
-                    bat(script: 'cd "' + env.WORKSPACE + '"') 
+                    sh(script: 'cd "' + env.WORKSPACE + '"') 
                 }
             }
         }
