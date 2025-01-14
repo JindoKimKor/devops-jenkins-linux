@@ -7,7 +7,7 @@ def cloneOrUpdateRepo(String projectType, String workingDir, String projectDir, 
     }
     
     echo "Checking if the project directory exists..."
-    int projectExists = sh (script: "/usr/bin/find \"${workingDir}\" -type d -name ${projectType}", returnStdout: false)
+    int projectExists = sh (script: "/usr/bin/find \"${workingDir}\" -type d -name ${projectType}", returnStatus: true)
     echo "Project directory: ${projectDir}"
     echo "Project exists: ${projectExists}"
 
