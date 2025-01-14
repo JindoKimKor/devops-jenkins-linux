@@ -171,34 +171,32 @@ pipeline {
                 }
             }
         }
-        //Builds the project and saves it. containerization?
-        // stage('Build Project') {
-        //     steps {
-        //         script {
-        //             echo "Build Step"
-
-        //             echo "Returning to the main branch..."
-        //             generalUtil.checkoutBranch(PROJECT_DIR, DESTINATION_BRANCH);
-        //         }
-        //     }
-        // }
     }
 
     // When the pipeline finishes, sends the build status to Bitbucket.
     post {
+        always {
+            script {
+                echo "Returning to the main branch..."
+                generalUtil.checkoutBranch(PROJECT_DIR, DESTINATION_BRANCH)
+            }
+        }
         success {
             script {
-                generalUtil.sendBuildStatus(WORKSPACE, "SUCCESSFUL", COMMIT_HASH, false, true)
+                unityUtil.postBuild("SUCCESSFUL")
+                generalUtil.sendBuildStatus(env.WORKSPACE, "SUCCESSFUL", env.COMMIT_HASH)
             }
         }
         failure {
             script {
-                generalUtil.sendBuildStatus(WORKSPACE, "FAILED", COMMIT_HASH, false, true)
+                unityUtil.postBuild("FAILED")
+                generalUtil.sendBuildStatus(env.WORKSPACE, "FAILED", env.COMMIT_HASH)
             }
         }
         aborted {
             script {
-                generalUtil.sendBuildStatus(WORKSPACE, "STOPPED", COMMIT_HASH, false, true)
+                unityUtil.postBuild("STOPPED")
+                generalUtil.sendBuildStatus(env.WORKSPACE, "STOPPED", env.COMMIT_HASH)
             }
         }
     }
