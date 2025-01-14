@@ -218,18 +218,18 @@ pipeline {
 
                 script {
                     // Login to Azure using system managed identity
-                    sh "az login --identity --username 0ca5eb7b-0dfc-4449-8c1e-c9dae95c7a97"
+                    sh "sudo az login --identity --username 0ca5eb7b-0dfc-4449-8c1e-c9dae95c7a97"
                     
                     // Login to Azure Container Registry
-                    sh "az acr login --name webbuilds"
+                    sh "sudo az acr login --name webbuilds"
 
                     String serverPath = env.PROJECT_DIR.replace('\\', '/')
                     // Build server & client container image
                     echo "Build The Server Container Image"
-                    sh "docker build -t webbuilds.azurecr.io/assetstore-server:latest ${serverPath}/server/."
+                    sh "sudo docker build -t webbuilds.azurecr.io/assetstore-server:latest ${serverPath}/server/."
 
                     echo "Build The Client Container Image"
-                    sh "docker build -t webbuilds.azurecr.io/assetstore-client:latest ${serverPath}/client-portual/."
+                    sh "sudo docker build -t webbuilds.azurecr.io/assetstore-client:latest ${serverPath}/client-portual/."
                 }
             }
         }
