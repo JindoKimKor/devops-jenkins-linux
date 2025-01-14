@@ -68,7 +68,7 @@ pipeline {
 
                     generalUtil.initializeEnvironment(env.WORKSPACE, env.COMMIT_HASH, PR_BRANCH, PROJECT_DIR)
 
-                    generalUtil.cloneOrUpdateRepo(PROJECT_TYPE, env.env.WORKSPACE, PROJECT_DIR, REPO_SSH, PR_BRANCH)
+                    generalUtil.cloneOrUpdateRepo(PROJECT_TYPE, env.WORKSPACE, PROJECT_DIR, REPO_SSH, PR_BRANCH)
 
                     generalUtil.mergeBranchIfNeeded()
                 }

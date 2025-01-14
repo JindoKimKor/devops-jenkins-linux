@@ -58,7 +58,7 @@ pipeline {
     }
 
     stages {
-        // Prepare env.WORKSPACE: Environment Setup, env.WORKSPACE Preparation(Branch Management), Unity Setup, Initial running the project on Unity Editor
+        // Prepare WORKSPACE: Environment Setup, WORKSPACE Preparation(Branch Management), Unity Setup, Initial running the project on Unity Editor
         stage('Prepare WORKSPACE') {
             steps {
                 dir ("${PROJECT_DIR}") {
@@ -185,19 +185,19 @@ pipeline {
         success {
             script {
                 unityUtil.postBuild("SUCCESSFUL")
-                generalUtil.sendBuildStatus(env.env.WORKSPACE, "SUCCESSFUL", env.COMMIT_HASH)
+                generalUtil.sendBuildStatus(env.WORKSPACE, "SUCCESSFUL", env.COMMIT_HASH)
             }
         }
         failure {
             script {
                 unityUtil.postBuild("FAILED")
-                generalUtil.sendBuildStatus(env.env.WORKSPACE, "FAILED", env.COMMIT_HASH)
+                generalUtil.sendBuildStatus(env.WORKSPACE, "FAILED", env.COMMIT_HASH)
             }
         }
         aborted {
             script {
                 unityUtil.postBuild("STOPPED")
-                generalUtil.sendBuildStatus(env.env.WORKSPACE, "STOPPED", env.COMMIT_HASH)
+                generalUtil.sendBuildStatus(env.WORKSPACE, "STOPPED", env.COMMIT_HASH)
             }
         }
     }
