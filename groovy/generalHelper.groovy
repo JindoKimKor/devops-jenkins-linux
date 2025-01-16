@@ -214,12 +214,39 @@ def publishTestResultsHtmlToWebServer(remoteProjectFolderName, ticketNumber, rep
         ? "/var/www/html/${remoteProjectFolderName}/Reports/${ticketNumber}/Build-${buildNumber}/${reportType}-report" 
         : "/var/www/html/${remoteProjectFolderName}/Reports/${ticketNumber}/${reportType}-report"
 
+    try {
+        // Create necessary directories and set permissions on the remote server
+        createRemoteDirectory(destinationDir, remoteProjectFolderName)
 
-     sh """ssh -i ~/.ssh/vconkey.pem vconadmin@dlx-webhost.canadacentral.cloudapp.azure.com \
-    \"mkdir -p ${destinationDir} \
-    && sudo chown vconadmin:vconadmin ${destinationDir} \
-    && sudo chmod 755 /var/www/html/${remoteProjectFolderName} \
-    && sudo chmod -R 755 /var/www/html/${remoteProjectFolderName}/Reports \""""
+        // Transfer the report directory to the remote server
+        transferReportToRemote(destinationDir, reportDir)
+
+        echo "Test results successfully published to ${destinationDir}"
+    } catch (Exception e) {
+        echo "Error occurred while publishing test results: ${e.message}"
+        throw e
+    }
+
+    /**
+     * Creates the remote directory structure and sets the required permissions.
+     * @param destinationDir Directory to be created on the remote server.
+     * @param remoteProjectFolderName Project folder name on the remote server.
+     */
+    def createRemoteDirectory(String destinationDir, String remoteProjectFolderName) {
+        try {
+            String sshCommand = """
+                sudo ssh -i ~/.ssh/vconkey.pem vconadmin@dlx-webhost.canadacentral.cloudapp.azure.com \
+                "sudo mkdir -p ${destinationDir} \
+                && sudo chown vconadmin:vconadmin ${destinationDir} \
+                && sudo chmod 755 /var/www/html/${remoteProjectFolderName} \
+                && sudo chmod -R 755 /var/www/html/${remoteProjectFolderName}/Reports"
+            """
+            sh(sshCommand)
+        } catch (Exception e) {
+            echo "Error creating remote directory: ${e.message}"
+            throw e
+        }
+    }
 
     sh "scp -i ~/.ssh/vconkey.pem -rp \"${reportDir}/\" \
     \"vconadmin@dlx-webhost.canadacentral.cloudapp.azure.com:${destinationDir}\""
