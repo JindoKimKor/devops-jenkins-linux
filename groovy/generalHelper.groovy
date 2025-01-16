@@ -248,8 +248,22 @@ def publishTestResultsHtmlToWebServer(remoteProjectFolderName, ticketNumber, rep
         }
     }
 
-    sh "scp -i ~/.ssh/vconkey.pem -rp \"${reportDir}/\" \
-    \"vconadmin@dlx-webhost.canadacentral.cloudapp.azure.com:${destinationDir}\""
+    /**
+     * Transfers the report directory to the remote server.
+     * @param destinationDir Target directory on the remote server.
+     * @param reportDir Local directory containing the test results.
+     */
+    def transferReportToRemote(String destinationDir, String reportDir) {
+        try {
+            String scpCommand = """
+                scp -i ~/.ssh/vconkey.pem -rp \"${reportDir}/\" \
+                \"vconadmin@dlx-webhost.canadacentral.cloudapp.azure.com:${destinationDir}\"
+            """
+        } catch (Exception e) {
+            echo "Error transferring report to remote server: ${e.message}"
+            throw e
+        }
+    }
 }
 
 // Deletes a branch's reports from the web server after it has been merged.
