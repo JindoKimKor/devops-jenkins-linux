@@ -208,7 +208,12 @@ def parseTicketNumber(branchName) {
 // Publishes a test result HTML file to the VARLab's remote web server for hosting.
 def publishTestResultsHtmlToWebServer(remoteProjectFolderName, ticketNumber, reportDir, reportType, buildNumber = null) {
     echo "Attempting to publish results to web server"
-    def destinationDir = buildNumber ? "/var/www/html/${remoteProjectFolderName}/Reports/${ticketNumber}/Build-${buildNumber}/${reportType}-report" : "/var/www/html/${remoteProjectFolderName}/Reports/${ticketNumber}/${reportType}-report"
+
+    // Determine destination directory based on the presence of a build number
+    String destinationDir = buildNumber != null 
+        ? "/var/www/html/${remoteProjectFolderName}/Reports/${ticketNumber}/Build-${buildNumber}/${reportType}-report" 
+        : "/var/www/html/${remoteProjectFolderName}/Reports/${ticketNumber}/${reportType}-report"
+
 
      sh """ssh -i ~/.ssh/vconkey.pem vconadmin@dlx-webhost.canadacentral.cloudapp.azure.com \
     \"mkdir -p ${destinationDir} \
