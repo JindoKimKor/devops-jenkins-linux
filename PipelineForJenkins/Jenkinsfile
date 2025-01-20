@@ -1,0 +1,90 @@
+def generalUtil
+
+pipeline {
+    agent any
+
+    parameters {
+        string(name: 'PR_BRANCH', defaultValue: '', description: '')
+        string(name: 'PR_DESTINATION_BRANCH', defaultValue: '', description: '')
+        string(name: 'PR_REPO_HTML', defaultValue: '', description: '')
+        string(name: 'PR_REPO_NAME', defaultValue: '', description: '')
+        string(name: 'PR_COMMIT', defaultValue: '', description: '')
+        string(name: 'PR_PROJECT', defaultValue: '', description: '')
+        string(name: 'PR_STATE', defaultValue: '', description: '')
+        string(name: 'TEST_RUN', defaultValue: '', description: 'This is a test run trigger. Fill in the parameter form with \'Y\' to run the pipeline without commit changes.')
+    }
+
+    triggers {
+        GenericTrigger(
+            genericVariables: [
+                [key: 'PR_BRANCH', value: '$.pullrequest.source.branch.name'],
+                [key: 'PR_DESTINATION_BRANCH', value: '$.pullrequest.destination.branch.name'],
+                [key: 'PR_REPO_HTML', value: '$.repository.links.self.href'],
+                [key: 'PR_REPO_NAME', value: '$.repository.name'],
+                [key: 'PR_COMMIT', value: '$.pullrequest.source.commit.hash'],
+                [key: 'PR_PROJECT', value: '$.repository.full_name'],
+                [key: 'PR_STATE', value: '$.pullrequest.state']
+            ],
+
+            tokenCredentialId: 'trigger-token',
+            regexpFilterText: '$PR_STATE',
+            regexpFilterExpression: 'OPEN'
+        )
+    }
+
+    environment {
+        CI_PIPELINE = "true"
+        REPO_SSH = "git@bitbucket.org:${params.PR_PROJECT}.git"
+        PROJECT_DIR = "${env.WORKSPACE}/${params.PR_REPO_NAME}"
+        REPORT_DIR = "${env.WORKSPACE}/docs"
+        BITBUCKET_ACCESS_TOKEN = credentials('bitbucket-access-token')
+    }
+
+    stages {
+        stage('Prepare Workspace') {
+            steps {
+                script {
+                    echo "Preparing the workspace..."
+                    def generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
+
+                    echo "Cloning or updating repository..."
+                    generalUtil.cloneOrUpdateRepo(PROJECT_DIR, REPO_SSH, params.PR_BRANCH)
+
+                    echo "Checking out branch ${params.PR_BRANCH}..."
+                    dir(PROJECT_DIR) {
+                        generalUtil.checkoutBranch(PROJECT_DIR, params.PR_BRANCH)
+                    }
+                }
+            }
+        }
+        stage('Generate Groovydoc') {
+            steps {
+                script {
+                    echo "Generating Groovydoc..."
+                    dir(PROJECT_DIR) {
+                        sh """
+                        mkdir -p ${REPORT_DIR}
+                        groovydoc -d ${REPORT_DIR} -sourcepath src -package
+                        """
+                        echo "Documentation generated at ${REPORT_DIR}"
+                    }
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            script {
+                echo "Cleaning up the workspace..."
+                deleteDir()
+            }
+        }
+        success {
+            echo "Groovydoc generation completed successfully."
+        }
+        failure {
+            echo "Groovydoc generation failed."
+        }
+    }
+}
