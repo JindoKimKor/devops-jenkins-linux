@@ -35,6 +35,7 @@ pipeline {
     environment {
         CI_PIPELINE = "true"
         REPO_SSH = "git@bitbucket.org:${params.PR_PROJECT}.git"
+        PROJECT_TYPE = "Jenkins_Project"
         PROJECT_DIR = "${env.WORKSPACE}/${params.PR_REPO_NAME}"
         REPORT_DIR = "${env.WORKSPACE}/docs"
         BITBUCKET_ACCESS_TOKEN = credentials('bitbucket-access-token')
@@ -48,7 +49,7 @@ pipeline {
                     generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
 
                     echo "Cloning or updating repository..."
-                    generalUtil.cloneOrUpdateRepo(PROJECT_DIR, REPO_SSH, params.PR_BRANCH)
+                    generalUtil.cloneOrUpdateRepo(PROJECT_TYPE, env.WORKSPACE, PROJECT_DIR, REPO_SSH, params.PR_BRANCH)
 
                     echo "Checking out branch ${params.PR_BRANCH}..."
                     dir(PROJECT_DIR) {
