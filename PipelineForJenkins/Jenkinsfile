@@ -45,7 +45,7 @@ pipeline {
             steps {
                 script {
                     echo "Preparing the workspace..."
-                    def generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
+                    generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
 
                     echo "Cloning or updating repository..."
                     generalUtil.cloneOrUpdateRepo(PROJECT_DIR, REPO_SSH, params.PR_BRANCH)
