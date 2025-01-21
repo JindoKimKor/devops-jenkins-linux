@@ -85,7 +85,6 @@ def runUnityTests(unityExecutable, reportDir, projectDir, testType, enableReport
             -debugCodeOptimization \
             -enableCodeCoverage \
             -coverageResultsPath ${rDir}/coverage_results \
-            -AutoGenerationReport \
             -coverageOptions useProjectSettings"""
         } else {
             // Return settings for test results and code optimization only
