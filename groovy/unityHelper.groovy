@@ -85,6 +85,7 @@ def runUnityTests(unityExecutable, reportDir, projectDir, testType, enableReport
             -debugCodeOptimization \
             -enableCodeCoverage \
             -coverageResultsPath ${rDir}/coverage_results \
+            -AutoGenerationReport \
             -coverageOptions useProjectSettings"""
         } else {
             // Return settings for test results and code optimization only
@@ -171,5 +172,22 @@ def buildProject(reportDir, projectDir, unityExecutable) {
         sh "exit ${exitCode}"
     }
 }
+
+// void ensureProjectCodeCoverageSetting(String unityCodeCoverageSettingFilePath){
+//     File jsonFile
+
+//     try {
+//         //Initialize the File Object
+//         jsonFile = new File(unityCodeCoverageSettingFilePath)
+
+//         //Check if the file exist
+//         if (!jsonFile.fileExists()){
+
+//         }
+//     } catch(Exception e){
+//         echo "An error occurred while handling the ensureProjectCodeCoverageSetting function: ${e.message}"
+//     }
+
+// }
 
 return this
