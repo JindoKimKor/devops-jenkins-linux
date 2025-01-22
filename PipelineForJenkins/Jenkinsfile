@@ -54,25 +54,27 @@ pipeline {
         stage('Prepare Workspace') {
             steps {
                 script {
-                    echo "Preparing the workspace..."
-                    generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
+                    dir ("${PROJECT_DIR}") {
+                        echo "Preparing the workspace..."
+                        generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
 
-                    if(generalUtil.isBranchUpToDateWithRemote(PR_BRANCH) && !TEST_RUN.equals("Y")){
-                        echo "Local branch commit is up to date with remote branch, no changes. Aborting pipeline."
-                        currentBuild.result = 'ABORTED'
-                        error("Branch is not up-to-date.")                     
-                    }
+                        if(generalUtil.isBranchUpToDateWithRemote(PR_BRANCH) && !TEST_RUN.equals("Y")){
+                            echo "Local branch commit is up to date with remote branch, no changes. Aborting pipeline."
+                            currentBuild.result = 'ABORTED'
+                            error("Branch is not up-to-date.")                     
+                        }
 
-                    env.COMMIT_HASH = generalUtil.getFullCommitHash(env.WORKSPACE, PR_COMMIT)
+                        env.COMMIT_HASH = generalUtil.getFullCommitHash(env.WORKSPACE, PR_COMMIT)
 
-                    generalUtil.initializeEnvironment(env.WORKSPACE, env.COMMIT_HASH, PR_BRANCH)
+                        generalUtil.initializeEnvironment(env.WORKSPACE, env.COMMIT_HASH, PR_BRANCH)
 
-                    echo "Cloning or updating repository..."
-                    generalUtil.cloneOrUpdateRepo(PROJECT_TYPE, env.WORKSPACE, PROJECT_DIR, REPO_SSH, params.PR_BRANCH)
+                        echo "Cloning or updating repository..."
+                        generalUtil.cloneOrUpdateRepo(PROJECT_TYPE, env.WORKSPACE, PROJECT_DIR, REPO_SSH, params.PR_BRANCH)
 
-                    echo "Checking out branch ${params.PR_BRANCH}..."
-                    dir(PROJECT_DIR) {
-                        generalUtil.checkoutBranch(PROJECT_DIR, params.PR_BRANCH)
+                        echo "Checking out branch ${params.PR_BRANCH}..."
+                        dir(PROJECT_DIR) {
+                            generalUtil.checkoutBranch(PROJECT_DIR, params.PR_BRANCH)
+                        }
                     }
                 }
             }
