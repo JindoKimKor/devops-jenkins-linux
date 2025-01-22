@@ -49,23 +49,7 @@ pipeline {
         GROOVY_HOME = tool 'Groovy'
     }
 
-    stages {
-        stage('Fix Permissions') {
-            steps {
-                script {
-                    echo "Fixing permissions in ${PROJECT_DIR}/groovy..."
-                    sh """
-                    # Ensure all files are owned by the Jenkins user and group
-                    sudo chown -R jenkins:jenkins ${PROJECT_DIR}/groovy
-                    
-                    # Grant read and write permissions for the owner, and read for others
-                    find ${PROJECT_DIR}/groovy -type f -exec chmod 644 {} +
-                    find ${PROJECT_DIR}/groovy -type d -exec chmod 755 {} +
-                    """
-                }
-            }
-        }
-        
+    stages {        
         stage('Prepare Workspace') {
             steps {
                 script {
