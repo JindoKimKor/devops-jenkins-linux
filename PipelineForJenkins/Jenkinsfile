@@ -50,13 +50,18 @@ pipeline {
     }
 
     stages {
-        //Since the groovy doc has to mess with file permissions, upon running the pipeline again git has file permission error thrown, easy solution
-        //start from clean workspace.
-        stage('Clean Workspace') {
+        stage('Fix Permissions') {
             steps {
                 script {
-                    echo "Cleaning up workspace..."
-                    deleteDir()
+                    echo "Fixing permissions in ${PROJECT_DIR}/groovy..."
+                    sh """
+                    # Ensure all files are owned by the Jenkins user and group
+                    sudo chown -R jenkins:jenkins ${PROJECT_DIR}/groovy
+                    
+                    # Grant read and write permissions for the owner, and read for others
+                    find ${PROJECT_DIR}/groovy -type f -exec chmod 644 {} +
+                    find ${PROJECT_DIR}/groovy -type d -exec chmod 755 {} +
+                    """
                 }
             }
         }
