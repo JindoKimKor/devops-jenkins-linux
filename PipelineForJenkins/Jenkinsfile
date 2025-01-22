@@ -107,6 +107,9 @@ pipeline {
                         """
 
                         echo "Documentation generated at ${REPORT_DIR}"
+
+                        // Revert ownership to original owner/group
+                        sh "sudo chown -R jenkins-ubuntu-dev-test:jenkins-ubuntu-dev-test ${PROJECT_DIR}/groovy"
                     }
                 }
             }
