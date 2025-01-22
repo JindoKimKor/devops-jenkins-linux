@@ -47,6 +47,7 @@ pipeline {
         JAVA_HOME = tool 'JDK 17'
         PATH = "${JAVA_HOME}/bin:${GROOVY_HOME}/bin:${PATH}" // Include both Java and Groovy in PATH
         GROOVY_HOME = tool 'Groovy'
+        JOB_REPO = "${PR_REPO_HTML}"
     }
 
     stages {        
