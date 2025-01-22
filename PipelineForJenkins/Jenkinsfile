@@ -71,17 +71,29 @@ pipeline {
                 script {
                     echo "Generating Groovydoc..."
                     dir(PROJECT_DIR) {
+                        // Find all .groovy files
+                        def FILES = sh(script: "find ${PROJECT_DIR}/groovy -name '*.groovy'", returnStdout: true).trim()
+                        if (!FILES) {
+                            error "No .groovy files found in ${PROJECT_DIR}/groovy"
+                        }
+
+                        // Debug the files being processed
+                        echo "Files found for Groovydoc: ${FILES}"
+
                         // Apply permissions and ownership
                         sh "find ${PROJECT_DIR}/groovy -name '*.groovy' -exec chmod 644 {} +"
                         sh "sudo chown -R jenkins:jenkins ${PROJECT_DIR}/groovy"
 
-                        // Generate Groovydoc for the directory
+                        // Generate Groovydoc
                         sh """
                         mkdir -p ${REPORT_DIR}
-                        groovydoc -d ${REPORT_DIR} ${PROJECT_DIR}/groovy
+                        groovydoc -verbose -d ${REPORT_DIR} ${FILES}
                         """
+
+                        // Debug the generated documentation
+                        echo "Listing generated documentation files:"
+                        sh "ls -l ${REPORT_DIR}"
                         echo "Documentation generated at ${REPORT_DIR}"
-                    }
                 }
             }
         }
