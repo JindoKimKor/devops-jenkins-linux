@@ -86,7 +86,7 @@ pipeline {
         always {
             script {
                 echo "Cleaning up the workspace..."
-                deleteDir()
+                //deleteDir()
             }
         }
         success {
