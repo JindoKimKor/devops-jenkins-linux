@@ -71,9 +71,11 @@ pipeline {
                 script {
                     echo "Generating Groovydoc..."
                     dir(PROJECT_DIR) {
+                        FILES = sh "find ${PROJECT_DIR}/groovy -name '*.groovy'"
+                        echo "Files found: ${FILES}"
                         sh """
                         mkdir -p ${REPORT_DIR}
-                        groovydoc -d ${REPORT_DIR} $(find ${PROJECT_DIR}/groovy -name '*.groovy') 
+                        groovydoc -d ${REPORT_DIR} ${FILES} 
                         """
                         echo "Documentation generated at ${REPORT_DIR}"
                     }
