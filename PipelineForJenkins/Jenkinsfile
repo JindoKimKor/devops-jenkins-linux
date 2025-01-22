@@ -73,7 +73,7 @@ pipeline {
                     dir(PROJECT_DIR) {
                         sh """
                         mkdir -p ${REPORT_DIR}
-                        groovydoc -d ${REPORT_DIR} -sourcepath groovy 
+                        groovydoc -d ${REPORT_DIR} -sourcepath ./groovy 
                         """
                         echo "Documentation generated at ${REPORT_DIR}"
                     }
