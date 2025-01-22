@@ -50,6 +50,16 @@ pipeline {
     }
 
     stages {
+        //Since the groovy doc has to mess with file permissions, upon running the pipeline again git has file permission error thrown, easy solution
+        //start from clean workspace.
+        stage('Clean Workspace') {
+            steps {
+                script {
+                    echo "Cleaning up workspace..."
+                    deleteDir()
+                }
+            }
+        
         stage('Prepare Workspace') {
             steps {
                 script {
@@ -89,7 +99,7 @@ pipeline {
                         mkdir -p ${REPORT_DIR}
                         groovydoc -verbose -d ${REPORT_DIR} ${FILES}
                         """
-                        
+
                         echo "Documentation generated at ${REPORT_DIR}"
                     }
                 }
