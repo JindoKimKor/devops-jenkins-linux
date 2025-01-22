@@ -108,14 +108,25 @@ pipeline {
         always {
             script {
                 echo "Cleaning up the workspace..."
-                // deleteDir()
+                // deleteDir() this is commented out for now, but in future we can do clean up if needed
             }
         }
         success {
-            echo "Groovydoc generation completed successfully."
+            script {
+                echo "Groovydoc generation completed successfully."
+                generalUtil.sendBuildStatus(env.WORKSPACE, "SUCCESSFUL", env.COMMIT_HASH)
+            }
         }
         failure {
-            echo "Groovydoc generation failed."
+            script {
+                echo "Groovydoc generation failed."
+                generalUtil.sendBuildStatus(env.WORKSPACE, "FAILED", env.COMMIT_HASH)
+            }
+        }
+        aborted {
+            script {
+                generalUtil.sendBuildStatus(env.WORKSPACE, "STOPPED", env.COMMIT_HASH)
+            }
         }
     }
 }
