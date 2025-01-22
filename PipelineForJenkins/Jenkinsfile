@@ -3,6 +3,12 @@ def generalUtil
 pipeline {
     agent any
 
+    tools {
+        // Use the configured Groovy tool and JDK 21
+        groovy 'Groovy'
+        jdk 'JDK 21'
+    }
+
     parameters {
         string(name: 'PR_BRANCH', defaultValue: '', description: '')
         string(name: 'PR_DESTINATION_BRANCH', defaultValue: '', description: '')
@@ -25,7 +31,6 @@ pipeline {
                 [key: 'PR_PROJECT', value: '$.repository.full_name'],
                 [key: 'PR_STATE', value: '$.pullrequest.state']
             ],
-
             tokenCredentialId: 'trigger-token',
             regexpFilterText: '$PR_STATE',
             regexpFilterExpression: 'OPEN'
@@ -39,6 +44,8 @@ pipeline {
         PROJECT_DIR = "${env.WORKSPACE}/${params.PR_REPO_NAME}"
         REPORT_DIR = "${env.WORKSPACE}/docs"
         BITBUCKET_ACCESS_TOKEN = credentials('bitbucket-access-token')
+        JAVA_HOME = tool 'JDK 21'
+        PATH = "${JAVA_HOME}/bin:${PATH}" // Ensure Java is in the PATH
     }
 
     stages {
