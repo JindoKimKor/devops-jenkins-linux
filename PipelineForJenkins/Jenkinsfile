@@ -56,6 +56,10 @@ pipeline {
                     echo "Preparing the workspace..."
                     generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
 
+                    env.COMMIT_HASH = generalUtil.getFullCommitHash(env.WORKSPACE, PR_COMMIT)
+
+                    generalUtil.initializeEnvironment(env.WORKSPACE, env.COMMIT_HASH, PR_BRANCH)
+
                     echo "Cloning or updating repository..."
                     generalUtil.cloneOrUpdateRepo(PROJECT_TYPE, env.WORKSPACE, PROJECT_DIR, REPO_SSH, params.PR_BRANCH)
 
