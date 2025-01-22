@@ -59,6 +59,7 @@ pipeline {
                     deleteDir()
                 }
             }
+        }
         
         stage('Prepare Workspace') {
             steps {
