@@ -71,7 +71,7 @@ pipeline {
                 script {
                     echo "Generating Groovydoc..."
                     dir(PROJECT_DIR) {
-                        FILES = sh "find ${PROJECT_DIR}/groovy -name '*.groovy'"
+                        FILES = sh(script: "find ${PROJECT_DIR}/groovy -name '*.groovy'", returnStdout: true).trim()
                         echo "Files found: ${FILES}"
                         sh """
                         mkdir -p ${REPORT_DIR}
