@@ -89,11 +89,9 @@ pipeline {
                         mkdir -p ${REPORT_DIR}
                         groovydoc -verbose -d ${REPORT_DIR} ${FILES}
                         """
-
-                        // Debug the generated documentation
-                        echo "Listing generated documentation files:"
-                        sh "ls -l ${REPORT_DIR}"
+                        
                         echo "Documentation generated at ${REPORT_DIR}"
+                    }
                 }
             }
         }
@@ -103,7 +101,7 @@ pipeline {
         always {
             script {
                 echo "Cleaning up the workspace..."
-                //deleteDir()
+                // deleteDir()
             }
         }
         success {
@@ -113,4 +111,4 @@ pipeline {
             echo "Groovydoc generation failed."
         }
     }
-    }}
+}
