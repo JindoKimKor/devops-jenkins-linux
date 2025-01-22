@@ -45,7 +45,8 @@ pipeline {
         REPORT_DIR = "${env.WORKSPACE}/docs"
         BITBUCKET_ACCESS_TOKEN = credentials('bitbucket-access-token')
         JAVA_HOME = tool 'JDK 21'
-        PATH = "${JAVA_HOME}/bin:${PATH}" // Ensure Java is in the PATH
+        PATH = "${JAVA_HOME}/bin:${GROOVY_HOME}/bin:${PATH}" // Include both Java and Groovy in PATH
+        GROOVY_HOME = tool 'Groovy'
     }
 
     stages {
