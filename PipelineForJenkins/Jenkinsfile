@@ -81,11 +81,11 @@ pipeline {
                         echo "Files found for Groovydoc: ${FILES}"
 
                         // Apply permissions and ownership
-                        sh """
-                        find ${PROJECT_DIR}/groovy -type f -name '*.groovy' -exec chmod 644 {} +
-                        find ${PROJECT_DIR}/groovy -type d -exec chmod 755 {} +
-                        sudo chown -R jenkins:jenkins ${PROJECT_DIR}/groovy
-                        """
+                        // sh """
+                        // find ${PROJECT_DIR}/groovy -type f -name '*.groovy' -exec chmod 644 {} +
+                        // find ${PROJECT_DIR}/groovy -type d -exec chmod 755 {} +
+                        // sudo chown -R jenkins:jenkins ${PROJECT_DIR}/groovy
+                        // """
 
                         // Debug permissions
                         sh "find ${PROJECT_DIR}/groovy -exec ls -l {} +"
@@ -99,7 +99,7 @@ pipeline {
                         echo "Documentation generated at ${REPORT_DIR}"
 
                         // Revert ownership to original owner/group
-                        sh "sudo chown -R jenkins-ubuntu-dev-test:jenkins-ubuntu-dev-test ${PROJECT_DIR}/groovy"
+                        //sh "sudo chown -R jenkins-ubuntu-dev-test:jenkins-ubuntu-dev-test ${PROJECT_DIR}/groovy"
                     }
                 }
             }
