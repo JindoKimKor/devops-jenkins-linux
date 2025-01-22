@@ -84,13 +84,6 @@ pipeline {
                 script {
                     echo "Generating Groovydoc..."
                     dir(PROJECT_DIR) {
-                        // Ensure proper permissions
-                        // sh """
-                        // find ${PROJECT_DIR}/groovy -type f -name '*.groovy' -exec chmod 644 {} +
-                        // find ${PROJECT_DIR}/groovy -type d -exec chmod 755 {} +
-                        // sudo chown -R jenkins:jenkins ${PROJECT_DIR}/groovy
-                        // """
-
                         // Capture the list of .groovy files into a variable
                         def fileList = sh(script: "find ${PROJECT_DIR}/groovy -type f -name '*.groovy'", returnStdout: true).trim()
 
@@ -108,9 +101,6 @@ pipeline {
                         """
 
                         echo "Documentation generated at ${REPORT_DIR}"
-
-                        // Revert ownership to original user/group
-                        //sh "sudo chown -R jenkins-ubuntu-dev-test:jenkins-ubuntu-dev-test ${PROJECT_DIR}/groovy"
                     }
                 }
             }
