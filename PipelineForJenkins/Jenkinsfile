@@ -6,7 +6,7 @@ pipeline {
     tools {
         // Use the configured Groovy tool and JDK 21
         groovy 'Groovy'
-        jdk 'JDK 21'
+        jdk 'JDK 17'
     }
 
     parameters {
@@ -44,7 +44,7 @@ pipeline {
         PROJECT_DIR = "${env.WORKSPACE}/${params.PR_REPO_NAME}"
         REPORT_DIR = "${env.WORKSPACE}/docs"
         BITBUCKET_ACCESS_TOKEN = credentials('bitbucket-access-token')
-        JAVA_HOME = tool 'JDK 21'
+        JAVA_HOME = tool 'JDK 17'
         PATH = "${JAVA_HOME}/bin:${GROOVY_HOME}/bin:${PATH}" // Include both Java and Groovy in PATH
         GROOVY_HOME = tool 'Groovy'
     }
