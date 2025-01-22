@@ -71,35 +71,33 @@ pipeline {
                 script {
                     echo "Generating Groovydoc..."
                     dir(PROJECT_DIR) {
-                        // Find all .groovy files
-                        def FILES = sh(script: "find ${PROJECT_DIR}/groovy -name '*.groovy'", returnStdout: true).trim()
-                        if (!FILES) {
+                        // Ensure proper permissions
+                        sh """
+                        find ${PROJECT_DIR}/groovy -type f -name '*.groovy' -exec chmod 644 {} +
+                        find ${PROJECT_DIR}/groovy -type d -exec chmod 755 {} +
+                        sudo chown -R jenkins:jenkins ${PROJECT_DIR}/groovy
+                        """
+
+                        // Capture the list of .groovy files into a variable
+                        def fileList = sh(script: "find ${PROJECT_DIR}/groovy -type f -name '*.groovy'", returnStdout: true).trim()
+
+                        if (!fileList) {
                             error "No .groovy files found in ${PROJECT_DIR}/groovy"
                         }
 
-                        // Debug the files being processed
-                        echo "Files found for Groovydoc: ${FILES}"
+                        // Debug: Print the file list
+                        echo "Files found for Groovydoc: ${fileList}"
 
-                        // Apply permissions and ownership
-                        // sh """
-                        // find ${PROJECT_DIR}/groovy -type f -name '*.groovy' -exec chmod 644 {} +
-                        // find ${PROJECT_DIR}/groovy -type d -exec chmod 755 {} +
-                        // sudo chown -R jenkins:jenkins ${PROJECT_DIR}/groovy
-                        // """
-
-                        // Debug permissions
-                        sh "find ${PROJECT_DIR}/groovy -exec ls -l {} +"
-
-                        // Generate Groovydoc
+                        // Use the fileList with proper quoting
                         sh """
                         mkdir -p ${REPORT_DIR}
-                        groovydoc -verbose -d ${REPORT_DIR} ${FILES}
+                        groovydoc -verbose -d ${REPORT_DIR} ${fileList.replaceAll('\\s+', ' ')}
                         """
 
                         echo "Documentation generated at ${REPORT_DIR}"
 
-                        // Revert ownership to original owner/group
-                        //sh "sudo chown -R jenkins-ubuntu-dev-test:jenkins-ubuntu-dev-test ${PROJECT_DIR}/groovy"
+                        // Revert ownership to original user/group
+                        sh "sudo chown -R jenkins-ubuntu-dev-test:jenkins-ubuntu-dev-test ${PROJECT_DIR}/groovy"
                     }
                 }
             }
