@@ -179,7 +179,9 @@ pipeline {
             steps {
                 echo "Generating code coverage report..."
                 dir("${PROJECT_DIR}") {
-                    sh """${UNITY_EXECUTABLE} \
+                    sh """ \
+                    /usr/bin/xvfb-run \
+                    ${UNITY_EXECUTABLE} \
                     -projectPath ${PROJECT_DIR} \
                     -batchmode \
                     -debugCodeOptimization \
