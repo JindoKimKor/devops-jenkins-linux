@@ -134,6 +134,7 @@ def runUnityTests(unityExecutable, reportDir, projectDir, testType, enableReport
     def exitCode = "";
     // Execute Unity tests based on the test type
     if (testType == "EditMode") {
+        unityExecutable = "/usr/bin/xvfb-run -a ${unityExecutable}"
         exitCode = sh(script: """${unityExecutable} ${flags}""", returnStatus: true)
     }
     else if (testType == "PlayMode") {

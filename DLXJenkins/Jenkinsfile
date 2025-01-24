@@ -179,15 +179,14 @@ pipeline {
             steps {
                 echo "Generating code coverage report..."
                 dir("${PROJECT_DIR}") {
-                    sh """\"${UNITY_EXECUTABLE}\" \
-                    -projectPath . \
+                    sh """${UNITY_EXECUTABLE} \
+                    -projectPath ${PROJECT_DIR} \
                     -batchmode \
                     -debugCodeOptimization \
-                    -nographics \
-                    -logFile \"${REPORT_DIR}/coverage_results/coverage_report.log\" \
+                    -logFile ${REPORT_DIR}/coverage_results/coverage_report.log \
                     -enableCodeCoverage \
-                    -coverageResultsPath \"${REPORT_DIR}/coverage_results\" \
-                    -coverageOptions \"useProjectSettings\" \
+                    -coverageResultsPath ${REPORT_DIR}/coverage_results \
+                    -coverageOptions "useProjectSettings;generateHtmlReport" \
                     -quit"""
  
                     script {
