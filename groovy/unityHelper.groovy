@@ -85,7 +85,8 @@ def runUnityTests(unityExecutable, reportDir, projectDir, testType, enableReport
             -debugCodeOptimization \
             -enableCodeCoverage \
             -coverageResultsPath ${rDir}/coverage_results \
-            -coverageOptions useProjectSettings;generateHtmlReport"""
+            -coverageOptions "useProjectSettings;generateHtmlReport"
+            """
         } else {
             // Return settings for test results and code optimization only
             return """ \
