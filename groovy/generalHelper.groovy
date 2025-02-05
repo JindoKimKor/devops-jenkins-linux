@@ -44,7 +44,7 @@ def cloneOrUpdateRepo(String projectType, String workingDir, String projectDir, 
                 echo "Current branch after checkout:"
                 sh "git branch --show-current"
 
-                sh "git pull"
+                //sh "git pull"
             }
         } else {
             echo "Invalid git repository. Cleaning up and cloning a fresh..."
