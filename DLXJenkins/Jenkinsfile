@@ -47,6 +47,7 @@ pipeline {
         PROJECT_DIR = "${env.WORKSPACE}/${PROJECT_TYPE}"
         REPORT_DIR = "${env.WORKSPACE}/PRJob/${PR_BRANCH}"
         JOB_REPO = "${PR_REPO_HTML}"
+        UNITY_EXECUTABLE = ""
         BITBUCKET_ACCESS_TOKEN = credentials('bitbucket-access-token')
         JENKINS_API_KEY = credentials('jenkins-api-key')
         REPO_SSH = "git@bitbucket.org:${PR_PROJECT}.git"
@@ -85,7 +86,7 @@ pipeline {
                 // Unity Setup: Identify the version of Unity Editor for the project
                 echo "Identifying Unity version..."
                 script {
-                    env.UNITY_EXECUTABLE = unityUtil.getUnityExecutable(env.WORKSPACE, PROJECT_DIR)
+                    UNITY_EXECUTABLE = unityUtil.getUnityExecutable(env.WORKSPACE, PROJECT_DIR)
                 }
 
                 // Initial running the project on Unity Editor    
@@ -97,10 +98,9 @@ pipeline {
                         def flags = "-batchmode -nographics -projectPath \"${PROJECT_DIR}\" -executeMethod \"Packages.Rider.Editor.RiderScriptEditor.SyncSolution\" -logFile \"${logFile}\" -quit "
                         
                         echo "Flags set to: ${flags}"
-                        println "Flags set to: ${flags}"
                         
                         // Execute Unity in batch mode with memory settings
-                        def exitCode = sh(script: """\"${env.UNITY_EXECUTABLE}\" ${flags}""", returnStatus: true)
+                        def exitCode = sh(script: """\"${UNITY_EXECUTABLE}\" ${flags}""", returnStatus: true)
                         
                         // Handle exit code
                         if (exitCode != 0) {
