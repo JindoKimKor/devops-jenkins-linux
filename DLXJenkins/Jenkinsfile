@@ -97,6 +97,7 @@ pipeline {
                         def flags = "-batchmode -nographics -projectPath \"${PROJECT_DIR}\" -executeMethod \"Packages.Rider.Editor.RiderScriptEditor.SyncSolution\" -logFile \"${logFile}\" -quit "
                         
                         echo "Flags set to: ${flags}"
+                        println "Flags set to: ${flags}"
                         
                         // Execute Unity in batch mode with memory settings
                         def exitCode = sh(script: """\"${env.UNITY_EXECUTABLE}\" ${flags}""", returnStatus: true)
@@ -154,7 +155,7 @@ pipeline {
                 echo "Running EditMode tests..."
                 dir ("${PROJECT_DIR}") {
                     script {
-                        unityUtil.runUnityTests(UNITY_EXECUTABLE, REPORT_DIR, PROJECT_DIR, editMode, true, false)
+                        unityUtil.runUnityBatchMode(UNITY_EXECUTABLE, REPORT_DIR, PROJECT_DIR, editMode, true, false)
                     }
                 }
             }
@@ -167,7 +168,7 @@ pipeline {
                 dir ("${PROJECT_DIR}") {
                     retry (5) {
                         script {
-                            unityUtil.runUnityTests(UNITY_EXECUTABLE, REPORT_DIR, PROJECT_DIR, playMode, true, false)
+                            unityUtil.runUnityBatchMode(UNITY_EXECUTABLE, REPORT_DIR, PROJECT_DIR, playMode, true, false)
                         }
                     }
                 }

@@ -72,7 +72,7 @@ def getUnityExecutable(workspace, projectDir) {
  * @param deploymentBuild A boolean flag indicating whether to fail the build pipeline on test failure.
  *                        If true, the build pipeline will abort on test failures; otherwise, it will proceed.
  */
-def runUnityTests(unityExecutable, reportDir, projectDir, testType, enableReporting, deploymentBuild) {
+def runUnityBatchMode(unityExecutable, reportDir, projectDir, testType, enableReporting, deploymentBuild) {
     // Define the log file path for the test results
     def logFile = "${reportDir}/test_results/${testType}-tests.log"
     

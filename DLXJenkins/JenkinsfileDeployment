@@ -162,7 +162,7 @@ pipeline {
                 echo "Running EditMode tests..."
                 dir ("${PROJECT_DIR}") {
                     script {
-                        unityUtil.runUnityTests(UNITY_EXECUTABLE, REPORT_DIR, PROJECT_DIR, editMode, false, true)
+                        unityUtil.runUnityBatchMode(UNITY_EXECUTABLE, REPORT_DIR, PROJECT_DIR, editMode, false, true)
                     }
                 }
             }
@@ -176,7 +176,7 @@ pipeline {
                 dir ("${PROJECT_DIR}") {
                     retry (5) {
                         script {
-                            unityUtil.runUnityTests(UNITY_EXECUTABLE, REPORT_DIR, PROJECT_DIR, playMode, false, true)
+                            unityUtil.runUnityBatchMode(UNITY_EXECUTABLE, REPORT_DIR, PROJECT_DIR, playMode, false, true)
                         }
                     }
                 }
