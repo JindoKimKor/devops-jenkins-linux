@@ -1,3 +1,5 @@
+import groovy.json.JsonSlurper
+
 /**
  * This function encapsulates the calling of our helper python script which will create and send
  * the results of the Unity tests back to the BitBucket PR for developers to read.
@@ -14,19 +16,19 @@ def sendTestReport(workspace, reportDir, commitHash) {
  * Parses a log file to identify errors using a Python script.
  * This function calls a helper Python script to analyze the specified log file
  * and returns the output from the script.
- * 
+ *
  * @param logPath The path to the log file that needs to be analyzed for errors.
  * @return The output from the Python script, which contains the analysis results.
  */
 def parseLogsForError(logPath) {
-    return sh (script: "python \'${workspace}/python/get_unity_failure.py\' \'${logPath}\'", returnStdout: true)
+    return sh(script: "python \'${workspace}/python/get_unity_failure.py\' \'${logPath}\'", returnStdout: true)
 }
 
 /**
  * Retrieves the path to the Unity executable for the specified project directory.
  * If the Unity executable is not found locally, the function attempts to install the required Unity version
  * and WebGL Build Support using Unity Hub.
- * 
+ *
  * @param workspace The workspace directory where the Jenkins Files and Project Files are located
  * @param projectDir The project directory for which the Unity executable path is required.
  * @return The path to the Unity executable as a string.
@@ -46,7 +48,7 @@ def getUnityExecutable(workspace, projectDir) {
                 error("Failed to install Unity Editor version ${version}.")
             }
 
-            echo "Installing WebGL Build Support..."
+            echo 'Installing WebGL Build Support...'
             def webglInstallCommand = "\"C:\\Program Files\\Unity Hub\\Unity Hub.exe\" -- --headless install-modules --version ${version} -m webgl"
             exitCode = sh(script: webglInstallCommand, returnStatus: true)
             if (exitCode != 0) {
@@ -63,7 +65,7 @@ def getUnityExecutable(workspace, projectDir) {
  * Runs a Unity project's tests for a specified test type with optional code coverage and test reporting.
  * This function executes Unity tests in batch mode and provides options for logging, code coverage,
  * and error handling based on the deployment type.
- * 
+ *
  * @param unityExecutable The path to the Unity executable to be used for running the tests.
  * @param reportDir The directory where test result logs and reports will be stored.
  * @param projectDir The directory of the Unity project to be tested.
@@ -72,10 +74,10 @@ def getUnityExecutable(workspace, projectDir) {
  * @param deploymentBuild A boolean flag indicating whether to fail the build pipeline on test failure.
  *                        If true, the build pipeline will abort on test failures; otherwise, it will proceed.
  */
-def runUnityBatchMode(unityExecutable, reportDir, projectDir, testType, enableReporting, deploymentBuild) {
+def runUnityTests(unityExecutable, reportDir, projectDir, testType, enableReporting, deploymentBuild) {
     // Define the log file path for the test results
     def logFile = "${reportDir}/test_results/${testType}-tests.log"
-    
+
     // Function to get report settings based on whether reporting is enabled
     def getReportSettings = { rDir, tType, eReporting ->
         if (eReporting) {
@@ -103,8 +105,8 @@ def runUnityBatchMode(unityExecutable, reportDir, projectDir, testType, enableRe
             -logFile ${lFile}${rSettings}"
 
         // Add specific flags based on the test type
-        if (tType == "EditMode") {
-            flags += " -nographics"
+        if (tType == 'EditMode') {
+            flags += ' -nographics'
         }
         return flags
     }
@@ -129,12 +131,12 @@ def runUnityBatchMode(unityExecutable, reportDir, projectDir, testType, enableRe
     // Get the flags for the Unity command
     def flags = getFlags(projectDir, testType, logFile, reportSettings)
 
-    def exitCode = "";
+    def exitCode = ''
     // Execute Unity tests based on the test type
-    if (testType == "EditMode") {
+    if (testType == 'EditMode') {
         exitCode = sh(script: """${unityExecutable} ${flags}""", returnStatus: true)
     }
-    else if (testType == "PlayMode") {
+    else if (testType == 'PlayMode') {
         // Use xvfb-run for PlayMode tests to handle graphical requirements
         unityExecutable = "/usr/bin/xvfb-run -a ${unityExecutable}"
         exitCode = sh(script: """${unityExecutable} ${flags}""", returnStatus: true)
@@ -147,7 +149,7 @@ def runUnityBatchMode(unityExecutable, reportDir, projectDir, testType, enableRe
 /**
  * Builds a Unity project targeting the WebGL platform.
  * This function runs Unity in batch mode to build the specified project and logs the build process.
- * 
+ *
  * @param reportDir The directory where the build logs and results will be stored.
  * @param projectDir The directory of the Unity project to be built.
  * @param unityExecutable The path to the Unity executable to use for building the project.
@@ -156,7 +158,7 @@ def runUnityBatchMode(unityExecutable, reportDir, projectDir, testType, enableRe
 def buildProject(reportDir, projectDir, unityExecutable) {
     def logFile = "${reportDir}/build_project_results/build_project.log"
 
-    def exitCode = sh (script:"""\"${unityExecutable}\" \
+    def exitCode = sh(script:"""\"${unityExecutable}\" \
         -quit \
         -batchmode \
         -nographics \
@@ -168,6 +170,124 @@ def buildProject(reportDir, projectDir, unityExecutable) {
     if (exitCode != 0) {
         sh "exit ${exitCode}"
     }
+}
+
+void runUnityBatchMode(String unityExecutable, String projectDirectory, String reportDirectory, String stageName) {
+    String batchModeBaseCommand = ""
+    String logFilePath = ""
+    String testRunArgs = ""
+    String codeCoverageArgs = ""
+    String additionalArgs = ""
+    String finalCommand = ""
+
+    Closure<String> getLogFilePath = { String reportDir, String stage ->
+        if (['editMode', 'playMode'].contains(stage)) {
+            return "${reportDir}/test-results/${stage}-tests.log"
+        } else if (stage == 'coverage') {
+            return "${reportDir}/coverage_results/coverage_report.log"
+        } else if (stage == 'webgl') {
+            return "${reportDir}/build_project_results/build_project.log"
+        }
+    }
+
+    Closure<String> getTestRunArgs = { String reportDir, String stage ->
+        return "-testPlatform ${stage}} \
+        -runTests \
+        -testResults ${reportDir}/test_results/${stage}-results.xml"
+    }
+
+    logFilePath = getLogFilePath(reportDirectory, stageName)
+
+    batchModeBaseCommand = "${unityExecutable} \
+        -projectPath ${projectDirectory} \
+        -batchmode \
+        -logFile ${logFilePath}"
+
+    testRunArgs = ['editMode', 'playMode'].contains(stage) ? getTestRunArgs(reportDirectory, stageName) : ""
+
+    codeCoverageArgs = ['editMode', 'playMode', 'coverage'].contains(stage) ? getCodeCoverageArguments(projectDirectory, reportDirectory, stageName) : ""
+
+
+    return finalCommand
+}
+
+String getCodeCoverageArguments(String projectDirectory, String reportDirectory, String stageName) {
+    String coverageResultPath = "${reportDirectory}/coverage_results"
+    
+    String codeCoverageBaseArgs = "-enableCodeCoverage \
+    -debugCodeOptimization \
+    -coverageResultsPath ${coverageResultPath}"
+
+    String coverageOptionsKeyAndValue = ""
+
+    String assemblyFiltersValue = ""
+    
+    
+    Closure<String> fetAsmdefFileName = { String projectDir ->
+        String asmdefFileName = ""
+        // Recursively search for .asmdef files
+        new File(projectDir).eachFileRecurse { file ->
+            if (file.name.endsWith('.asmdef')) {
+                asmdefFileName = file.name.replace('.asmdef', '')
+            }
+        }
+        return asmdefFileName
+    }
+
+    assemblyFiltersValue = fetAsmdefFileName(projectDirectory)
+
+    coverageOptionsKeyAndValue = fetCoverageOptionsKeyAndValue(assemblyFiltersValue, projectDirectory, stageName)
+
+    return "${codeCoverageBaseArgs} ${coverageOptionsKeyAndValue}"
+
+}
+
+String fetCoverageOptionsKeyAndValue(String assemblyName, String projectDir, String stageName) {
+
+    String assemblyFiltersOption = "assemblyFilters:${assemblyName}"
+    String coverageOptions = ""
+
+    if (['editMode', 'playMode'].contains(stageName)) {
+        String codeCoverageSettingsFilePath = "${projectDir}/ProjectSettings/Packages/com.unity.testtools.codecoverage/Settings.json"
+        String sourcePathsOptionKeyAndValue = "sourcePaths:${projectDir}"
+        String pathFiltersOptionKey = "pathFilters:"
+        String pathsToIncludeOptionValue = "+Assets/Scripts/**"
+        String pathsToExcludeOptionValue = ""
+
+        try {
+            JsonSlurper jsonSlurper = new JsonSlurper()
+            String codeCoverageSettingsContent = new File(codeCoverageSettingsFilePath).text
+            println "codeCoverageSettingsContent: ${codeCoverageSettingsContent}"
+            Map codeCoverageSettingsJsonObject = (Map) JsonSlurper.parseText(codeCoverageSettingsContent)
+            println "codeCoverageSettingsJsonObject: ${codeCoverageSettingsJsonObject}"
+            List<Map> codeCoverageSettingItem = (List<Map>) codeCoverageSettingsJsonObject.m_Dictionary?.m_DictionaryValues ? : []
+            println "codeCoverageSettingItem: ${codeCoverageSettingItem}"
+            Map pathsToExcludeItem = codeCoverageSettingItem.find { it.key == "PathsToExclude" }
+            println "pathsToExcludeItem: ${pathsToExcludeItem}"
+            if (pathsToExcludeItem != null) {
+                Map pathsToExcludeValueObject = jsonSlurper.parseText(pathsToExcludeItem.value)
+                String rawPathsToExclude = pathsToExcludeValueObject.m_Value?.trim() ?: ""
+                if (rawPathsToExclude) { 
+                    println "rawPathsToExclude: ${rawPathsToExclude}"
+                }
+
+            }
+        } catch (Exception e) {
+            println "Error parsing JSON file: ${e.message}"
+        }
+        
+        if (pathsToExcludeOptionValue != "") {
+            coverageOptions = "-coverageOptions ${assemblyFiltersOption};${sourcePathsOptionKeyAndValue};${pathFiltersOptionKey}${pathsToIncludeOptionValue},${pathsToExcludeOptionValue}"
+        } else {
+            coverageOptions = "-coverageOptions ${assemblyFiltersOption};${sourcePathsOptionKeyAndValue};${pathFiltersOptionKey}${pathsToIncludeOptionValue}"
+        }
+
+    } else if (stageName == "coverage") {
+
+        coverageOptions = "-coverageOptions ${assemblyFiltersOption};generateHtmlReport;generateBadgeReport"
+    }
+
+    return coverageOptions
 }
 
 return this
