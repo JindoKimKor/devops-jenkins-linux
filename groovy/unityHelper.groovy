@@ -259,7 +259,7 @@ String fetCoverageOptionsKeyAndValue(String assemblyName, String projectDir, Str
             println "codeCoverageSettingsContent: ${codeCoverageSettingsContent}"
             Map codeCoverageSettingsJsonObject = (Map) JsonSlurper.parseText(codeCoverageSettingsContent)
             println "codeCoverageSettingsJsonObject: ${codeCoverageSettingsJsonObject}"
-            List<Map> codeCoverageSettingItem = (List<Map>) codeCoverageSettingsJsonObject.m_Dictionary?.m_DictionaryValues ? : []
+            List<Map> codeCoverageSettingItem = (List<Map>) (codeCoverageSettingsJsonObject.m_Dictionary?.m_DictionaryValues ?: [])
             println "codeCoverageSettingItem: ${codeCoverageSettingItem}"
             Map pathsToExcludeItem = codeCoverageSettingItem.find { it.key == "PathsToExclude" }
             println "pathsToExcludeItem: ${pathsToExcludeItem}"
