@@ -172,7 +172,7 @@ def buildProject(reportDir, projectDir, unityExecutable) {
     }
 }
 
-void runUnityBatchMode(String unityExecutable, String projectDirectory, String reportDirectory, String stageName) {
+String getUnityBatchModeCommand(String unityExecutable, String projectDirectory, String reportDirectory, String stageName) {
     String batchModeBaseCommand = ""
     String logFilePath = ""
     String testRunArgs = ""

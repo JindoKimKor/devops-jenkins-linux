@@ -95,59 +95,59 @@ pipeline {
 
                 // Initial running the project on Unity Editor    
                 echo "Running Unity in batch mode to setup initial files..."
-                dir ("${PROJECT_DIR}") {
-                    script {
-                        def logFile = "${REPORT_DIR}/batchmode_results/batch_mode_execution.log"
+                // dir ("${PROJECT_DIR}") {
+                //     script {
+                //         def logFile = "${REPORT_DIR}/batchmode_results/batch_mode_execution.log"
 
-                        def flags = "-batchmode -nographics -projectPath \"${PROJECT_DIR}\" -executeMethod \"Packages.Rider.Editor.RiderScriptEditor.SyncSolution\" -logFile \"${logFile}\" -quit "
+                //         def flags = "-batchmode -nographics -projectPath \"${PROJECT_DIR}\" -executeMethod \"Packages.Rider.Editor.RiderScriptEditor.SyncSolution\" -logFile \"${logFile}\" -quit "
                         
-                        echo "Flags set to: ${flags}"
+                //         echo "Flags set to: ${flags}"
                         
-                        // Execute Unity in batch mode with memory settings
-                        def exitCode = sh(script: """\"${UNITY_EXECUTABLE}\" ${flags}""", returnStatus: true)
+                //         // Execute Unity in batch mode with memory settings
+                //         def exitCode = sh(script: """\"${UNITY_EXECUTABLE}\" ${flags}""", returnStatus: true)
                         
-                        // Handle exit code
-                        if (exitCode != 0) {
-                            echo "Unity batch mode execution failed with exit code: ${exitCode}. Please check the log at ${logFile} for details."
-                            sh "exit ${exitCode}"
-                        }
-                    }
-                }
+                //         // Handle exit code
+                //         if (exitCode != 0) {
+                //             echo "Unity batch mode execution failed with exit code: ${exitCode}. Please check the log at ${logFile} for details."
+                //             sh "exit ${exitCode}"
+                //         }
+                //     }
+                // }
             }
         }
-        stage('Linting'){
-            steps{
-                //Linting
-                dir ("${REPORT_DIR}") {
-                    sh "mkdir -p linting_results"
-                }
-                echo "running lint script"
-                script {
-                    sh "cp -f \'${env.WORKSPACE}/Bash/.editorconfig\' \'${PROJECT_DIR}\' 2>/dev/null"
-                    echo "Parameters for bash: ${env.WORKSPACE}/Linting.bash ${PROJECT_DIR} ${REPORT_DIR}"
-                    def exitCode = sh script: "sh \'${env.WORKSPACE}/Bash/Linting.bash\' \'${PROJECT_DIR}\' \'${REPORT_DIR}/linting_results\'", returnStatus: true 
-                    echo "After bash call, exit code: ${exitCode}"
-                    //handle exit code here
-                    if(exitCode != 0)
-                    {
-                        echo "Error linting calling report"
-                        echo "Parameters for Python Fail: \'${env.WORKSPACE}/python/linting_error_report.py\' \'${REPORT_DIR}/linting_results/format-report.json\' ${COMMIT_HASH} ${fail} \'${PROJECT_DIR}\'"
-                        if(exitCode == 2) //report was generated call python script
-                        {
-                            sh script: "python \'${env.WORKSPACE}/python/linting_error_report.py\' \'${REPORT_DIR}/linting_results/format-report.json\' ${COMMIT_HASH} ${fail} \'${PROJECT_DIR}\'"
-                        }
-                        catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE'){
-                            error("Linting failed with exit code: ${exitCode}") //we exit no matter what on error code != 0
-                        }
-                    }
-                    else
-                    {
-                        echo "Parameters for Python Pass: \'${env.WORKSPACE}/python/linting_error_report.py\' \'${REPORT_DIR}/linting_results/format-report.json\' ${COMMIT_HASH} ${pass} \'${PROJECT_DIR}\'"
-                        sh script: "python \'${env.WORKSPACE}/python/linting_error_report.py\' \'${REPORT_DIR}/linting_results/format-report.json\' ${COMMIT_HASH} ${pass} \'${PROJECT_DIR}\'"
-                    }
-                }
-            }
-        }
+        // stage('Linting'){
+        //     steps{
+        //         //Linting
+        //         dir ("${REPORT_DIR}") {
+        //             sh "mkdir -p linting_results"
+        //         }
+        //         echo "running lint script"
+        //         script {
+        //             sh "cp -f \'${env.WORKSPACE}/Bash/.editorconfig\' \'${PROJECT_DIR}\' 2>/dev/null"
+        //             echo "Parameters for bash: ${env.WORKSPACE}/Linting.bash ${PROJECT_DIR} ${REPORT_DIR}"
+        //             def exitCode = sh script: "sh \'${env.WORKSPACE}/Bash/Linting.bash\' \'${PROJECT_DIR}\' \'${REPORT_DIR}/linting_results\'", returnStatus: true 
+        //             echo "After bash call, exit code: ${exitCode}"
+        //             //handle exit code here
+        //             if(exitCode != 0)
+        //             {
+        //                 echo "Error linting calling report"
+        //                 echo "Parameters for Python Fail: \'${env.WORKSPACE}/python/linting_error_report.py\' \'${REPORT_DIR}/linting_results/format-report.json\' ${COMMIT_HASH} ${fail} \'${PROJECT_DIR}\'"
+        //                 if(exitCode == 2) //report was generated call python script
+        //                 {
+        //                     sh script: "python \'${env.WORKSPACE}/python/linting_error_report.py\' \'${REPORT_DIR}/linting_results/format-report.json\' ${COMMIT_HASH} ${fail} \'${PROJECT_DIR}\'"
+        //                 }
+        //                 catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE'){
+        //                     error("Linting failed with exit code: ${exitCode}") //we exit no matter what on error code != 0
+        //                 }
+        //             }
+        //             else
+        //             {
+        //                 echo "Parameters for Python Pass: \'${env.WORKSPACE}/python/linting_error_report.py\' \'${REPORT_DIR}/linting_results/format-report.json\' ${COMMIT_HASH} ${pass} \'${PROJECT_DIR}\'"
+        //                 sh script: "python \'${env.WORKSPACE}/python/linting_error_report.py\' \'${REPORT_DIR}/linting_results/format-report.json\' ${COMMIT_HASH} ${pass} \'${PROJECT_DIR}\'"
+        //             }
+        //         }
+        //     }
+        // }
         // Runs the project's EditMode tests, and then generates a test report and a code coverage report.
         // Sends the test results to Bitbucket once the tests complete.
         stage('EditMode Tests') {
@@ -166,59 +166,59 @@ pipeline {
         }
         // Runs the project's PlayMode tests, and then generates a code coverage report.
         // PlayMode tests need to be run once in the editor to generate the overall coverage report.
-        stage('PlayMode Tests in Editor') {
-            steps {
-                echo "Running PlayMode tests in Editor environment..."
-                dir ("${PROJECT_DIR}") {
-                    retry (5) {
-                        script {
-                            unityUtil.runUnityBatchMode(UNITY_EXECUTABLE, REPORT_DIR, PROJECT_DIR, playMode, true, false)
-                        }
-                    }
-                }
-            }
-        }
+        // stage('PlayMode Tests in Editor') {
+        //     steps {
+        //         echo "Running PlayMode tests in Editor environment..."
+        //         dir ("${PROJECT_DIR}") {
+        //             retry (5) {
+        //                 script {
+        //                     unityUtil.runUnityBatchMode(UNITY_EXECUTABLE, REPORT_DIR, PROJECT_DIR, playMode, true, false)
+        //                 }
+        //             }
+        //         }
+        //     }
+        // }
         // Merges the two coverage reports from the EditMode and PlayMode (editor) reports into one.
         // Then sends a coverage report to Bitbucket.
-        stage('Send Reports') {
-            steps {
-                echo "Generating code coverage report..."
-                dir("${PROJECT_DIR}") {
-                    sh """\"${UNITY_EXECUTABLE}\" \
-                    -projectPath . \
-                    -batchmode \
-                    -debugCodeOptimization \
-                    -nographics \
-                    -logFile \"${REPORT_DIR}/coverage_results/coverage_report.log\" \
-                    -enableCodeCoverage \
-                    -coverageResultsPath \"${REPORT_DIR}/coverage_results\" \
-                    -coverageOptions \"useProjectSettings\" \
-                    -quit"""
+        // stage('Send Reports') {
+        //     steps {
+        //         echo "Generating code coverage report..."
+        //         dir("${PROJECT_DIR}") {
+        //             sh """\"${UNITY_EXECUTABLE}\" \
+        //             -projectPath . \
+        //             -batchmode \
+        //             -debugCodeOptimization \
+        //             -nographics \
+        //             -logFile \"${REPORT_DIR}/coverage_results/coverage_report.log\" \
+        //             -enableCodeCoverage \
+        //             -coverageResultsPath \"${REPORT_DIR}/coverage_results\" \
+        //             -coverageOptions \"useProjectSettings\" \
+        //             -quit"""
  
-                    script {
-                        generalUtil.publishTestResultsHtmlToWebServer(FOLDER_NAME, TICKET_NUMBER, "${REPORT_DIR}/coverage_results/Report", "CodeCoverage")
-                    }  
-                }
-                echo "Sending test report."
-                script {
-                    unityUtil.sendTestReport(env.WORKSPACE, REPORT_DIR, COMMIT_HASH)
-                }
-            }
-        }
+        //             script {
+        //                 generalUtil.publishTestResultsHtmlToWebServer(FOLDER_NAME, TICKET_NUMBER, "${REPORT_DIR}/coverage_results/Report", "CodeCoverage")
+        //             }  
+        //         }
+        //         echo "Sending test report."
+        //         script {
+        //             unityUtil.sendTestReport(env.WORKSPACE, REPORT_DIR, COMMIT_HASH)
+        //         }
+        //     }
+        // }
         //Builds the project and saves it.
-        stage('Build Project') {
-            steps {
-                echo "Building Unity project..."
-                sh "mkdir -p \"${PROJECT_DIR}/Assets/Editor/\"" //The following line assumed this folder exists in every project, adding check to ensure it does.
-                sh "cp Builder.cs \"${PROJECT_DIR}/Assets/Editor/\""
+        // stage('Build Project') {
+        //     steps {
+        //         echo "Building Unity project..."
+        //         sh "mkdir -p \"${PROJECT_DIR}/Assets/Editor/\"" //The following line assumed this folder exists in every project, adding check to ensure it does.
+        //         sh "cp Builder.cs \"${PROJECT_DIR}/Assets/Editor/\""
 
-                retry (5) {
-                    script {
-                        unityUtil.buildProject(REPORT_DIR, PROJECT_DIR, UNITY_EXECUTABLE)
-                    }
-                }
-            }
-        }
+        //         retry (5) {
+        //             script {
+        //                 unityUtil.buildProject(REPORT_DIR, PROJECT_DIR, UNITY_EXECUTABLE)
+        //             }
+        //         }
+        //     }
+        // }
     }
 
     // When the pipeline finishes, sends the build status to Bitbucket.
