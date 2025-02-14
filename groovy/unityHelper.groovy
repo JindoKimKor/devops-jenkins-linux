@@ -207,8 +207,7 @@ void runUnityBatchMode(String unityExecutable, String projectDirectory, String r
 
     codeCoverageArgs = ['editMode', 'playMode', 'coverage'].contains(stage) ? getCodeCoverageArguments(projectDirectory, reportDirectory, stageName) : ""
 
-
-    return finalCommand
+    finalCommand = "${batchModeBaseCommand} "
 }
 
 String getCodeCoverageArguments(String projectDirectory, String reportDirectory, String stageName) {
@@ -277,7 +276,7 @@ String fetCoverageOptionsKeyAndValue(String assemblyName, String projectDir, Str
         }
         
         if (pathsToExcludeOptionValue != "") {
-            coverageOptions = "-coverageOptions ${assemblyFiltersOption};${sourcePathsOptionKeyAndValue};${pathFiltersOptionKey}${pathsToIncludeOptionValue},${pathsToExcludeOptionValue}"
+            coverageOptions = "-coverageOptions ${assemblyFiltersOption};${sourcePathsOptionKeyAndValue};${pathFiltersOptionKey}${pathsToIncludeOptionValue},-Assets/Scripts/StringResourceSO/**,-Assets/Scripts/StringResourceSO/UIElements/**,-Assets/Scripts/StringResourceSO/UILabels/**"
         } else {
             coverageOptions = "-coverageOptions ${assemblyFiltersOption};${sourcePathsOptionKeyAndValue};${pathFiltersOptionKey}${pathsToIncludeOptionValue}"
         }
@@ -286,7 +285,7 @@ String fetCoverageOptionsKeyAndValue(String assemblyName, String projectDir, Str
 
         coverageOptions = "-coverageOptions ${assemblyFiltersOption};generateHtmlReport;generateBadgeReport"
     }
-
+    println "coverageOptions: ${coverageOptions}" 
     return coverageOptions
 }
 

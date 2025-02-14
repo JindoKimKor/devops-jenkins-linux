@@ -59,11 +59,16 @@ pipeline {
             steps {
                 dir ("${PROJECT_DIR}") {
                 //send 'In Progress' status to Bitbucket
-                script {
+                    script {
                     // print jenkins env configurations
                     sh 'env'
-                    generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
-                    unityUtil = load("${env.WORKSPACE}/groovy/unityHelper.groovy")
+                    try {
+                        generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
+                        unityUtil = load("${env.WORKSPACE}/groovy/unityHelper.groovy")
+                    } catch (Exception e) {
+                        error "Failed to load Groovy scripts: ${e.message}"
+                    }
+
                     
                     if(generalUtil.isBranchUpToDateWithRemote(PR_BRANCH) && !TEST_RUN.equals("Y")){
                         echo "Local branch commit is up to date with remote branch, no changes. Aborting pipeline."
