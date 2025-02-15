@@ -182,14 +182,14 @@ void runUnityBatchMode(String unityExecutable, String projectDirectory, String r
 
     echo "stageName: ${stageName}"
     Closure<String> getLogFilePath = { String reportDir, String stage ->
-        if (['editMode', 'playMode'].contains(stage)) {
+        if (['EditMode', 'PlayMode'].contains(stage)) {
             return "${reportDir}/test-results/${stage}-tests.log"
         } else if (stage == 'coverage') {
             return "${reportDir}/coverage_results/coverage_report.log"
         } else if (stage == 'webgl') {
             return "${reportDir}/build_project_results/build_project.log"
         } else {
-            throw new IllegalArgumentException("Invalid stageName: ${stage}. Valid options are 'editMode', 'playMode', 'coverage', or 'webgl'.")
+            throw new IllegalArgumentException("Invalid stageName: ${stage}. Valid options are 'EditMode', 'PlayMode', 'coverage', or 'webgl'.")
         }
     }
 
