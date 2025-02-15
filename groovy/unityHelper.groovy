@@ -172,13 +172,13 @@ def buildProject(reportDir, projectDir, unityExecutable) {
     }
 }
 
-String getUnityBatchModeCommand(String unityExecutable, String projectDirectory, String reportDirectory, String stageName) {
-    String batchModeBaseCommand = ""
-    String logFilePath = ""
-    String testRunArgs = ""
-    String codeCoverageArgs = ""
-    String additionalArgs = ""
-    String finalCommand = ""
+void runUnityBatchMode(String unityExecutable, String projectDirectory, String reportDirectory, String stageName) {
+    String batchModeBaseCommand = ''
+    String logFilePath = ''
+    String testRunArgs = ''
+    String codeCoverageArgs = ''
+    String additionalArgs = ''
+    String finalCommand = ''
 
     Closure<String> getLogFilePath = { String reportDir, String stage ->
         if (['editMode', 'playMode'].contains(stage)) {
@@ -203,27 +203,34 @@ String getUnityBatchModeCommand(String unityExecutable, String projectDirectory,
         -batchmode \
         -logFile ${logFilePath}"
 
-    testRunArgs = ['editMode', 'playMode'].contains(stage) ? getTestRunArgs(reportDirectory, stageName) : ""
+    testRunArgs = ['editMode', 'playMode'].contains(stage) ? getTestRunArgs(reportDirectory, stageName) : ''
 
-    codeCoverageArgs = ['editMode', 'playMode', 'coverage'].contains(stage) ? getCodeCoverageArguments(projectDirectory, reportDirectory, stageName) : ""
+    codeCoverageArgs = ['editMode', 'playMode', 'coverage'].contains(stage) ? getCodeCoverageArguments(projectDirectory, reportDirectory, stageName) : ''
 
     finalCommand = "${batchModeBaseCommand} "
+
+    int exitCode = sh(script: "${finalCommand}", returnStatus: true)
+
+    if (exitCode != 0) {
+        if (fileExists(logFilePath)) {
+            //Add a link for log file
+        }
+    }
 }
 
 String getCodeCoverageArguments(String projectDirectory, String reportDirectory, String stageName) {
     String coverageResultPath = "${reportDirectory}/coverage_results"
-    
+
     String codeCoverageBaseArgs = "-enableCodeCoverage \
     -debugCodeOptimization \
     -coverageResultsPath ${coverageResultPath}"
 
-    String coverageOptionsKeyAndValue = ""
+    String coverageOptionsKeyAndValue = ''
 
-    String assemblyFiltersValue = ""
-    
-    
+    String assemblyFiltersValue = ''
+
     Closure<String> fetAsmdefFileName = { String projectDir ->
-        String asmdefFileName = ""
+        String asmdefFileName = ''
         // Recursively search for .asmdef files
         new File(projectDir).eachFileRecurse { file ->
             if (file.name.endsWith('.asmdef')) {
@@ -238,20 +245,18 @@ String getCodeCoverageArguments(String projectDirectory, String reportDirectory,
     coverageOptionsKeyAndValue = fetCoverageOptionsKeyAndValue(assemblyFiltersValue, projectDirectory, stageName)
 
     return "${codeCoverageBaseArgs} ${coverageOptionsKeyAndValue}"
-
 }
 
 String fetCoverageOptionsKeyAndValue(String assemblyName, String projectDir, String stageName) {
-
     String assemblyFiltersOption = "assemblyFilters:${assemblyName}"
-    String coverageOptions = ""
+    String coverageOptions = ''
 
     if (['editMode', 'playMode'].contains(stageName)) {
         String codeCoverageSettingsFilePath = "${projectDir}/ProjectSettings/Packages/com.unity.testtools.codecoverage/Settings.json"
         String sourcePathsOptionKeyAndValue = "sourcePaths:${projectDir}"
-        String pathFiltersOptionKey = "pathFilters:"
-        String pathsToIncludeOptionValue = "+Assets/Scripts/**"
-        String pathsToExcludeOptionValue = ""
+        String pathFiltersOptionKey = 'pathFilters:'
+        String pathsToIncludeOptionValue = '+Assets/Scripts/**'
+        String pathsToExcludeOptionValue = ''
 
         try {
             JsonSlurper jsonSlurper = new JsonSlurper()
@@ -261,31 +266,28 @@ String fetCoverageOptionsKeyAndValue(String assemblyName, String projectDir, Str
             println "codeCoverageSettingsJsonObject: ${codeCoverageSettingsJsonObject}"
             List<Map> codeCoverageSettingItem = (List<Map>) (codeCoverageSettingsJsonObject.m_Dictionary?.m_DictionaryValues ?: [])
             println "codeCoverageSettingItem: ${codeCoverageSettingItem}"
-            Map pathsToExcludeItem = codeCoverageSettingItem.find { it.key == "PathsToExclude" }
+            Map pathsToExcludeItem = codeCoverageSettingItem.find { it.key == 'PathsToExclude' }
             println "pathsToExcludeItem: ${pathsToExcludeItem}"
             if (pathsToExcludeItem != null) {
                 Map pathsToExcludeValueObject = jsonSlurper.parseText(pathsToExcludeItem.value)
-                String rawPathsToExclude = pathsToExcludeValueObject.m_Value?.trim() ?: ""
-                if (rawPathsToExclude) { 
+                String rawPathsToExclude = pathsToExcludeValueObject.m_Value?.trim() ?: ''
+                if (rawPathsToExclude) {
                     println "rawPathsToExclude: ${rawPathsToExclude}"
                 }
-
             }
         } catch (Exception e) {
             println "Error parsing JSON file: ${e.message}"
         }
-        
-        if (pathsToExcludeOptionValue != "") {
+
+        if (pathsToExcludeOptionValue != '') {
             coverageOptions = "-coverageOptions ${assemblyFiltersOption};${sourcePathsOptionKeyAndValue};${pathFiltersOptionKey}${pathsToIncludeOptionValue},-Assets/Scripts/StringResourceSO/**,-Assets/Scripts/StringResourceSO/UIElements/**,-Assets/Scripts/StringResourceSO/UILabels/**"
         } else {
             coverageOptions = "-coverageOptions ${assemblyFiltersOption};${sourcePathsOptionKeyAndValue};${pathFiltersOptionKey}${pathsToIncludeOptionValue}"
         }
-
-    } else if (stageName == "coverage") {
-
+    } else if (stageName == 'coverage') {
         coverageOptions = "-coverageOptions ${assemblyFiltersOption};generateHtmlReport;generateBadgeReport"
     }
-    println "coverageOptions: ${coverageOptions}" 
+    println "coverageOptions: ${coverageOptions}"
     return coverageOptions
 }
 
