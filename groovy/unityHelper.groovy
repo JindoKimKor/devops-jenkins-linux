@@ -203,17 +203,19 @@ void runUnityBatchMode(String unityExecutable, String projectDirectory, String r
         -batchmode \
         -logFile ${logFilePath}"
 
-    testRunArgs = ['editMode', 'playMode'].contains(stage) ? getTestRunArgs(reportDirectory, stageName) : ''
+    testRunArgs = ['editMode', 'playMode'].contains(stageName) ? getTestRunArgs(reportDirectory, stageName) : ''
 
-    codeCoverageArgs = ['editMode', 'playMode', 'coverage'].contains(stage) ? getCodeCoverageArguments(projectDirectory, reportDirectory, stageName) : ''
+    codeCoverageArgs = ['editMode', 'playMode', 'coverage'].contains(stageName) ? getCodeCoverageArguments(projectDirectory, reportDirectory, stageName) : ''
 
-    finalCommand = "${batchModeBaseCommand} "
+    if (['editMode', 'playMode'].contains(stageName)) {
+        finalCommand = "${batchModeBaseCommand} ${testRunArgs} ${codeCoverageArgs}"
+    }
 
     int exitCode = sh(script: "${finalCommand}", returnStatus: true)
 
     if (exitCode != 0) {
         if (fileExists(logFilePath)) {
-            //Add a link for log file
+        //Add a link for log file
         }
     }
 }
@@ -248,6 +250,7 @@ String getCodeCoverageArguments(String projectDirectory, String reportDirectory,
 }
 
 String fetCoverageOptionsKeyAndValue(String assemblyName, String projectDir, String stageName) {
+    
     String assemblyFiltersOption = "assemblyFilters:${assemblyName}"
     String coverageOptions = ''
 
