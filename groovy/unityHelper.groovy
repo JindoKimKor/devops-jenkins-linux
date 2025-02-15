@@ -180,6 +180,7 @@ void runUnityBatchMode(String unityExecutable, String projectDirectory, String r
     String additionalArgs = ''
     String finalCommand = ''
 
+    echo "stageName: ${stageName}"
     Closure<String> getLogFilePath = { String reportDir, String stage ->
         if (['editMode', 'playMode'].contains(stage)) {
             return "${reportDir}/test-results/${stage}-tests.log"
@@ -187,11 +188,13 @@ void runUnityBatchMode(String unityExecutable, String projectDirectory, String r
             return "${reportDir}/coverage_results/coverage_report.log"
         } else if (stage == 'webgl') {
             return "${reportDir}/build_project_results/build_project.log"
+        } else {
+            throw new IllegalArgumentException("Invalid stageName: ${stage}. Valid options are 'editMode', 'playMode', 'coverage', or 'webgl'.")
         }
     }
 
     Closure<String> getTestRunArgs = { String reportDir, String stage ->
-        return "-testPlatform ${stage}} \
+        return "-testPlatform ${stage} \
         -runTests \
         -testResults ${reportDir}/test_results/${stage}-results.xml"
     }
@@ -210,8 +213,10 @@ void runUnityBatchMode(String unityExecutable, String projectDirectory, String r
     if (['editMode', 'playMode'].contains(stageName)) {
         finalCommand = "${batchModeBaseCommand} ${testRunArgs} ${codeCoverageArgs}"
     }
+    
     echo "batchModeBaseCommand: ${batchModeBaseCommand}"
     echo "testRunArgs: ${testRunArgs}"
+    echo "codeCoverageArgs: ${codeCoverageArgs}"
 
     int exitCode = sh(script: "${finalCommand}", returnStatus: true)
 
@@ -252,7 +257,6 @@ String getCodeCoverageArguments(String projectDirectory, String reportDirectory,
 }
 
 String fetCoverageOptionsKeyAndValue(String assemblyName, String projectDir, String stageName) {
-    
     String assemblyFiltersOption = "assemblyFilters:${assemblyName}"
     String coverageOptions = ''
 
