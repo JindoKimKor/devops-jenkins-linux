@@ -286,8 +286,8 @@ String fetCoverageOptionsKeyAndValue(String assemblyName, String projectDir, Str
             if (pathsToExcludeItem != null) {
                 Map pathsToExcludeValueObject = jsonSlurper.parseText(pathsToExcludeItem.value)
                 String rawPathsToExclude = pathsToExcludeValueObject.m_Value?.trim() ?: ''
+                println "rawPathsToExclude: ${rawPathsToExclude}"
                 if (rawPathsToExclude) {
-                    println "rawPathsToExclude: ${rawPathsToExclude}"
                 }
             }
         } catch (Exception e) {
