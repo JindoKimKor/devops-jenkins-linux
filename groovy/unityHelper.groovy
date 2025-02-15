@@ -293,14 +293,14 @@ String fetCoverageOptionsKeyAndValue(String assemblyName, String projectDir, Str
         }
 
         if (pathsToExcludeOptionValue != '') {
-            coverageOptions = "-coverageOptions ${assemblyFiltersOption};${sourcePathsOptionKeyAndValue};${pathFiltersOptionKey}${pathsToIncludeOptionValue},-Assets/Scripts/StringResourceSO/**,-Assets/Scripts/StringResourceSO/UIElements/**,-Assets/Scripts/StringResourceSO/UILabels/**"
+            coverageOptions = "-coverageOptions \"${assemblyFiltersOption};${sourcePathsOptionKeyAndValue};${pathFiltersOptionKey}${pathsToIncludeOptionValue},-Assets/Scripts/StringResourceSO/**,-Assets/Scripts/StringResourceSO/UIElements/**,-Assets/Scripts/StringResourceSO/UILabels/**\""
         } else {
-            coverageOptions = "-coverageOptions ${assemblyFiltersOption};${sourcePathsOptionKeyAndValue};${pathFiltersOptionKey}${pathsToIncludeOptionValue}"
+            coverageOptions = "-coverageOptions \"${assemblyFiltersOption};${sourcePathsOptionKeyAndValue};${pathFiltersOptionKey}${pathsToIncludeOptionValue}\""
         }
     } else if (stageName == 'coverage') {
-        coverageOptions = "-coverageOptions ${assemblyFiltersOption};generateHtmlReport;generateBadgeReport"
+        coverageOptions = "-coverageOptions \"${assemblyFiltersOption};generateHtmlReport;generateBadgeReport\""
     }
-    println "coverageOptions: ${coverageOptions}"
+    println "coverageOptions: \"${coverageOptions}\""
     return coverageOptions
 }
 
