@@ -184,12 +184,12 @@ void runUnityBatchMode(String unityExecutable, String projectDirectory, String r
     Closure<String> getLogFilePath = { String reportDir, String stage ->
         if (['EditMode', 'PlayMode'].contains(stage)) {
             return "${reportDir}/test-results/${stage}-tests.log"
-        } else if (stage == 'coverage') {
+        } else if (stage == 'Coverage') {
             return "${reportDir}/coverage_results/coverage_report.log"
-        } else if (stage == 'webgl') {
+        } else if (stage == 'Webgl') {
             return "${reportDir}/build_project_results/build_project.log"
         } else {
-            throw new IllegalArgumentException("Invalid stageName: ${stage}. Valid options are 'EditMode', 'PlayMode', 'coverage', or 'webgl'.")
+            throw new IllegalArgumentException("Invalid stageName: ${stage}. Valid options are 'EditMode', 'PlayMode', 'Coverage', or 'Webgl'.")
         }
     }
 
@@ -206,11 +206,11 @@ void runUnityBatchMode(String unityExecutable, String projectDirectory, String r
         -batchmode \
         -logFile ${logFilePath}"
 
-    testRunArgs = ['editMode', 'playMode'].contains(stageName) ? getTestRunArgs(reportDirectory, stageName) : ''
+    testRunArgs = ['EditMode', 'PlayMode'].contains(stageName) ? getTestRunArgs(reportDirectory, stageName) : ''
 
-    codeCoverageArgs = ['editMode', 'playMode', 'coverage'].contains(stageName) ? getCodeCoverageArguments(projectDirectory, reportDirectory, stageName) : ''
+    codeCoverageArgs = ['EditMode', 'PlayMode', 'Coverage'].contains(stageName) ? getCodeCoverageArguments(projectDirectory, reportDirectory, stageName) : ''
 
-    if (['editMode', 'playMode'].contains(stageName)) {
+    if (['EditMode', 'PlayMode'].contains(stageName)) {
         finalCommand = "${batchModeBaseCommand} ${testRunArgs} ${codeCoverageArgs}"
     }
     
@@ -260,7 +260,7 @@ String fetCoverageOptionsKeyAndValue(String assemblyName, String projectDir, Str
     String assemblyFiltersOption = "assemblyFilters:${assemblyName}"
     String coverageOptions = ''
 
-    if (['editMode', 'playMode'].contains(stageName)) {
+    if (['EditMode', 'PlayMode'].contains(stageName)) {
         String codeCoverageSettingsFilePath = "${projectDir}/ProjectSettings/Packages/com.unity.testtools.codecoverage/Settings.json"
         String sourcePathsOptionKeyAndValue = "sourcePaths:${projectDir}"
         String pathFiltersOptionKey = 'pathFilters:'
