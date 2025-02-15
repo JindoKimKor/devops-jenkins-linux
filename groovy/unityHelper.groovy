@@ -210,7 +210,7 @@ void runUnityBatchMode(String unityExecutable, String projectDirectory, String r
     if (['editMode', 'playMode'].contains(stageName)) {
         finalCommand = "${batchModeBaseCommand} ${testRunArgs} ${codeCoverageArgs}"
     }
-
+    echo "batchModeBaseCommand: ${batchModeBaseCommand}"
     int exitCode = sh(script: "${finalCommand}", returnStatus: true)
 
     if (exitCode != 0) {
@@ -264,7 +264,7 @@ String fetCoverageOptionsKeyAndValue(String assemblyName, String projectDir, Str
         try {
             JsonSlurper jsonSlurper = new JsonSlurper()
             String codeCoverageSettingsContent = new File(codeCoverageSettingsFilePath).text
-            println "codeCoverageSettingsContent: ${codeCoverageSettingsContent}"
+            echo "codeCoverageSettingsContent: ${codeCoverageSettingsContent}"
             Map codeCoverageSettingsJsonObject = (Map) JsonSlurper.parseText(codeCoverageSettingsContent)
             println "codeCoverageSettingsJsonObject: ${codeCoverageSettingsJsonObject}"
             List<Map> codeCoverageSettingItem = (List<Map>) (codeCoverageSettingsJsonObject.m_Dictionary?.m_DictionaryValues ?: [])
