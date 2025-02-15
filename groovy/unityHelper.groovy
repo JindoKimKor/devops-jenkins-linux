@@ -277,7 +277,7 @@ String fetCoverageOptionsKeyAndValue(String assemblyName, String projectDir, Str
             JsonSlurper jsonSlurper = new JsonSlurper()
             String codeCoverageSettingsContent = new File(codeCoverageSettingsFilePath).text
             echo "codeCoverageSettingsContent: ${codeCoverageSettingsContent}"
-            Map codeCoverageSettingsJsonObject = (Map) JsonSlurper.parseText(codeCoverageSettingsContent)
+            Map codeCoverageSettingsJsonObject = (Map) jsonSlurper.parseText(codeCoverageSettingsContent)
             println "codeCoverageSettingsJsonObject: ${codeCoverageSettingsJsonObject}"
             List<Map> codeCoverageSettingItem = (List<Map>) (codeCoverageSettingsJsonObject.m_Dictionary?.m_DictionaryValues ?: [])
             println "codeCoverageSettingItem: ${codeCoverageSettingItem}"
@@ -302,7 +302,7 @@ String fetCoverageOptionsKeyAndValue(String assemblyName, String projectDir, Str
     } else if (stageName == 'coverage') {
         coverageOptions = "-coverageOptions \"${assemblyFiltersOption};generateHtmlReport;generateBadgeReport\""
     }
-    println "coverageOptions: \"${coverageOptions}\""
+    println "coverageOptions: ${coverageOptions}"
     return coverageOptions
 }
 
