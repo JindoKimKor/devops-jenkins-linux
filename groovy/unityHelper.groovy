@@ -223,7 +223,12 @@ void runUnityBatchMode(String unityExecutable, String projectDirectory, String r
 
     if (exitCode != 0) {
         if (fileExists(logFilePath)) {
-        //Add a link for log file
+            archiveArtifacts artifacts: logFilePath, allowEmptyArchive: true
+            String logFileUrl = "${env.BUILD_URL}artifact/${logFilePath}"
+            currentBuild.description = "<a href='${logFileUrl}' target='_blank'>View Log File</a>"
+            echo "Log file link added to build description: ${logFileUrl}"
+        } else {
+            error "Log file not found: ${logFilePath}"
         }
     }
 }
