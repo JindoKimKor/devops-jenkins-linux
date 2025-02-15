@@ -1,4 +1,5 @@
 import groovy.json.JsonSlurper
+import hudson.FilePath
 
 /**
  * This function encapsulates the calling of our helper python script which will create and send
