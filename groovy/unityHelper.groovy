@@ -214,7 +214,7 @@ void runUnityBatchMode(String unityExecutable, String projectDirectory, String r
     if (['EditMode', 'PlayMode'].contains(stageName)) {
         finalCommand = "${batchModeBaseCommand} ${testRunArgs} ${codeCoverageArgs}"
     }
-    
+
     echo "batchModeBaseCommand: ${batchModeBaseCommand}"
     echo "testRunArgs: ${testRunArgs}"
     echo "codeCoverageArgs: ${codeCoverageArgs}"
@@ -271,6 +271,7 @@ String fetCoverageOptionsKeyAndValue(String assemblyName, String projectDir, Str
         String sourcePathsOptionKeyAndValue = "sourcePaths:${projectDir}"
         String pathFiltersOptionKey = 'pathFilters:'
         String pathsToIncludeOptionValue = '+Assets/Scripts/**'
+        String pathsToExcludeOptionRawValue = ''
         String pathsToExcludeOptionValue = ''
 
         try {
@@ -285,9 +286,11 @@ String fetCoverageOptionsKeyAndValue(String assemblyName, String projectDir, Str
             println "pathsToExcludeItem: ${pathsToExcludeItem}"
             if (pathsToExcludeItem != null) {
                 Map pathsToExcludeValueObject = jsonSlurper.parseText(pathsToExcludeItem.value)
-                String rawPathsToExclude = pathsToExcludeValueObject.m_Value?.trim() ?: ''
-                println "rawPathsToExclude: ${rawPathsToExclude}"
-                if (rawPathsToExclude) {
+                pathsToExcludeOptionRawValue = pathsToExcludeValueObject.m_Value?.trim() ?: ''
+                println "pathsToExcludeOptionRawValue: ${pathsToExcludeOptionRawValue}"
+                if (pathsToExcludeOptionRawValue) {
+                    pathsToExcludeOptionValue = pathsToExcludeOptionRawValue.replace('{ProjectPath}/', '-')
+                    println "pathsToExcludeOptionValue: ${pathsToExcludeOptionValue}"
                 }
             }
         } catch (Exception e) {
@@ -295,7 +298,7 @@ String fetCoverageOptionsKeyAndValue(String assemblyName, String projectDir, Str
         }
 
         if (pathsToExcludeOptionValue != '') {
-            coverageOptions = "-coverageOptions \"${assemblyFiltersOption};${sourcePathsOptionKeyAndValue};${pathFiltersOptionKey}${pathsToIncludeOptionValue},-Assets/Scripts/StringResourceSO/**,-Assets/Scripts/StringResourceSO/UIElements/**,-Assets/Scripts/StringResourceSO/UILabels/**\""
+            coverageOptions = "-coverageOptions \"${assemblyFiltersOption};${sourcePathsOptionKeyAndValue};${pathFiltersOptionKey}${pathsToIncludeOptionValue},${pathsToExcludeOptionValue}\""
         } else {
             coverageOptions = "-coverageOptions \"${assemblyFiltersOption};${sourcePathsOptionKeyAndValue};${pathFiltersOptionKey}${pathsToIncludeOptionValue}\""
         }
