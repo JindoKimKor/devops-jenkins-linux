@@ -240,10 +240,12 @@ String getCodeCoverageArguments(String projectDirectory, String reportDirectory,
     String assemblyFiltersValue = ''
 
     Closure<String> fetAsmdefFileName = { String projectDir ->
-        // Create a FilePath object for the project directory
-        FilePath workspace = new FilePath(new File(projectDir))
-        // List all .asmdef files recursively
-        FilePath[] files = workspace.list('**/*.asmdef')
+        // Define the target directory: ${projectDir}/Assets/Scripts
+        String targetDir = "${projectDir}/Assets/Scripts"
+        // Create a FilePath object for the target directory
+        FilePath scriptsDir = new FilePath(new File(targetDir))
+        // List only .asmdef files in the target directory (non-recursive)
+        FilePath[] files = scriptsDir.list('*.asmdef')
         // Check if any .asmdef files were found
         if (files.length > 0) {
             // Return the name of the first .asmdef file without the extension
