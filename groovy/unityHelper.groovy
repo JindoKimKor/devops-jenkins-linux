@@ -211,6 +211,8 @@ void runUnityBatchMode(String unityExecutable, String projectDirectory, String r
         finalCommand = "${batchModeBaseCommand} ${testRunArgs} ${codeCoverageArgs}"
     }
     echo "batchModeBaseCommand: ${batchModeBaseCommand}"
+    echo "testRunArgs: ${testRunArgs}"
+
     int exitCode = sh(script: "${finalCommand}", returnStatus: true)
 
     if (exitCode != 0) {
