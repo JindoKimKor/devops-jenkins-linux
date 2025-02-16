@@ -235,6 +235,7 @@ pipeline {
             script {
                 echo "Returning to the main branch..."
                 generalUtil.checkoutBranch(PROJECT_DIR, DESTINATION_BRANCH)
+                currentBuild.description = "PR_BRANCH: ${PR_BRANCH}"
             }
         }
         success {
