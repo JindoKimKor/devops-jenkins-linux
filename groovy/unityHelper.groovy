@@ -206,6 +206,11 @@ Map runUnityBatchMode(String unityExecutable, String projectDirectory, String re
         -testResults ${reportDir}/test_results/${stage}-results.xml"
     }
 
+    Closure<String> getAdditionalArgs = { -> 
+        return "-buildTarget WebGL \
+        -executeMethod Builder.BuildWebGL"
+    }
+
     setLogFilePathAndUrl(PR_BRANCH, reportDirectory, stageName)
 
     batchModeBaseCommand = "${unityExecutable} \
@@ -217,10 +222,14 @@ Map runUnityBatchMode(String unityExecutable, String projectDirectory, String re
 
     codeCoverageArgs = ['EditMode', 'PlayMode', 'Coverage'].contains(stageName) ? getCodeCoverageArguments(projectDirectory, reportDirectory, stageName) : ''
 
+    additionalArgs = ['Webgl'].contains(stageName) ? getAdditionalArgs() : ''
+
     if (['EditMode', 'PlayMode'].contains(stageName)) {
         finalCommand = "${batchModeBaseCommand} ${testRunArgs} ${codeCoverageArgs}"
     } else if (stageName == 'Coverage') {
         finalCommand = "${batchModeBaseCommand} ${codeCoverageArgs}"
+    } else if (['Webgl'].contains(stageName)) {
+        finalCommand = "${batchModeBaseCommand} ${additionalArgs}"
     }
 
     echo "batchModeBaseCommand: ${batchModeBaseCommand}"
@@ -237,12 +246,6 @@ Map runUnityBatchMode(String unityExecutable, String projectDirectory, String re
 
     int exitCode = sh(script: "${finalCommand}", returnStatus: true)
 
-    // if (exitCode != 0) {
-    //     if (fileExists(logFilePath)) {
-    //     } else {
-    //         logMessage = "Log file not found: ${logFilePath}"
-    //     }
-    // }
     logMessage = "Log file link: ${logFileUrl}"
     echo logMessage
     return [exitCode: exitCode, message: logMessage]
