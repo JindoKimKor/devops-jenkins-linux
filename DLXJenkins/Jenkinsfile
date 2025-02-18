@@ -160,8 +160,9 @@ pipeline {
                 dir ("${PROJECT_DIR}") {
                     script {
                         Map result = [:]
+                        String stageName = "EditMode"
                         try {
-                            result = unityUtil.runUnityBatchMode(UNITY_EXECUTABLE, PROJECT_DIR, REPORT_DIR, EditMode)
+                            result = unityUtil.runUnityBatchMode(UNITY_EXECUTABLE, PROJECT_DIR, REPORT_DIR, stageName)
               
                         } catch (Exception e) {
                             echo "Exception type: ${e.class.name}"
@@ -188,8 +189,9 @@ pipeline {
                 dir ("${PROJECT_DIR}") {
                     script {
                         Map result = [:]
+                        String stageName = "PlayMode"
                         try {
-                            result = unityUtil.runUnityBatchMode(UNITY_EXECUTABLE, PROJECT_DIR, REPORT_DIR, PlayMode)
+                            result = unityUtil.runUnityBatchMode(UNITY_EXECUTABLE, PROJECT_DIR, REPORT_DIR, stageName)
               
                         } catch (Exception e) {
                             echo "Exception type: ${e.class.name}"
@@ -203,7 +205,7 @@ pipeline {
                             error "Unity batch mode failed with exit code: ${result.exitCode}"
                         } else {
                             echo "PlayMode tests completed successfully."
-                        }
+                        }   
                     }
                 }
             }
