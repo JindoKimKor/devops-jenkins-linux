@@ -227,6 +227,10 @@ Map runUnityBatchMode(String unityExecutable, String projectDirectory, String re
         ? (finalCommand + ' -nographics')
         : ('/usr/bin/xvfb-run -a ' + finalCommand)
 
+    finalCommand = (stageName != "PlayMode" && stageName != "EditMode")
+        ? (finalCommand + ' -quit')
+        : finalCommand
+
     int exitCode = sh(script: "${finalCommand}", returnStatus: true)
 
     if (exitCode != 0) {
