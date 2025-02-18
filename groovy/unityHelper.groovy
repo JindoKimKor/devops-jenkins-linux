@@ -206,7 +206,7 @@ Map runUnityBatchMode(String unityExecutable, String projectDirectory, String re
         -testResults ${reportDir}/test_results/${stage}-results.xml"
     }
 
-    logFilePath = setLogFilePathAndUrl(PR_BRANCH, reportDirectory, stageName)
+    setLogFilePathAndUrl(PR_BRANCH, reportDirectory, stageName)
 
     batchModeBaseCommand = "${unityExecutable} \
         -projectPath ${projectDirectory} \
@@ -244,6 +244,7 @@ Map runUnityBatchMode(String unityExecutable, String projectDirectory, String re
     //     }
     // }
     logMessage = "Log file link: ${logFileUrl}"
+    echo logMessage
     return [exitCode: exitCode, message: logMessage]
 }
 
