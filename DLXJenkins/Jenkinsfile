@@ -161,7 +161,7 @@ pipeline {
                     script {
                         try {
                             unityUtil.runUnityBatchMode(UNITY_EXECUTABLE, PROJECT_DIR, REPORT_DIR, editMode)
-                        } catch (AbortException e) {  
+                        } catch (hudson.AbortException e) {  
                             error "Batch mode failure: ${e.message}"
                         } catch (Exception e) {
                             echo "Exception type: ${e.class.name}"
