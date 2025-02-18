@@ -312,7 +312,7 @@ String fetCoverageOptionsKeyAndValue(String assemblyName, String projectDir, Str
         } else {
             coverageOptions = "-coverageOptions \"${assemblyFiltersOption};${sourcePathsOptionKeyAndValue};${pathFiltersOptionKey}${pathsToIncludeOptionValue}\""
         }
-    } else if (stageName == 'coverage') {
+    } else if (stageName == 'Coverage') {
         coverageOptions = "-coverageOptions \"${assemblyFiltersOption};generateHtmlReport;generateBadgeReport\""
     }
     println "coverageOptions: ${coverageOptions}"
