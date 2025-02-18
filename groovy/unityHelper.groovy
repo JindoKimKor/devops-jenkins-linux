@@ -174,13 +174,14 @@ def buildProject(reportDir, projectDir, unityExecutable) {
     }
 }
 
-void runUnityBatchMode(String unityExecutable, String projectDirectory, String reportDirectory, String stageName) {
+Map runUnityBatchMode(String unityExecutable, String projectDirectory, String reportDirectory, String stageName) {
     String batchModeBaseCommand = ''
     String logFilePath = ''
     String testRunArgs = ''
     String codeCoverageArgs = ''
     String additionalArgs = ''
     String finalCommand = ''
+    String logMessage = ''
 
     echo "stageName: ${stageName}"
     Closure<String> getLogFilePath = { String reportDir, String stage ->
@@ -222,20 +223,15 @@ void runUnityBatchMode(String unityExecutable, String projectDirectory, String r
 
     int exitCode = sh(script: "${finalCommand}", returnStatus: true)
 
-    if (exitCode != 0) {
-        String errorMessage = "Unity batch mode failed with exit code: ${exitCode}"
-        
+    if (exitCode != 0) {        
         if (fileExists(logFilePath)) {
             String logFileUrl = "${env.BUILD_URL}execution/node/3/ws/PRJob/${PR_BRANCH}/test-results/${stageName}-tests.log" 
-            errorMessage += "\nLog file link added to build description: ${logFileUrl}"
+            logMessage = "Log file link: ${logFileUrl}"
             } else {
-            errorMessage += "\nLog file not found: ${logFilePath}"
+            logMessage = "Log file not found: ${logFilePath}"
         }
-
-        throw new AbortException(errorMessage)
-    } else {
-        echo "EditMode tests completed successfully."
-    }
+    } 
+    return [exitCode: exitCode, message: logMessage]
 }
 
 String getCodeCoverageArguments(String projectDirectory, String reportDirectory, String stageName) {

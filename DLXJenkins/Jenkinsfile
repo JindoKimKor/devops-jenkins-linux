@@ -160,9 +160,13 @@ pipeline {
                 dir ("${PROJECT_DIR}") {
                     script {
                         try {
-                            unityUtil.runUnityBatchMode(UNITY_EXECUTABLE, PROJECT_DIR, REPORT_DIR, editMode)
-                        } catch (hudson.AbortException e) {  
-                            error "Batch mode failure: ${e.message}"
+                            Map result = unityUtil.runUnityBatchMode(UNITY_EXECUTABLE, PROJECT_DIR, REPORT_DIR, editMode)
+                            if (result.exitCode != 0) {
+                                echo "EditMode tests failed: ${result.message}"
+                                error "Unity batch mode failed with exit code: ${result.exitCode}"
+                            } else {
+                                echo "EditMode tests completed successfully."
+                            }                 
                         } catch (Exception e) {
                             echo "Exception type: ${e.class.name}"
                             echo "Stack trace: ${e.getStackTrace().join('\n')}"
