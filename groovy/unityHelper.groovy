@@ -1,6 +1,12 @@
 import groovy.json.JsonSlurper
 import hudson.FilePath
 
+class BatchModeFailException extends Exception {
+    BatchModeFailException(String message) {
+        super(message)
+    }
+}
+
 /**
  * This function encapsulates the calling of our helper python script which will create and send
  * the results of the Unity tests back to the BitBucket PR for developers to read.
@@ -197,7 +203,7 @@ void runUnityBatchMode(String unityExecutable, String projectDirectory, String r
     Closure<String> getTestRunArgs = { String reportDir, String stage ->
         return "-testPlatform ${stage} \
         -runTests \
-        -testResults ${reportDir}/test_results/${stage}-results.xml"
+        -testResults ${reportDir}/test-results/${stage}-results.xml"
     }
 
     logFilePath = getLogFilePath(reportDirectory, stageName)
@@ -222,13 +228,16 @@ void runUnityBatchMode(String unityExecutable, String projectDirectory, String r
     int exitCode = sh(script: "${finalCommand}", returnStatus: true)
 
     if (exitCode != 0) {
+        String errorMessage = "Unity batch mode failed with exit code: ${exitCode}"
+        
         if (fileExists(logFilePath)) {
             String logFileUrl = "${env.BUILD_URL}execution/node/3/ws/PRJob/${PR_BRANCH}/test-results/${stageName}-tests.log" 
-            echo "Log file link added to build description: ${logFileUrl}"
-        } else {
-            error "Log file not found: ${logFilePath}"
+            errorMessage += "\nLog file link added to build description: ${logFileUrl}"
+            } else {
+            errorMessage += "\nLog file not found: ${logFilePath}"
         }
-        error "Unity batch mode failed with exit code: ${exitCode}"
+
+        throw new BatchModeFailException(errorMessage)
     } else {
         echo "EditMode tests completed successfully."
     }

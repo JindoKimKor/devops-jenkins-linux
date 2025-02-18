@@ -161,6 +161,8 @@ pipeline {
                     script {
                         try {
                             unityUtil.runUnityBatchMode(UNITY_EXECUTABLE, PROJECT_DIR, REPORT_DIR, editMode)
+                        } catch (BatchModeFailException e) {  
+                            error "Batch mode failure: ${e.message}"  // 빨간색 로그 출력
                         } catch (Exception e) {
                             echo "Exception type: ${e.class.name}"
                             echo "Stack trace: ${e.getStackTrace().join('\n')}"
