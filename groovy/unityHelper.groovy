@@ -186,7 +186,7 @@ Map runUnityBatchMode(String unityExecutable, String projectDirectory, String re
     echo "stageName: ${stageName}"
     Closure<String> getLogFilePath = { String reportDir, String stage ->
         if (['EditMode', 'PlayMode'].contains(stage)) {
-            return "${reportDir}/test-results/${stage}-tests.log"
+            return "${reportDir}/test_results/${stage}-tests.log"
         } else if (stage == 'Coverage') {
             return "${reportDir}/coverage_results/coverage_report.log"
         } else if (stage == 'Webgl') {
@@ -199,7 +199,7 @@ Map runUnityBatchMode(String unityExecutable, String projectDirectory, String re
     Closure<String> getTestRunArgs = { String reportDir, String stage ->
         return "-testPlatform ${stage} \
         -runTests \
-        -testResults ${reportDir}/test-results/${stage}-results.xml"
+        -testResults ${reportDir}/test_results/${stage}-results.xml"
     }
 
     logFilePath = getLogFilePath(reportDirectory, stageName)
@@ -221,16 +221,20 @@ Map runUnityBatchMode(String unityExecutable, String projectDirectory, String re
     echo "testRunArgs: ${testRunArgs}"
     echo "codeCoverageArgs: ${codeCoverageArgs}"
 
+    finalCommand = (stageName != "PlayMode") 
+        ? (finalCommand + " -nographics") 
+        : ("/usr/bin/xvfb-run -a " + finalCommand)
+
     int exitCode = sh(script: "${finalCommand}", returnStatus: true)
 
-    if (exitCode != 0) {        
+    if (exitCode != 0) {
         if (fileExists(logFilePath)) {
-            String logFileUrl = "${env.BUILD_URL}execution/node/3/ws/PRJob/${PR_BRANCH}/test-results/${stageName}-tests.log" 
+            String logFileUrl = "${env.BUILD_URL}execution/node/3/ws/PRJob/${PR_BRANCH}/test_results/${stageName}-tests.log"
             logMessage = "Log file link: ${logFileUrl}"
-            } else {
+        } else {
             logMessage = "Log file not found: ${logFilePath}"
         }
-    } 
+    }
     return [exitCode: exitCode, message: logMessage]
 }
 
