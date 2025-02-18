@@ -215,15 +215,17 @@ Map runUnityBatchMode(String unityExecutable, String projectDirectory, String re
 
     if (['EditMode', 'PlayMode'].contains(stageName)) {
         finalCommand = "${batchModeBaseCommand} ${testRunArgs} ${codeCoverageArgs}"
+    } else if (stageName == 'Coverage') {
+        finalCommand = "${batchModeBaseCommand} ${codeCoverageArgs}"
     }
 
     echo "batchModeBaseCommand: ${batchModeBaseCommand}"
     echo "testRunArgs: ${testRunArgs}"
     echo "codeCoverageArgs: ${codeCoverageArgs}"
 
-    finalCommand = (stageName != "PlayMode") 
-        ? (finalCommand + " -nographics") 
-        : ("/usr/bin/xvfb-run -a " + finalCommand)
+    finalCommand = (stageName != 'PlayMode')
+        ? (finalCommand + ' -nographics')
+        : ('/usr/bin/xvfb-run -a ' + finalCommand)
 
     int exitCode = sh(script: "${finalCommand}", returnStatus: true)
 
