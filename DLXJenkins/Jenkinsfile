@@ -212,31 +212,41 @@ pipeline {
         }
         // Merges the two coverage reports from the EditMode and PlayMode (editor) reports into one.
         // Then sends a coverage report to Bitbucket.
-        // stage('Send Reports') {
-        //     steps {
-        //         echo "Generating code coverage report..."
-        //         dir("${PROJECT_DIR}") {
-        //             sh """\"${UNITY_EXECUTABLE}\" \
-        //             -projectPath . \
-        //             -batchmode \
-        //             -debugCodeOptimization \
-        //             -nographics \
-        //             -logFile \"${REPORT_DIR}/coverage_results/coverage_report.log\" \
-        //             -enableCodeCoverage \
-        //             -coverageResultsPath \"${REPORT_DIR}/coverage_results\" \
-        //             -coverageOptions \"useProjectSettings\" \
-        //             -quit"""
- 
-        //             script {
-        //                 generalUtil.publishTestResultsHtmlToWebServer(FOLDER_NAME, TICKET_NUMBER, "${REPORT_DIR}/coverage_results/Report", "CodeCoverage")
-        //             }  
-        //         }
-        //         echo "Sending test report."
-        //         script {
-        //             unityUtil.sendTestReport(env.WORKSPACE, REPORT_DIR, COMMIT_HASH)
-        //         }
-        //     }
-        // }
+        stage('Code Coverage/Send Reports') {
+            steps {
+                echo "Generating code coverage report..."
+                dir("${PROJECT_DIR}") {
+                    script {
+                        
+                        Map result = [:]
+                        String stageName = "Coverage"
+                        try {
+                            result = unityUtil.runUnityBatchMode(UNITY_EXECUTABLE, PROJECT_DIR, REPORT_DIR, stageName)
+              
+                        } catch (Exception e) {
+                            echo "Exception type: ${e.class.name}"
+                            echo "Stack trace: ${e.getStackTrace().join('\n')}"
+
+                            error "Code Coverage generated failed: ${e.message}"
+                        }
+                        
+                        if (result.exitCode != 0) {
+                            echo "Code Coverage generated failed: ${result.message}"
+                            error "Unity batch mode failed with exit code: ${result.exitCode}"
+                        } else {
+                            echo "Code Coverage generate completed successfully."
+
+                            generalUtil.publishTestResultsHtmlToWebServer(FOLDER_NAME, TICKET_NUMBER, "${REPORT_DIR}/coverage_results/Report", "CodeCoverage")
+                        }
+
+                    }
+                }
+                echo "Sending test report."
+                script {
+                    unityUtil.sendTestReport(env.WORKSPACE, REPORT_DIR, COMMIT_HASH)
+                }
+            }
+        }
         //Builds the project and saves it.
         // stage('Build Project') {
         //     steps {
