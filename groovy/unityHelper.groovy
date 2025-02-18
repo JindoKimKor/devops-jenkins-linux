@@ -1,12 +1,5 @@
 import groovy.json.JsonSlurper
 import hudson.FilePath
-
-class BatchModeFailException extends Exception {
-    BatchModeFailException(String message) {
-        super(message)
-    }
-}
-
 /**
  * This function encapsulates the calling of our helper python script which will create and send
  * the results of the Unity tests back to the BitBucket PR for developers to read.
@@ -237,7 +230,7 @@ void runUnityBatchMode(String unityExecutable, String projectDirectory, String r
             errorMessage += "\nLog file not found: ${logFilePath}"
         }
 
-        throw new BatchModeFailException(errorMessage)
+        throw new AbortException(errorMessage)
     } else {
         echo "EditMode tests completed successfully."
     }
