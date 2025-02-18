@@ -222,13 +222,13 @@ void runUnityBatchMode(String unityExecutable, String projectDirectory, String r
     int exitCode = sh(script: "${finalCommand}", returnStatus: true)
 
     if (exitCode != 0) {
-        sh "exit ${exitCode}"
         if (fileExists(logFilePath)) {
             String logFileUrl = "${env.BUILD_URL}execution/node/3/ws/PRJob/${PR_BRANCH}/test-results/${stageName}-tests.log" 
             echo "Log file link added to build description: ${logFileUrl}"
         } else {
             error "Log file not found: ${logFilePath}"
         }
+        error "Unity batch mode failed with exit code: ${exitCode}"
     } else {
         echo "EditMode tests completed successfully."
     }
