@@ -177,6 +177,7 @@ def buildProject(reportDir, projectDir, unityExecutable) {
 Map runUnityBatchMode(String unityExecutable, String projectDirectory, String reportDirectory, String stageName) {
     String batchModeBaseCommand = ''
     String logFilePath = ''
+    String logFileUrl = ''
     String testRunArgs = ''
     String codeCoverageArgs = ''
     String additionalArgs = ''
@@ -184,13 +185,16 @@ Map runUnityBatchMode(String unityExecutable, String projectDirectory, String re
     String logMessage = ''
 
     echo "stageName: ${stageName}"
-    Closure<String> getLogFilePath = { String reportDir, String stage ->
+    Closure setLogFilePathAndUrl = { String prBranch, String reportDir, String stage ->
         if (['EditMode', 'PlayMode'].contains(stage)) {
-            return "${reportDir}/test_results/${stage}-tests.log"
+            logFilePath = "${reportDir}/test_results/${stage}-tests.log"
+            logFileUrl = "${env.BUILD_URL}execution/node/3/ws/PRJob/${prBranch}/test_results/${stage}-tests.log"
         } else if (stage == 'Coverage') {
-            return "${reportDir}/coverage_results/coverage_report.log"
+            logFilePath = "${reportDir}/coverage_results/coverage_report.log"
+            logFileUrl = "${env.BUILD_URL}execution/node/3/ws/PRJob/${prBranch}/coverage_results/coverage_report.log"
         } else if (stage == 'Webgl') {
-            return "${reportDir}/build_project_results/build_project.log"
+            logFilePath = "${reportDir}/build_project_results/build_project.log"
+            logFileUrl = "${env.BUILD_URL}execution/node/3/ws/PRJob/${prBranch}/build_project_results/build_project.log"
         } else {
             throw new IllegalArgumentException("Invalid stageName: ${stage}. Valid options are 'EditMode', 'PlayMode', 'Coverage', or 'Webgl'.")
         }
@@ -202,7 +206,7 @@ Map runUnityBatchMode(String unityExecutable, String projectDirectory, String re
         -testResults ${reportDir}/test_results/${stage}-results.xml"
     }
 
-    logFilePath = getLogFilePath(reportDirectory, stageName)
+    logFilePath = setLogFilePathAndUrl(PR_BRANCH, reportDirectory, stageName)
 
     batchModeBaseCommand = "${unityExecutable} \
         -projectPath ${projectDirectory} \
@@ -233,14 +237,13 @@ Map runUnityBatchMode(String unityExecutable, String projectDirectory, String re
 
     int exitCode = sh(script: "${finalCommand}", returnStatus: true)
 
-    if (exitCode != 0) {
-        if (fileExists(logFilePath)) {
-            String logFileUrl = "${env.BUILD_URL}execution/node/3/ws/PRJob/${PR_BRANCH}/test_results/${stageName}-tests.log"
-            logMessage = "Log file link: ${logFileUrl}"
-        } else {
-            logMessage = "Log file not found: ${logFilePath}"
-        }
-    }
+    // if (exitCode != 0) {
+    //     if (fileExists(logFilePath)) {
+    //     } else {
+    //         logMessage = "Log file not found: ${logFilePath}"
+    //     }
+    // }
+    logMessage = "Log file link: ${logFileUrl}"
     return [exitCode: exitCode, message: logMessage]
 }
 
