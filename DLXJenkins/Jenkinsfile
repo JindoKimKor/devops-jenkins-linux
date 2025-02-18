@@ -159,20 +159,23 @@ pipeline {
                 echo "Running EditMode tests..."
                 dir ("${PROJECT_DIR}") {
                     script {
+                        Map result = [:]
                         try {
-                            Map result = unityUtil.runUnityBatchMode(UNITY_EXECUTABLE, PROJECT_DIR, REPORT_DIR, editMode)
-                            if (result.exitCode != 0) {
-                                echo "EditMode tests failed: ${result.message}"
-                                error "Unity batch mode failed with exit code: ${result.exitCode}"
-                            } else {
-                                echo "EditMode tests completed successfully."
-                            }                 
+                            result = unityUtil.runUnityBatchMode(UNITY_EXECUTABLE, PROJECT_DIR, REPORT_DIR, editMode)
+              
                         } catch (Exception e) {
                             echo "Exception type: ${e.class.name}"
                             echo "Stack trace: ${e.getStackTrace().join('\n')}"
 
                             error "EditMode tests failed: ${e.message}"
                         }
+                        
+                        if (result.exitCode != 0) {
+                            echo "EditMode tests failed: ${result.message}"
+                            error "Unity batch mode failed with exit code: ${result.exitCode}"
+                        } else {
+                            echo "EditMode tests completed successfully."
+                        }   
                     }
                 }
             }
