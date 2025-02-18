@@ -161,7 +161,7 @@ pipeline {
                     script {
                         Map result = [:]
                         try {
-                            result = unityUtil.runUnityBatchMode(UNITY_EXECUTABLE, PROJECT_DIR, REPORT_DIR, editMode)
+                            result = unityUtil.runUnityBatchMode(UNITY_EXECUTABLE, PROJECT_DIR, REPORT_DIR, EditMode)
               
                         } catch (Exception e) {
                             echo "Exception type: ${e.class.name}"
@@ -182,18 +182,32 @@ pipeline {
         }
         // Runs the project's PlayMode tests, and then generates a code coverage report.
         // PlayMode tests need to be run once in the editor to generate the overall coverage report.
-        // stage('PlayMode Tests in Editor') {
-        //     steps {
-        //         echo "Running PlayMode tests in Editor environment..."
-        //         dir ("${PROJECT_DIR}") {
-        //             retry (5) {
-        //                 script {
-        //                     unityUtil.runUnityBatchMode(UNITY_EXECUTABLE, REPORT_DIR, PROJECT_DIR, playMode, true, false)
-        //                 }
-        //             }
-        //         }
-        //     }
-        // }
+        stage('PlayMode Tests in Editor') {
+            steps {
+                echo "Running PlayMode tests in Editor environment..."
+                dir ("${PROJECT_DIR}") {
+                    script {
+                        Map result = [:]
+                        try {
+                            result = unityUtil.runUnityBatchMode(UNITY_EXECUTABLE, PROJECT_DIR, REPORT_DIR, PlayMode)
+              
+                        } catch (Exception e) {
+                            echo "Exception type: ${e.class.name}"
+                            echo "Stack trace: ${e.getStackTrace().join('\n')}"
+
+                            error "PlayMode tests failed: ${e.message}"
+                        }
+                        
+                        if (result.exitCode != 0) {
+                            echo "PlayMode tests failed: ${result.message}"
+                            error "Unity batch mode failed with exit code: ${result.exitCode}"
+                        } else {
+                            echo "PlayMode tests completed successfully."
+                        }
+                    }
+                }
+            }
+        }
         // Merges the two coverage reports from the EditMode and PlayMode (editor) reports into one.
         // Then sends a coverage report to Bitbucket.
         // stage('Send Reports') {
