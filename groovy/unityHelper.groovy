@@ -228,6 +228,8 @@ void runUnityBatchMode(String unityExecutable, String projectDirectory, String r
         } else {
             error "Log file not found: ${logFilePath}"
         }
+    } else {
+        echo "EditMode tests completed successfully."
     }
 }
 
