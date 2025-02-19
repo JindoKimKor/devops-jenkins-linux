@@ -63,16 +63,26 @@ def getUnityExecutable(workspace, projectDir) {
     }
 }
 
+/**
+ * Executes a Unity batch mode operation for the specified stage and handles errors.
+ *
+ * @param stageName The name of the stage to execute (e.g., "EditMode", "PlayMode").
+ * @param errorMessage The error message to display if an exception occurs or the exit code is non-zero.
+ * @return void
+ */
 void runUnityStage(String stageName, String errorMessage) {
+    // Initialize exit code to -1 (indicating failure by default)
     int exitCode = -1
     try {
+        // Run Unity batch mode and capture the exit code
         exitCode = runUnityBatchMode(UNITY_EXECUTABLE, PROJECT_DIR, REPORT_DIR, stageName)
     } catch (Exception e) {
+        // Log exception details and terminate the pipeline with an error message
         echo "Exception type: ${e.class.name}"
         echo "Stack trace: ${e.getStackTrace().join('\n')}"
         error "${errorMessage}: ${e.message}"
     }
-
+    // Check the exit code and handle success/failure
     if (exitCode != 0) {
         error "${stageName} Unity batch mode failed with exit code: ${exitCode}"
     } else {
@@ -80,16 +90,32 @@ void runUnityStage(String stageName, String errorMessage) {
     }
 }
 
+/**
+ * Runs Unity in batch mode with the specified parameters and returns the exit code.
+ *
+ * @param unityExecutable The path to the Unity executable.
+ * @param projectDirectory The directory containing the Unity project.
+ * @param reportDirectory The directory where test reports and logs will be stored.
+ * @param stageName The name of the stage to execute (e.g., "EditMode", "PlayMode").
+ * @return int The exit code of the Unity batch mode process.
+ */
 int runUnityBatchMode(String unityExecutable, String projectDirectory, String reportDirectory, String stageName) {
-    String batchModeBaseCommand = ''
-    String logFilePath = ''
-    String logFileUrl = ''
-    String testRunArgs = ''
-    String codeCoverageArgs = ''
-    String additionalArgs = ''
-    String finalCommand = ''
-    String logMessage = ''
+    String batchModeBaseCommand = '' // Base command for Unity batch mode in any stage
+    String logFilePath = '' // Path to the log file
+    String logFileUrl = '' // Jenkins URL to access the log file
+    String testRunArgs = '' // Arguments for running tests (Edit/PlayMode only)
+    String codeCoverageArgs = '' // Arguments for code coverage (EditMode, PlayMode, and Coverage Stage only)
+    String additionalArgs = '' // Additional arguments for specific stages(initial and WebGl Build Stage)
+    String finalCommand = '' // Final command to execute
+    String logMessage = '' // Log message to display including logFileUrl
 
+    /**
+     * Sets the log file path and URL based on the stage and CI pipeline configuration.
+     *
+     * @param prBranch The pull request branch name.
+     * @param reportDir The directory where reports are stored.
+     * @param stage The stage name (e.g., "EditMode", "PlayMode").
+     */
     Closure setLogFilePathAndUrl = { String prBranch, String reportDir, String stage ->
         String jobName = CI_PIPELINE == 'true' ? 'PRJob' : 'DeploymentJob'
 
@@ -123,12 +149,25 @@ int runUnityBatchMode(String unityExecutable, String projectDirectory, String re
             logFileUrl = logConfig[stage].url
     }
 
+    /**
+     * Generates arguments for running Unity tests (EditMode and PlayMode only).
+     *
+     * @param reportDir The directory where test reports are stored.
+     * @param stage The stage name (e.g., "EditMode", "PlayMode").
+     * @return String The arguments for running Unity tests.
+     */
     Closure<String> getTestRunArgs = { String reportDir, String stage ->
         return "-testPlatform ${stage} \
         -runTests \
         -testResults ${reportDir}/test_results/${stage}-results.xml"
     }
 
+    /**
+     * Generates additional arguments for specific stages ("Webgl", "Rider" only).
+     *
+     * @param stage The stage name (e.g., "Webgl", "Rider").
+     * @return String The additional arguments for the specified stage.
+     */
     Closure<String> getAdditionalArgs = { String stage ->
         Map argsMap = [
             Webgl: '-buildTarget WebGL -executeMethod Builder.BuildWebGL',
@@ -137,19 +176,25 @@ int runUnityBatchMode(String unityExecutable, String projectDirectory, String re
         return argsMap[stage] ?: ''
     }
 
+    // Set log file path and URL for any stages
     setLogFilePathAndUrl(PR_BRANCH, reportDirectory, stageName)
 
+    // Build the base command for Unity batch mode
     batchModeBaseCommand = "${unityExecutable} \
         -projectPath ${projectDirectory} \
         -batchmode \
         -logFile ${logFilePath}"
 
+    // Generate test run arguments
     testRunArgs = ['EditMode', 'PlayMode'].contains(stageName) ? getTestRunArgs(reportDirectory, stageName) : ''
 
+    // Generate code coverage arguments
     codeCoverageArgs = ['EditMode', 'PlayMode', 'Coverage'].contains(stageName) ? getCodeCoverageArguments(projectDirectory, reportDirectory, stageName) : ''
 
+    // Generate additional arguments for WebGL build and Synchronizing Unity and Rider
     additionalArgs = ['Webgl', 'Rider'].contains(stageName) ? getAdditionalArgs(stageName) : ''
 
+    // Build the final command based on the stage
     finalCommand = batchModeBaseCommand
     if (['EditMode', 'PlayMode'].contains(stageName)) {
         finalCommand += " ${testRunArgs} ${codeCoverageArgs}"
@@ -159,12 +204,14 @@ int runUnityBatchMode(String unityExecutable, String projectDirectory, String re
         finalCommand += " ${additionalArgs}"
     }
 
+    // Add graphics and quit options
     finalCommand = (stageName != 'PlayMode')
         ? (finalCommand + ' -nographics')
         : ('/usr/bin/xvfb-run -a ' + finalCommand)
-
+    // Caution: if -quit is used for EditMode and PlayMode, it would not generate OpenCov files
     finalCommand += (stageName != 'PlayMode' && stageName != 'EditMode') ? ' -quit' : ''
 
+    // Execute the final command and capture the exit code
     int exitCode = sh(script: "${finalCommand}", returnStatus: true)
 
     logMessage = "${stageName} Unity Batch-Mode Log file link: ${logFileUrl}"
@@ -174,17 +221,28 @@ int runUnityBatchMode(String unityExecutable, String projectDirectory, String re
     return exitCode
 }
 
+/**
+ * Generates code coverage arguments for Unity batch mode.
+ *
+ * @param projectDirectory The directory containing the Unity project.
+ * @param reportDirectory The directory where test reports are stored.
+ * @param stageName The name of the stage (e.g., "EditMode", "PlayMode").
+ * @return String The arguments for enabling code coverage.
+ */
 String getCodeCoverageArguments(String projectDirectory, String reportDirectory, String stageName) {
     String coverageResultPath = "${reportDirectory}/coverage_results"
-
     String codeCoverageBaseArgs = "-enableCodeCoverage \
     -debugCodeOptimization \
     -coverageResultsPath ${coverageResultPath}"
-
     String coverageOptionsKeyAndValue = ''
-
     String assemblyFiltersValue = ''
 
+    /**
+     * Retrieves the name of the first .asmdef file in the Scripts directory.
+     * For Code Coverage analysis, it is essential to reference the correct assembly that contains the scripts being tested.
+     * @param projectDir The directory containing the Unity project.
+     * @return String The name of the first .asmdef file without the extension.
+     */
     Closure<String> fetAsmdefFileName = { String projectDir ->
         // Define the target directory: ${projectDir}/Assets/Scripts
         String targetDir = "${projectDir}/Assets/Scripts"
@@ -202,57 +260,78 @@ String getCodeCoverageArguments(String projectDirectory, String reportDirectory,
     }
 
     assemblyFiltersValue = fetAsmdefFileName(projectDirectory)
-
     coverageOptionsKeyAndValue = fetCoverageOptionsKeyAndValue(assemblyFiltersValue, projectDirectory, stageName)
 
     return "${codeCoverageBaseArgs} ${coverageOptionsKeyAndValue}"
 }
 
+/**
+ * Generates key-value pairs for code coverage options based on the stage and project settings.
+ *
+ * @param assemblyName The name of the assembly to filter.
+ * @param projectDir The directory containing the Unity project.
+ * @param stageName The name of the stage (e.g., "EditMode", "PlayMode", "Coverage").
+ * @return String The formatted code coverage options.
+ */
 String fetCoverageOptionsKeyAndValue(String assemblyName, String projectDir, String stageName) {
+    // Common options
     String assemblyFiltersOption = "assemblyFilters:${assemblyName}"
-    String coverageOptions = ''
+    String sourcePathsOption = "sourcePaths:${projectDir}"
+    String pathFiltersOption = "pathFilters:+Assets/Scripts/**"
 
     if (['EditMode', 'PlayMode'].contains(stageName)) {
-        String codeCoverageSettingsFilePath = "${projectDir}/ProjectSettings/Packages/com.unity.testtools.codecoverage/Settings.json"
-        String sourcePathsOptionKeyAndValue = "sourcePaths:${projectDir}"
-        String pathFiltersOptionKey = 'pathFilters:'
-        String pathsToIncludeOptionValue = '+Assets/Scripts/**'
-        String pathsToExcludeOptionRawValue = ''
-        String pathsToExcludeOptionValue = ''
-
-        try {
-            JsonSlurper jsonSlurper = new JsonSlurper()
-            String codeCoverageSettingsContent = new File(codeCoverageSettingsFilePath).text
-            echo "codeCoverageSettingsContent: ${codeCoverageSettingsContent}"
-            Map codeCoverageSettingsJsonObject = (Map) jsonSlurper.parseText(codeCoverageSettingsContent)
-            println "codeCoverageSettingsJsonObject: ${codeCoverageSettingsJsonObject}"
-            List<Map> codeCoverageSettingItem = (List<Map>) (codeCoverageSettingsJsonObject.m_Dictionary?.m_DictionaryValues ?: [])
-            println "codeCoverageSettingItem: ${codeCoverageSettingItem}"
-            Map pathsToExcludeItem = codeCoverageSettingItem.find { it.key == 'PathsToExclude' }
-            println "pathsToExcludeItem: ${pathsToExcludeItem}"
-            if (pathsToExcludeItem != null) {
-                Map pathsToExcludeValueObject = jsonSlurper.parseText(pathsToExcludeItem.value)
-                pathsToExcludeOptionRawValue = pathsToExcludeValueObject.m_Value?.trim() ?: ''
-                println "pathsToExcludeOptionRawValue: ${pathsToExcludeOptionRawValue}"
-                if (pathsToExcludeOptionRawValue) {
-                    pathsToExcludeOptionValue = pathsToExcludeOptionRawValue.replace('{ProjectPath}/', '-')
-                    println "pathsToExcludeOptionValue: ${pathsToExcludeOptionValue}"
-                }
-            }
-        } catch (Exception e) {
-            println "Error parsing JSON file: ${e.message}"
-        }
-
-        if (pathsToExcludeOptionValue != '') {
-            coverageOptions = "-coverageOptions \"${assemblyFiltersOption};${sourcePathsOptionKeyAndValue};${pathFiltersOptionKey}${pathsToIncludeOptionValue},${pathsToExcludeOptionValue}\""
-        } else {
-            coverageOptions = "-coverageOptions \"${assemblyFiltersOption};${sourcePathsOptionKeyAndValue};${pathFiltersOptionKey}${pathsToIncludeOptionValue}\""
-        }
+        // Load PathsToExclude from Unity's Code Coverage settings JSON file
+        String pathsToExclude = loadPathsToExclude(projectDir)
+        return buildCoverageOptions(assemblyFiltersOption, sourcePathsOption, pathFiltersOption, pathsToExclude)
     } else if (stageName == 'Coverage') {
-        coverageOptions = "-coverageOptions \"${assemblyFiltersOption};generateHtmlReport;generateBadgeReport\""
+        // For Coverage stage, generate HTML and badge reports
+        return "-coverageOptions \"${assemblyFiltersOption};generateHtmlReport;generateBadgeReport\""
     }
-    println "coverageOptions: ${coverageOptions}"
-    return coverageOptions
+    return ''
+}
+
+/**
+ * Loads the PathsToExclude value from Unity's Code Coverage settings JSON file.
+ *
+ * @param projectDir The directory containing the Unity project.
+ * @return String The formatted PathsToExclude value, or an empty string if not found.
+ */
+String loadPathsToExclude(String projectDir) {
+    String codeCoverageSettingsFilePath = "${projectDir}/ProjectSettings/Packages/com.unity.testtools.codecoverage/Settings.json"
+    try {
+        JsonSlurper jsonSlurper = new JsonSlurper()
+        String codeCoverageSettingsContent = new File(codeCoverageSettingsFilePath).text
+        echo "codeCoverageSettingsContent: ${codeCoverageSettingsContent}"
+
+        Map codeCoverageSettingsJsonObject = (Map) jsonSlurper.parseText(codeCoverageSettingsContent)
+        List<Map> codeCoverageSettingItem = (List<Map>) (codeCoverageSettingsJsonObject.m_Dictionary?.m_DictionaryValues ?: [])
+        Map pathsToExcludeItem = codeCoverageSettingItem.find { it.key == 'PathsToExclude' }
+
+        if (pathsToExcludeItem != null) {
+            Map pathsToExcludeValueObject = jsonSlurper.parseText(pathsToExcludeItem.value)
+            String pathsToExcludeRawValue = pathsToExcludeValueObject.m_Value?.trim() ?: ''
+            return pathsToExcludeRawValue.replace('{ProjectPath}/', '-')
+        }
+    } catch (Exception e) {
+        error "Error parsing JSON file: ${e.message}"
+    }
+    return ''
+}
+
+/**
+ * Builds the final coverage options string based on the provided parameters.
+ *
+ * @param assemblyFiltersOption The assembly filters option.
+ * @param sourcePathsOption The source paths option.
+ * @param pathFiltersOption The path filters option.
+ * @param pathsToExclude The paths to exclude option.
+ * @return String The formatted coverage options string.
+ */
+String buildCoverageOptions(String assemblyFiltersOption, String sourcePathsOption, String pathFiltersOption, String pathsToExclude) {
+    if (pathsToExclude) {
+        return "-coverageOptions \"${assemblyFiltersOption};${sourcePathsOption};${pathFiltersOption},${pathsToExclude}\""
+    }
+    return "-coverageOptions \"${assemblyFiltersOption};${sourcePathsOption};${pathFiltersOption}\""
 }
 
 return this
