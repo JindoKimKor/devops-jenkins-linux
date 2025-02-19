@@ -107,7 +107,7 @@ pipeline {
                             error "Synchronizing Unity and Rider IDE solution files failed: ${e.message}"
                         }
                         
-                        if (result.exitCode != 0) {
+                        if (exitCode != 0) {
                             error "${stageName} Unity batch mode failed with exit code: ${exitCode}"
                         } else {
                             echo "Synchronizing Unity and Rider IDE solution files completed successfully."
@@ -172,7 +172,7 @@ pipeline {
                             error "EditMode tests failed: ${e.message}"
                         }
                         
-                        if (result.exitCode != 0) {
+                        if (exitCode != 0) {
                             error "${stageName} Unity batch mode failed with exit code: ${exitCode}"
                         } else {
                             echo "EditMode tests completed successfully."
@@ -200,7 +200,7 @@ pipeline {
                             error "PlayMode tests failed: ${e.message}"
                         }
                         
-                        if (result.exitCode != 0) {
+                        if (exitCode != 0) {
                             error "${stageName} Unity batch mode failed with exit code: ${exitCode}"
                         } else {
                             echo "PlayMode tests completed successfully."
@@ -229,7 +229,7 @@ pipeline {
                             error "Code Coverage generated failed: ${e.message}"
                         }
                         
-                        if (result.exitCode != 0) {
+                        if (exitCode != 0) {
                             error "${stageName} Unity batch mode failed with exit code: ${exitCode}"
                         } else {
                             echo "Code Coverage generate completed successfully."
@@ -266,7 +266,7 @@ pipeline {
                         error "WebGL Build failed: ${e.message}"
                     }
                     
-                    if (result.exitCode != 0) {
+                    if (exitCode != 0) {
                         error "${stageName} Unity batch mode failed with exit code: ${exitCode}"
                     } else {
                         echo "WebGL Build completed successfully."
