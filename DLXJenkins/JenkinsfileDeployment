@@ -165,9 +165,11 @@ pipeline {
             steps {
                 echo 'Running PlayMode tests...'
                 dir("${PROJECT_DIR}") {
-                    String stageName = "PlayMode"
-                    String errorMassage = "PlayMode tests failed"
-                    unityUtil.runUnityStage(stageName, errorMassage)
+                    script {
+                        String stageName = "PlayMode"
+                        String errorMassage = "PlayMode tests failed"
+                        unityUtil.runUnityStage(stageName, errorMassage)
+                    }
                 }
             }
         }
@@ -178,10 +180,11 @@ pipeline {
                 //The following line assumed this folder exists in every project, adding check to ensure it does.
                 sh "mkdir -p \"${PROJECT_DIR}/Assets/Editor/\"" 
                 sh "mv Builder.cs \"${PROJECT_DIR}/Assets/Editor/\""
-
-                String stageName = "Webgl"
-                String errorMassage = "WebGL Build failed"
-                unityUtil.runUnityStage(stageName, errorMassage)
+                script {
+                    String stageName = "Webgl"
+                    String errorMassage = "WebGL Build failed"
+                    unityUtil.runUnityStage(stageName, errorMassage)
+                }
             }
         }
         // Deploys the build on our remote web server.
