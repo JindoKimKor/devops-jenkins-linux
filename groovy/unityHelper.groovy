@@ -203,7 +203,7 @@ int runUnityBatchMode(String unityExecutable, String projectDirectory, String re
 
     echo "stageName: ${stageName}"
     Closure setLogFilePathAndUrl = { String prBranch, String reportDir, String stage ->
-        String jobName = CI.PIPELINE == 'true' ? 'PRJob' : 'DeploymentJob'
+        String jobName = CI_PIPELINE == 'true' ? 'PRJob' : 'DeploymentJob'
 
         Map logConfig = [
             EditMode: [
@@ -243,11 +243,12 @@ int runUnityBatchMode(String unityExecutable, String projectDirectory, String re
 
     Closure<String> getAdditionalArgs = { String stage ->
         Map argsMap = [
-        Webgl: '-buildTarget WebGL -executeMethod Builder.BuildWebGL',
-        Rider: '-executeMethod Packages.Rider.Editor.RiderScriptEditor.SyncSolution'
+            Webgl: '-buildTarget WebGL -executeMethod Builder.BuildWebGL',
+            Rider: '-executeMethod Packages.Rider.Editor.RiderScriptEditor.SyncSolution'
         ]
         return argsMap[stage] ?: ''
     }
+
     setLogFilePathAndUrl(PR_BRANCH, reportDirectory, stageName)
 
     batchModeBaseCommand = "${unityExecutable} \
