@@ -160,23 +160,8 @@ pipeline {
                 echo "Running EditMode tests..."
                 dir ("${PROJECT_DIR}") {
                     script {
-                        int exitCode = 0
                         String stageName = "EditMode"
-                        try {
-                            result = unityUtil.runUnityBatchMode(UNITY_EXECUTABLE, PROJECT_DIR, REPORT_DIR, stageName)
-              
-                        } catch (Exception e) {
-                            echo "Exception type: ${e.class.name}"
-                            echo "Stack trace: ${e.getStackTrace().join('\n')}"
-
-                            error "EditMode tests failed: ${e.message}"
-                        }
-                        
-                        if (exitCode != 0) {
-                            error "${stageName} Unity batch mode failed with exit code: ${exitCode}"
-                        } else {
-                            echo "EditMode tests completed successfully."
-                        }   
+                        runUnityStage("stageName", "EditMode tests failed")
                     }
                 }
             }

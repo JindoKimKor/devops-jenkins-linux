@@ -174,6 +174,23 @@ def buildProject(reportDir, projectDir, unityExecutable) {
     }
 }
 
+def runUnityStage(String stageName, String message) {
+    int exitCode = 0
+    try {
+        exitCode = unityUtil.runUnityBatchMode(UNITY_EXECUTABLE, PROJECT_DIR, REPORT_DIR, stageName)
+    } catch (Exception e) {
+        echo "Exception type: ${e.class.name}"
+        echo "Stack trace: ${e.getStackTrace().join('\n')}"
+        error "${message} failed: ${e.message}"
+    }
+
+    if (exitCode != 0) {
+        error "${stageName} Unity batch mode failed with exit code: ${exitCode}"
+    } else {
+        echo "${stageName} completed successfully."
+    }
+}
+
 int runUnityBatchMode(String unityExecutable, String projectDirectory, String reportDirectory, String stageName) {
     String batchModeBaseCommand = ''
     String logFilePath = ''
