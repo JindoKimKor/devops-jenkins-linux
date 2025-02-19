@@ -201,7 +201,6 @@ int runUnityBatchMode(String unityExecutable, String projectDirectory, String re
     String finalCommand = ''
     String logMessage = ''
 
-    echo "stageName: ${stageName}"
     Closure setLogFilePathAndUrl = { String prBranch, String reportDir, String stage ->
         String jobName = CI_PIPELINE == 'true' ? 'PRJob' : 'DeploymentJob'
 
@@ -260,27 +259,22 @@ int runUnityBatchMode(String unityExecutable, String projectDirectory, String re
 
     codeCoverageArgs = ['EditMode', 'PlayMode', 'Coverage'].contains(stageName) ? getCodeCoverageArguments(projectDirectory, reportDirectory, stageName) : ''
 
-    additionalArgs = ['Webgl', 'Rider'].contains(stageName) ? getAdditionalArgs() : ''
+    additionalArgs = ['Webgl', 'Rider'].contains(stageName) ? getAdditionalArgs(stageName) : ''
 
+    finalCommand = batchModeBaseCommand
     if (['EditMode', 'PlayMode'].contains(stageName)) {
-        finalCommand = "${batchModeBaseCommand} ${testRunArgs} ${codeCoverageArgs}"
+        finalCommand += " ${testRunArgs} ${codeCoverageArgs}"
     } else if (stageName == 'Coverage') {
-        finalCommand = "${batchModeBaseCommand} ${codeCoverageArgs}"
+        finalCommand += " ${codeCoverageArgs}"
     } else if (['Webgl', 'Rider'].contains(stageName)) {
-        finalCommand = "${batchModeBaseCommand} ${additionalArgs}"
+        finalCommand += " ${additionalArgs}"
     }
-
-    echo "batchModeBaseCommand: ${batchModeBaseCommand}"
-    echo "testRunArgs: ${testRunArgs}"
-    echo "codeCoverageArgs: ${codeCoverageArgs}"
 
     finalCommand = (stageName != 'PlayMode')
         ? (finalCommand + ' -nographics')
         : ('/usr/bin/xvfb-run -a ' + finalCommand)
 
-    finalCommand = (stageName != 'PlayMode' && stageName != 'EditMode')
-        ? (finalCommand + ' -quit')
-        : finalCommand
+    finalCommand += (stageName != 'PlayMode' && stageName != 'EditMode') ? ' -quit' : ''
 
     int exitCode = sh(script: "${finalCommand}", returnStatus: true)
 
