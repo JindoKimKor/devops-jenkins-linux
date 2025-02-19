@@ -85,69 +85,70 @@ pipeline {
                     generalUtil.mergeBranchIfNeeded()
 
                     }
+                    
+                    // Unity Setup: Identify the version of Unity Editor for the project
+                    echo "Identifying Unity version..."
+                    script {
+                        env.UNITY_EXECUTABLE = unityUtil.getUnityExecutable(env.WORKSPACE, PROJECT_DIR)
+                    }
+
+                    // Initial running the project on Unity Editor    
+                    echo "Running Unity in batch mode to setup initial files..."
+                    script {
+                        int exitCode = 0
+                        String stageName = "Rider"
+                        try {
+                            result = unityUtil.runUnityBatchMode(UNITY_EXECUTABLE, PROJECT_DIR, REPORT_DIR, stageName)
+                
+                        } catch (Exception e) {
+                            echo "Exception type: ${e.class.name}"
+                            echo "Stack trace: ${e.getStackTrace().join('\n')}"
+
+                            error "Synchronizing Unity and Rider IDE solution files failed: ${e.message}"
+                        }
+                        
+                        if (result.exitCode != 0) {
+                            error "${stageName} Unity batch mode failed with exit code: ${exitCode}"
+                        } else {
+                            echo "Synchronizing Unity and Rider IDE solution files completed successfully."
+                        }   
+                    }
                 }
-
-                // Unity Setup: Identify the version of Unity Editor for the project
-                echo "Identifying Unity version..."
-                script {
-                    env.UNITY_EXECUTABLE = unityUtil.getUnityExecutable(env.WORKSPACE, PROJECT_DIR)
-                }
-
-                // Initial running the project on Unity Editor    
-                echo "Running Unity in batch mode to setup initial files..."
-                // dir ("${PROJECT_DIR}") {
-                //     script {
-                //         def logFile = "${REPORT_DIR}/batchmode_results/batch_mode_execution.log"
-
-                //         def flags = "-batchmode -nographics -projectPath \"${PROJECT_DIR}\" -executeMethod \"Packages.Rider.Editor.RiderScriptEditor.SyncSolution\" -logFile \"${logFile}\" -quit "
-                        
-                //         echo "Flags set to: ${flags}"
-                        
-                //         // Execute Unity in batch mode with memory settings
-                //         def exitCode = sh(script: """\"${UNITY_EXECUTABLE}\" ${flags}""", returnStatus: true)
-                        
-                //         // Handle exit code
-                //         if (exitCode != 0) {
-                //             echo "Unity batch mode execution failed with exit code: ${exitCode}. Please check the log at ${logFile} for details."
-                //             sh "exit ${exitCode}"
-                //         }
-                //     }
-                // }
             }
         }
-        // stage('Linting'){
-        //     steps{
-        //         //Linting
-        //         dir ("${REPORT_DIR}") {
-        //             sh "mkdir -p linting_results"
-        //         }
-        //         echo "running lint script"
-        //         script {
-        //             sh "cp -f \'${env.WORKSPACE}/Bash/.editorconfig\' \'${PROJECT_DIR}\' 2>/dev/null"
-        //             echo "Parameters for bash: ${env.WORKSPACE}/Linting.bash ${PROJECT_DIR} ${REPORT_DIR}"
-        //             def exitCode = sh script: "sh \'${env.WORKSPACE}/Bash/Linting.bash\' \'${PROJECT_DIR}\' \'${REPORT_DIR}/linting_results\'", returnStatus: true 
-        //             echo "After bash call, exit code: ${exitCode}"
-        //             //handle exit code here
-        //             if(exitCode != 0)
-        //             {
-        //                 echo "Error linting calling report"
-        //                 echo "Parameters for Python Fail: \'${env.WORKSPACE}/python/linting_error_report.py\' \'${REPORT_DIR}/linting_results/format-report.json\' ${COMMIT_HASH} ${fail} \'${PROJECT_DIR}\'"
-        //                 if(exitCode == 2) //report was generated call python script
-        //                 {
-        //                     sh script: "python \'${env.WORKSPACE}/python/linting_error_report.py\' \'${REPORT_DIR}/linting_results/format-report.json\' ${COMMIT_HASH} ${fail} \'${PROJECT_DIR}\'"
-        //                 }
-        //                 catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE'){
-        //                     error("Linting failed with exit code: ${exitCode}") //we exit no matter what on error code != 0
-        //                 }
-        //             }
-        //             else
-        //             {
-        //                 echo "Parameters for Python Pass: \'${env.WORKSPACE}/python/linting_error_report.py\' \'${REPORT_DIR}/linting_results/format-report.json\' ${COMMIT_HASH} ${pass} \'${PROJECT_DIR}\'"
-        //                 sh script: "python \'${env.WORKSPACE}/python/linting_error_report.py\' \'${REPORT_DIR}/linting_results/format-report.json\' ${COMMIT_HASH} ${pass} \'${PROJECT_DIR}\'"
-        //             }
-        //         }
-        //     }
-        // }
+        stage('Linting'){
+            steps{
+                //Linting
+                dir ("${REPORT_DIR}") {
+                    sh "mkdir -p linting_results"
+                }
+                echo "running lint script"
+                script {
+                    sh "cp -f \'${env.WORKSPACE}/Bash/.editorconfig\' \'${PROJECT_DIR}\' 2>/dev/null"
+                    echo "Parameters for bash: ${env.WORKSPACE}/Linting.bash ${PROJECT_DIR} ${REPORT_DIR}"
+                    def exitCode = sh script: "sh \'${env.WORKSPACE}/Bash/Linting.bash\' \'${PROJECT_DIR}\' \'${REPORT_DIR}/linting_results\'", returnStatus: true 
+                    echo "After bash call, exit code: ${exitCode}"
+                    //handle exit code here
+                    if(exitCode != 0)
+                    {
+                        echo "Error linting calling report"
+                        echo "Parameters for Python Fail: \'${env.WORKSPACE}/python/linting_error_report.py\' \'${REPORT_DIR}/linting_results/format-report.json\' ${COMMIT_HASH} ${fail} \'${PROJECT_DIR}\'"
+                        if(exitCode == 2) //report was generated call python script
+                        {
+                            sh script: "python \'${env.WORKSPACE}/python/linting_error_report.py\' \'${REPORT_DIR}/linting_results/format-report.json\' ${COMMIT_HASH} ${fail} \'${PROJECT_DIR}\'"
+                        }
+                        catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE'){
+                            error("Linting failed with exit code: ${exitCode}") //we exit no matter what on error code != 0
+                        }
+                    }
+                    else
+                    {
+                        echo "Parameters for Python Pass: \'${env.WORKSPACE}/python/linting_error_report.py\' \'${REPORT_DIR}/linting_results/format-report.json\' ${COMMIT_HASH} ${pass} \'${PROJECT_DIR}\'"
+                        sh script: "python \'${env.WORKSPACE}/python/linting_error_report.py\' \'${REPORT_DIR}/linting_results/format-report.json\' ${COMMIT_HASH} ${pass} \'${PROJECT_DIR}\'"
+                    }
+                }
+            }
+        }
         // Runs the project's EditMode tests, and then generates a test report and a code coverage report.
         // Sends the test results to Bitbucket once the tests complete.
         stage('EditMode Tests') {
@@ -159,7 +160,7 @@ pipeline {
                 echo "Running EditMode tests..."
                 dir ("${PROJECT_DIR}") {
                     script {
-                        Map result = [:]
+                        int exitCode = 0
                         String stageName = "EditMode"
                         try {
                             result = unityUtil.runUnityBatchMode(UNITY_EXECUTABLE, PROJECT_DIR, REPORT_DIR, stageName)
@@ -172,8 +173,7 @@ pipeline {
                         }
                         
                         if (result.exitCode != 0) {
-                            echo "EditMode tests failed: ${result.message}"
-                            error "Unity batch mode failed with exit code: ${result.exitCode}"
+                            error "${stageName} Unity batch mode failed with exit code: ${exitCode}"
                         } else {
                             echo "EditMode tests completed successfully."
                         }   
@@ -188,7 +188,7 @@ pipeline {
                 echo "Running PlayMode tests in Editor environment..."
                 dir ("${PROJECT_DIR}") {
                     script {
-                        Map result = [:]
+                        int exitCode = 0
                         String stageName = "PlayMode"
                         try {
                             result = unityUtil.runUnityBatchMode(UNITY_EXECUTABLE, PROJECT_DIR, REPORT_DIR, stageName)
@@ -201,8 +201,7 @@ pipeline {
                         }
                         
                         if (result.exitCode != 0) {
-                            echo "PlayMode tests failed: ${result.message}"
-                            error "Unity batch mode failed with exit code: ${result.exitCode}"
+                            error "${stageName} Unity batch mode failed with exit code: ${exitCode}"
                         } else {
                             echo "PlayMode tests completed successfully."
                         }   
@@ -218,7 +217,7 @@ pipeline {
                 dir("${PROJECT_DIR}") {
                     script {
                         
-                        Map result = [:]
+                        int exitCode = 0
                         String stageName = "Coverage"
                         try {
                             result = unityUtil.runUnityBatchMode(UNITY_EXECUTABLE, PROJECT_DIR, REPORT_DIR, stageName)
@@ -231,8 +230,7 @@ pipeline {
                         }
                         
                         if (result.exitCode != 0) {
-                            echo "Code Coverage generated failed: ${result.message}"
-                            error "Unity batch mode failed with exit code: ${result.exitCode}"
+                            error "${stageName} Unity batch mode failed with exit code: ${exitCode}"
                         } else {
                             echo "Code Coverage generate completed successfully."
 
@@ -250,14 +248,13 @@ pipeline {
         //Builds the project and saves it.
         stage('Build Project') {
             steps {
-
-
                 script {
                     echo "Building Unity project..."
-                    sh "mkdir -p \"${PROJECT_DIR}/Assets/Editor/\"" //The following line assumed this folder exists in every project, adding check to ensure it does.
+                    //The following line assumed this folder exists in every project, adding check to ensure it does.
+                    sh "mkdir -p \"${PROJECT_DIR}/Assets/Editor/\"" 
                     sh "cp Builder.cs \"${PROJECT_DIR}/Assets/Editor/\""
 
-                    Map result = [:]
+                    int exitCode = 0
                     String stageName = "Webgl"
                     try {
                         result = unityUtil.runUnityBatchMode(UNITY_EXECUTABLE, PROJECT_DIR, REPORT_DIR, stageName)
@@ -270,8 +267,7 @@ pipeline {
                     }
                     
                     if (result.exitCode != 0) {
-                        echo "WebGL Build failed: ${result.message}"
-                        error "Unity batch mode failed with exit code: ${result.exitCode}"
+                        error "${stageName} Unity batch mode failed with exit code: ${exitCode}"
                     } else {
                         echo "WebGL Build completed successfully."
                     }   

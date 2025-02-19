@@ -174,7 +174,7 @@ def buildProject(reportDir, projectDir, unityExecutable) {
     }
 }
 
-Map runUnityBatchMode(String unityExecutable, String projectDirectory, String reportDirectory, String stageName) {
+Int runUnityBatchMode(String unityExecutable, String projectDirectory, String reportDirectory, String stageName) {
     String batchModeBaseCommand = ''
     String logFilePath = ''
     String logFileUrl = ''
@@ -195,8 +195,11 @@ Map runUnityBatchMode(String unityExecutable, String projectDirectory, String re
         } else if (stage == 'Webgl') {
             logFilePath = "${reportDir}/build_project_results/build_project.log"
             logFileUrl = "${env.BUILD_URL}execution/node/3/ws/PRJob/${prBranch}/build_project_results/build_project.log"
+        } else if (stage == 'Rider') {
+            logFilePath = "${reportDir}/batchmode_results/batch_mode_execution.log"
+            logFileUrl = "${env.BUILD_URL}execution/node/3/ws/PRJob/${prBranch}/batchmode_results/batch_mode_execution.log"
         } else {
-            throw new IllegalArgumentException("Invalid stageName: ${stage}. Valid options are 'EditMode', 'PlayMode', 'Coverage', or 'Webgl'.")
+            throw new IllegalArgumentException("Invalid stageName: ${stage}. Valid options are 'EditMode', 'PlayMode', 'Coverage', 'Webgl', or 'Rider'.")
         }
     }
 
@@ -206,11 +209,13 @@ Map runUnityBatchMode(String unityExecutable, String projectDirectory, String re
         -testResults ${reportDir}/test_results/${stage}-results.xml"
     }
 
-    Closure<String> getAdditionalArgs = { -> 
-        return "-buildTarget WebGL \
-        -executeMethod Builder.BuildWebGL"
+    Closure<String> getAdditionalArgs = { String stage ->
+        Map argsMap = [
+        Webgl: '-buildTarget WebGL -executeMethod Builder.BuildWebGL',
+        Rider: '-executeMethod Packages.Rider.Editor.RiderScriptEditor.SyncSolution'
+        ]
+        return argsMap[stage] ?: ''
     }
-
     setLogFilePathAndUrl(PR_BRANCH, reportDirectory, stageName)
 
     batchModeBaseCommand = "${unityExecutable} \
@@ -222,13 +227,13 @@ Map runUnityBatchMode(String unityExecutable, String projectDirectory, String re
 
     codeCoverageArgs = ['EditMode', 'PlayMode', 'Coverage'].contains(stageName) ? getCodeCoverageArguments(projectDirectory, reportDirectory, stageName) : ''
 
-    additionalArgs = ['Webgl'].contains(stageName) ? getAdditionalArgs() : ''
+    additionalArgs = ['Webgl', 'Rider'].contains(stageName) ? getAdditionalArgs() : ''
 
     if (['EditMode', 'PlayMode'].contains(stageName)) {
         finalCommand = "${batchModeBaseCommand} ${testRunArgs} ${codeCoverageArgs}"
     } else if (stageName == 'Coverage') {
         finalCommand = "${batchModeBaseCommand} ${codeCoverageArgs}"
-    } else if (['Webgl'].contains(stageName)) {
+    } else if (['Webgl', 'Rider'].contains(stageName)) {
         finalCommand = "${batchModeBaseCommand} ${additionalArgs}"
     }
 
@@ -240,15 +245,17 @@ Map runUnityBatchMode(String unityExecutable, String projectDirectory, String re
         ? (finalCommand + ' -nographics')
         : ('/usr/bin/xvfb-run -a ' + finalCommand)
 
-    finalCommand = (stageName != "PlayMode" && stageName != "EditMode")
+    finalCommand = (stageName != 'PlayMode' && stageName != 'EditMode')
         ? (finalCommand + ' -quit')
         : finalCommand
 
     int exitCode = sh(script: "${finalCommand}", returnStatus: true)
 
-    logMessage = "Log file link: ${logFileUrl}"
+    logMessage = "${stageName} Unity Batch-Mode Log file link: ${logFileUrl}"
+
     echo logMessage
-    return [exitCode: exitCode, message: logMessage]
+
+    return exitCode
 }
 
 String getCodeCoverageArguments(String projectDirectory, String reportDirectory, String stageName) {
