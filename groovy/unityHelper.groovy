@@ -203,21 +203,36 @@ int runUnityBatchMode(String unityExecutable, String projectDirectory, String re
 
     echo "stageName: ${stageName}"
     Closure setLogFilePathAndUrl = { String prBranch, String reportDir, String stage ->
-        if (['EditMode', 'PlayMode'].contains(stage)) {
-            logFilePath = "${reportDir}/test_results/${stage}-tests.log"
-            logFileUrl = "${env.BUILD_URL}execution/node/3/ws/PRJob/${prBranch}/test_results/${stage}-tests.log"
-        } else if (stage == 'Coverage') {
-            logFilePath = "${reportDir}/coverage_results/coverage_report.log"
-            logFileUrl = "${env.BUILD_URL}execution/node/3/ws/PRJob/${prBranch}/coverage_results/coverage_report.log"
-        } else if (stage == 'Webgl') {
-            logFilePath = "${reportDir}/build_project_results/build_project.log"
-            logFileUrl = "${env.BUILD_URL}execution/node/3/ws/PRJob/${prBranch}/build_project_results/build_project.log"
-        } else if (stage == 'Rider') {
-            logFilePath = "${reportDir}/batchmode_results/batch_mode_execution.log"
-            logFileUrl = "${env.BUILD_URL}execution/node/3/ws/PRJob/${prBranch}/batchmode_results/batch_mode_execution.log"
-        } else {
+        String jobName = CI.PIPELINE == 'true' ? 'PRJob' : 'DeploymentJob'
+
+        Map logConfig = [
+            EditMode: [
+                path: "${reportDir}/test_results/${stage}-tests.log",
+                url: "${env.BUILD_URL}execution/node/3/ws/${jobName}/${prBranch}/test_results/${stage}-tests.log"
+            ],
+            PlayMode: [
+                path: "${reportDir}/test_results/${stage}-tests.log",
+                url: "${env.BUILD_URL}execution/node/3/ws/${jobName}/${prBranch}/test_results/${stage}-tests.log"
+            ],
+            Coverage: [
+                path: "${reportDir}/coverage_results/coverage_report.log",
+                url: "${env.BUILD_URL}execution/node/3/ws/${jobName}/${prBranch}/coverage_results/coverage_report.log"
+            ],
+            Webgl: [
+                path: "${reportDir}/build_project_results/build_project.log",
+                url: "${env.BUILD_URL}execution/node/3/ws/${jobName}/${prBranch}/build_project_results/build_project.log"
+           ],
+            Rider: [
+                path: "${reportDir}/batchmode_results/batch_mode_execution.log",
+                url: "${env.BUILD_URL}execution/node/3/ws/${jobName}/${prBranch}/batchmode_results/batch_mode_execution.log"
+            ]
+        ]
+
+        if (!logConfig.containsKey(stage)) {
             throw new IllegalArgumentException("Invalid stageName: ${stage}. Valid options are 'EditMode', 'PlayMode', 'Coverage', 'Webgl', or 'Rider'.")
         }
+            logFilePath = logConfig[stage].path
+            logFileUrl = logConfig[stage].url
     }
 
     Closure<String> getTestRunArgs = { String reportDir, String stage ->

@@ -39,7 +39,7 @@ pipeline {
         CI_PIPELINE = 'false'
         PROJECT_TYPE = 'Unity_Project'
         PROJECT_DIR = "${env.WORKSPACE}/${PROJECT_TYPE}"
-        REPORT_DIR = "${env.WORKSPACE}/DeploymentJob"
+        REPORT_DIR = "${env.WORKSPACE}/DeploymentJob/${PR_BRANCH}"
         JOB_REPO = "${PR_REPO_HTML}"
         UNITY_EXECUTABLE = ''
         BITBUCKET_ACCESS_TOKEN = credentials('bitbucket-access-token')
@@ -152,8 +152,8 @@ pipeline {
                 echo 'Running EditMode tests...'
                 dir("${PROJECT_DIR}") {
                     script {
-                        String stageName = "EditMode"
-                        String errorMassage = "EditMode tests failed"
+                        String stageName = 'EditMode'
+                        String errorMassage = 'EditMode tests failed'
                         unityUtil.runUnityStage(stageName, errorMassage)
                     }
                 }
@@ -166,8 +166,8 @@ pipeline {
                 echo 'Running PlayMode tests...'
                 dir("${PROJECT_DIR}") {
                     script {
-                        String stageName = "PlayMode"
-                        String errorMassage = "PlayMode tests failed"
+                        String stageName = 'PlayMode'
+                        String errorMassage = 'PlayMode tests failed'
                         unityUtil.runUnityStage(stageName, errorMassage)
                     }
                 }
@@ -178,11 +178,11 @@ pipeline {
             steps {
                 echo 'Building Unity project for WebGL...'
                 //The following line assumed this folder exists in every project, adding check to ensure it does.
-                sh "mkdir -p \"${PROJECT_DIR}/Assets/Editor/\"" 
+                sh "mkdir -p \"${PROJECT_DIR}/Assets/Editor/\""
                 sh "mv Builder.cs \"${PROJECT_DIR}/Assets/Editor/\""
                 script {
-                    String stageName = "Webgl"
-                    String errorMassage = "WebGL Build failed"
+                    String stageName = 'Webgl'
+                    String errorMassage = 'WebGL Build failed'
                     unityUtil.runUnityStage(stageName, errorMassage)
                 }
             }
