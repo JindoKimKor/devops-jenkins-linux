@@ -95,23 +95,9 @@ pipeline {
                     // Initial running the project on Unity Editor    
                     echo "Running Unity in batch mode to setup initial files..."
                     script {
-                        int exitCode = 0
                         String stageName = "Rider"
-                        try {
-                            result = unityUtil.runUnityBatchMode(UNITY_EXECUTABLE, PROJECT_DIR, REPORT_DIR, stageName)
-                
-                        } catch (Exception e) {
-                            echo "Exception type: ${e.class.name}"
-                            echo "Stack trace: ${e.getStackTrace().join('\n')}"
-
-                            error "Synchronizing Unity and Rider IDE solution files failed: ${e.message}"
-                        }
-                        
-                        if (exitCode != 0) {
-                            error "${stageName} Unity batch mode failed with exit code: ${exitCode}"
-                        } else {
-                            echo "Synchronizing Unity and Rider IDE solution files completed successfully."
-                        }   
+                        String errorMassage = "Synchronizing Unity and Rider IDE solution files failed"
+                        unityUtil.runUnityStage(stageName, errorMassage)
                     }
                 }
             }
@@ -161,7 +147,8 @@ pipeline {
                 dir ("${PROJECT_DIR}") {
                     script {
                         String stageName = "EditMode"
-                        unityUtil.runUnityStage(stageName, "EditMode tests failed")
+                        String errorMassage = "EditMode tests failed"
+                        unityUtil.runUnityStage(stageName, errorMassage)
                     }
                 }
             }
@@ -173,23 +160,9 @@ pipeline {
                 echo "Running PlayMode tests in Editor environment..."
                 dir ("${PROJECT_DIR}") {
                     script {
-                        int exitCode = 0
                         String stageName = "PlayMode"
-                        try {
-                            result = unityUtil.runUnityBatchMode(UNITY_EXECUTABLE, PROJECT_DIR, REPORT_DIR, stageName)
-              
-                        } catch (Exception e) {
-                            echo "Exception type: ${e.class.name}"
-                            echo "Stack trace: ${e.getStackTrace().join('\n')}"
-
-                            error "PlayMode tests failed: ${e.message}"
-                        }
-                        
-                        if (exitCode != 0) {
-                            error "${stageName} Unity batch mode failed with exit code: ${exitCode}"
-                        } else {
-                            echo "PlayMode tests completed successfully."
-                        }   
+                        String errorMassage = "PlayMode tests failed"
+                        unityUtil.runUnityStage(stageName, errorMassage) 
                     }
                 }
             }
@@ -198,36 +171,21 @@ pipeline {
         // Then sends a coverage report to Bitbucket.
         stage('Code Coverage\nSend Reports') {
             steps {
-                echo "Generating code coverage report..."
                 dir("${PROJECT_DIR}") {
+
+                    echo "Generating code coverage report..."
                     script {
-                        
-                        int exitCode = 0
                         String stageName = "Coverage"
-                        try {
-                            result = unityUtil.runUnityBatchMode(UNITY_EXECUTABLE, PROJECT_DIR, REPORT_DIR, stageName)
-              
-                        } catch (Exception e) {
-                            echo "Exception type: ${e.class.name}"
-                            echo "Stack trace: ${e.getStackTrace().join('\n')}"
+                        String errorMassage = "Code Coverage generation failed"
+                        unityUtil.runUnityStage(stageName, errorMassage) 
+                    }
 
-                            error "Code Coverage generated failed: ${e.message}"
-                        }
-                        
-                        if (exitCode != 0) {
-                            error "${stageName} Unity batch mode failed with exit code: ${exitCode}"
-                        } else {
-                            echo "Code Coverage generate completed successfully."
-
-                            generalUtil.publishTestResultsHtmlToWebServer(FOLDER_NAME, TICKET_NUMBER, "${REPORT_DIR}/coverage_results/Report", "CodeCoverage")
-                        }
-
+                    echo "Sending test report."
+                    script {
+                        unityUtil.sendTestReport(env.WORKSPACE, REPORT_DIR, COMMIT_HASH)
                     }
                 }
-                echo "Sending test report."
-                script {
-                    unityUtil.sendTestReport(env.WORKSPACE, REPORT_DIR, COMMIT_HASH)
-                }
+
             }
         }
         //Builds the project and saves it.
@@ -239,23 +197,9 @@ pipeline {
                     sh "mkdir -p \"${PROJECT_DIR}/Assets/Editor/\"" 
                     sh "cp Builder.cs \"${PROJECT_DIR}/Assets/Editor/\""
 
-                    int exitCode = 0
                     String stageName = "Webgl"
-                    try {
-                        result = unityUtil.runUnityBatchMode(UNITY_EXECUTABLE, PROJECT_DIR, REPORT_DIR, stageName)
-            
-                    } catch (Exception e) {
-                        echo "Exception type: ${e.class.name}"
-                        echo "Stack trace: ${e.getStackTrace().join('\n')}"
-
-                        error "WebGL Build failed: ${e.message}"
-                    }
-                    
-                    if (exitCode != 0) {
-                        error "${stageName} Unity batch mode failed with exit code: ${exitCode}"
-                    } else {
-                        echo "WebGL Build completed successfully."
-                    }   
+                    String errorMassage = "WebGL Build failed"
+                    unityUtil.runUnityStage(stageName, errorMassage) 
                 }
             }
         }
@@ -267,7 +211,7 @@ pipeline {
             script {
                 echo "Returning to the main branch..."
                 generalUtil.checkoutBranch(PROJECT_DIR, DESTINATION_BRANCH)
-                currentBuild.description = "PR_BRANCH: ${PR_BRANCH}"
+                currentBuild.description = "${PR_BRANCH}"
             }
         }
         success {
