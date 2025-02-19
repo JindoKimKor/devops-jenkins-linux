@@ -177,7 +177,7 @@ def buildProject(reportDir, projectDir, unityExecutable) {
 void runUnityStage(String stageName, String errorMessage) {
     int exitCode = -1
     try {
-        exitCode = unityUtil.runUnityBatchMode(UNITY_EXECUTABLE, PROJECT_DIR, REPORT_DIR, stageName)
+        exitCode = runUnityBatchMode(UNITY_EXECUTABLE, PROJECT_DIR, REPORT_DIR, stageName)
     } catch (Exception e) {
         echo "Exception type: ${e.class.name}"
         echo "Stack trace: ${e.getStackTrace().join('\n')}"
