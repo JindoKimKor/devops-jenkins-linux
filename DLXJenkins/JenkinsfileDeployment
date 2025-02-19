@@ -103,7 +103,7 @@ pipeline {
                     generalUtil.sendBuildStatus(env.WORKSPACE, 'INPROGRESS', COMMIT_HASH)
 
                     echo 'Identifying Unity version...'
-                    UNITY_EXECUTABLE = unityUtil.getUnityExecutable(env.WORKSPACE, PROJECT_DIR)
+                    env.UNITY_EXECUTABLE = unityUtil.getUnityExecutable(env.WORKSPACE, PROJECT_DIR)
                 }
 
                 // Initial running the project on Unity Editor
