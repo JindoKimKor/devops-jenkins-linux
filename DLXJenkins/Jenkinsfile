@@ -161,7 +161,7 @@ pipeline {
                 dir ("${PROJECT_DIR}") {
                     script {
                         String stageName = "EditMode"
-                        runUnityStage(stageName, "EditMode tests failed")
+                        unityUtil.runUnityStage(stageName, "EditMode tests failed")
                     }
                 }
             }
