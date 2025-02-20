@@ -41,7 +41,6 @@ pipeline {
         PROJECT_DIR = "${env.WORKSPACE}/${PROJECT_TYPE}"
         REPORT_DIR = "${env.WORKSPACE}/DeploymentJob/${PR_BRANCH}"
         JOB_REPO = "${PR_REPO_HTML}"
-        UNITY_EXECUTABLE = ''
         BITBUCKET_ACCESS_TOKEN = credentials('bitbucket-access-token')
         DESTINATION_BRANCH = "${PR_DESTINATION_BRANCH}"
         DLX_PROJECT_LIST = env.DLX_LIST.split(',')
