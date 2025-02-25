@@ -21,8 +21,12 @@ build_url = os.getenv('BUILD_URL')
 
 # Bitbucket API endpoint for sending build status
 url = f'{pr_repo}/commit/{args["pr-commit"]}/statuses/build'
-description = f"{args['pr-status']}: {args['description']}" if (args['description'] != None) else args['pr-status']
 
+# Modify description based on deployment flag
+prefix = "Deployment-" if args['deployment'] else "PR-"
+description = f"{prefix}{args['pr-status']}: {args['description']}" if args['description'] else f"{prefix}{args['pr-status']}"
+
+# Add a endpoint for build process overview page
 build_url += "pipeline-console/"
 
 headers = {
@@ -35,7 +39,7 @@ headers = {
 build_status = json.dumps( {
     "key": build_id,
     "state": args['pr-status'],
-    "description": "description",
+    "description": description,
     "url": build_url
 } )
 
