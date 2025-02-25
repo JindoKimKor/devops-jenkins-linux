@@ -17,25 +17,13 @@ args = vars(parser.parse_args())
 access_token = os.getenv('BITBUCKET_ACCESS_TOKEN')
 pr_repo = os.getenv('JOB_REPO')
 build_id = os.getenv('BUILD_ID')
-ticket = os.getenv('TICKET_NUMBER')
-build_number = os.getenv('BUILD_NUMBER')
-folder_path = os.getenv('JOB_NAME')
-
-if folder_path:
-    folder_path_parts = folder_path.split('/')
-    job_name = folder_path_parts[-1]
-    folder_name = '/'.join(folder_path_parts[:-1]) if len(folder_path_parts) > 1 else ''
-
+build_url = os.getenv('BUILD_URL')
 
 # Bitbucket API endpoint for sending build status
 url = f'{pr_repo}/commit/{args["pr-commit"]}/statuses/build'
 description = f"{args['pr-status']}: {args['description']}" if (args['description'] != None) else args['pr-status']
 
-# No need to change argument parsing since `action='store_true'` handles boolean values
-if args['pr-status'] == "INPROGRESS":
-    build_url = f"https://jenkins.vconestoga.com/blue/organizations/jenkins/{folder_name}%2F{job_name}/detail/{job_name}/{build_number}/pipeline/"
-else:
-    build_url = f"https://webdlx.vconestoga.com/{folder_path}/Reports/{ticket}/logs.html"
+build_url += "pipeline-console/"
 
 headers = {
     "Accept": "application/json",
@@ -47,7 +35,7 @@ headers = {
 build_status = json.dumps( {
     "key": build_id,
     "state": args['pr-status'],
-    "description": description,
+    "description": "description",
     "url": build_url
 } )
 

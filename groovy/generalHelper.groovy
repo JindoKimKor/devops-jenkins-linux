@@ -227,12 +227,10 @@ void sendBuildStatus(String workspace, String state, String commitHash, Boolean 
         if (deployment) {
             pythonCommand += ' -d'
         }
-
-        if (javascript) {
-            pythonCommand += " -js -key ${env.SONAR_PROJECT_KEY}"
-        }
         echo "Executing build status update: ${pythonCommand}"
+
         def exitCode = sh(script: pythonCommand, returnStatus: true)
+        
         if (exitCode != 0) {
             echo "Build status update script failed with exit code: ${exitCode}."
         }
