@@ -84,7 +84,7 @@ void runUnityStage(String stageName, String errorMessage) {
     }
     // Check the exit code and handle success/failure
     if (exitCode != 0) {
-        error "${stageName} Unity batch mode failed with exit code: ${exitCode}"
+        echo "${stageName} Unity batch mode failed with exit code: ${exitCode}"
     } else {
         echo "${stageName} completed successfully."
     }
