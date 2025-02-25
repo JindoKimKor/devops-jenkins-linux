@@ -355,17 +355,17 @@ pipeline {
         }
         success {
             script {
-                generalUtil.sendBuildStatus(env.WORKSPACE, 'SUCCESSFUL', COMMIT_HASH, true, true)
+                generalUtil.sendBuildStatus(env.WORKSPACE, 'SUCCESSFUL', COMMIT_HASH, true)
             }
         }
         failure {
             script {
-                generalUtil.sendBuildStatus(env.WORKSPACE, 'FAILED', COMMIT_HASH, true, true)
+                generalUtil.sendBuildStatus(env.WORKSPACE, 'FAILED', COMMIT_HASH, true)
             }
         }
         aborted {
             script {
-                generalUtil.sendBuildStatus(env.WORKSPACE, 'STOPPED', COMMIT_HASH, true, true)
+                generalUtil.sendBuildStatus(env.WORKSPACE, 'STOPPED', COMMIT_HASH, true)
             }
         }
     }
