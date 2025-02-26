@@ -27,7 +27,7 @@ prefix = "Deployment-" if args['deployment'] else "PR-"
 description = f"{prefix}{args['pr-status']}: {args['description']}" if args['description'] else f"{prefix}{args['pr-status']}"
 
 # Add a endpoint for build process overview page
-build_url += "pipeline-console/"
+build_url += "pipeline-graph/"
 
 headers = {
     "Accept": "application/json",
