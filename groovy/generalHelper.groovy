@@ -216,7 +216,6 @@ def getCurrentCommitHash() {
  * @param state The build status to send (e.g., INPROGRESS, SUCCESSFUL, FAILED).
  * @param commitHash The commit hash associated with the build.
  * @param deployment (Optional) A flag indicating whether the build is a deployment build (default: false).
- * @param javascript (Optional) A flag indicating whether the build involves JavaScript analysis, requiring additional keys (default: false).
  */
 void sendBuildStatus(String workspace, String state, String commitHash, Boolean deployment = false) {
     try {
