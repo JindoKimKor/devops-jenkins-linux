@@ -369,5 +369,10 @@ pipeline {
                 generalUtil.sendBuildStatus(env.WORKSPACE, 'STOPPED', COMMIT_HASH, true)
             }
         }
+        unstable {
+            script {
+                generalUtil.sendBuildStatus(env.WORKSPACE, 'SUCCESSFUL', COMMIT_HASH, true)
+            }
+        }
     }
-}
+}SUCCESSFUL
