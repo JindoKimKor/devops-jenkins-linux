@@ -228,46 +228,39 @@ pipeline {
                 dir("${PROJECT_DIR}") {
                     script {
                         sh 'pwd'
-                        try {
+                        catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
                             String scannerHome = tool SONARQUBE_SCANNER
                             echo "SonarQube scanner located at: ${scannerHome}"
 
                             withSonarQubeEnv(SONARQUBE_SERVER) {
-                            String sonarCommand = "\"${scannerHome}/bin/sonar-scanner\" " +
-                                                "\"-Dsonar.projectKey=${env.SONAR_PROJECT_KEY}\" " +
-                                                '\"-Dsonar.host.url=http://localhost:9000/sonarqube\" ' +
-                                                '\"-Dsonar.sources=.\" '  +
-                                                '\"-Dsonar.log.level=DEBUG\" ' +
-                                                '\"-Dsonar.verbose=true\" ' +
-                                                '\"-Dsonar.lang.patterns.grvy="**/*.groovy,**/Jenkinsfile,**/JenkinsfileDeployment"" ' +
-                            '\"-Dsonar.exclusions=**/python/log-template/logs.html,**/Builder.cs,**/build.gradle,**/Bash/**\"'
-                                                '\"-Dsonar.python.version=3.10\"'
+                                String sonarCommand = "\"${scannerHome}/bin/sonar-scanner\" " +
+                            "\"-Dsonar.projectKey=${env.SONAR_PROJECT_KEY}\" " +
+                            '\"-Dsonar.host.url=http://localhost:9000/sonarqube\" ' +
+                            '\"-Dsonar.sources=.\" ' +
+                            '\"-Dsonar.log.level=DEBUG\" ' +
+                            '\"-Dsonar.verbose=true\" ' +
+                            '\"-Dsonar.lang.patterns.grvy="**/*.groovy,**/Jenkinsfile,**/JenkinsfileDeployment"" ' +
+                            '\"-Dsonar.exclusions=**/python/log-template/logs.html,**/Builder.cs,**/build.gradle,**/Bash/**\" ' +
+                            '\"-Dsonar.python.version=3.10\"'
 
                             echo "Executing SonarQube scanner with command: ${sonarCommand}"
                             sh sonarCommand
-                        } catch (Exception e) {
-                            echo "Error occurred during SonarQube scan: ${e.message}"
-                            error("Failed to execute SonarQube scanner. Check the logs for details.")
                         }
                     }
                 }
-            }
-            withCredentials([string(credentialsId: 'SonarQube', variable: 'SONAR_QUBE_AUTH_TOKEN')]) {
-                script {
-                    try {
-                    Map status = jsUtil.checkQualityGateStatus(SONAR_PROJECT_KEY , env.SONAR_QUBE_AUTH_TOKEN)
+                withCredentials([string(credentialsId: 'SonarQube', variable: 'SONAR_QUBE_AUTH_TOKEN')]) {
+                    script {
+                        catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
+                            Map status = jsUtil.checkQualityGateStatus(SONAR_PROJECT_KEY, env.SONAR_QUBE_AUTH_TOKEN)
 
-                    catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
-                            // groovylint-disable-next-line DuplicateStringLiteral
-                            if ((status.entireCodeStatus != 'OK') && (status.newCodeStatus != 'OK')) {
-                                error('Quality gate failed!')
-                            } else {
-                                echo 'Quality gate passed!'
+                                if ((status.entireCodeStatus != 'OK') || (status.newCodeStatus != 'OK')) {
+                                    echo "Quality gate failed! Entire Code Status: ${status.entireCodeStatus}, New Code Status: ${status.newCodeStatus}"
+                                    error('Quality gate failed!')
+                                } else {
+                                    echo 'Quality gate passed!'
+                                }
                             }
                         }
-                    } catch (Exception e) {
-                        echo "Error occurred during quality gate check: ${e.message}"
-                        error("Failed to check quality gate. Check the logs for details.")
                     }
                 }
             }
