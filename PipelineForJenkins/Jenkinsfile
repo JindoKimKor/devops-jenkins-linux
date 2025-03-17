@@ -207,7 +207,7 @@ pipeline {
                 }
             }
         }
-// Runs static code analysis using SonarQube installed in Jenkins virtual machine.
+        // Runs static code analysis using SonarQube installed in Jenkins virtual machine.
         stage('Static Analysis') {
             steps {
                 dir("${PROJECT_DIR}") {
@@ -221,6 +221,7 @@ pipeline {
                                                 "\"-Dsonar.projectKey=${env.SONAR_PROJECT_KEY}\" " +
                                                 '\"-Dsonar.host.url=http://localhost:9000/sonarqube\" ' +
                                                 '\"-Dsonar.sources=.\" '  +
+                                                '\"-Dsonar.log.level=DEBUG\" ' +
                                                 '\"-Dsonar.python.version=3.10\"'
 
                             echo "Executing SonarQube scanner with command: ${sonarCommand}"
