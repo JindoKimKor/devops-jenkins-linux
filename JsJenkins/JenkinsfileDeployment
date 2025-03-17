@@ -188,7 +188,7 @@ pipeline {
                 }
                 withCredentials([string(credentialsId: 'SonarQube', variable: 'SONAR_QUBE_AUTH_TOKEN')]) {
                     script {
-                        Map status = jsUtil.checkQualityGateStatus(SONAR_PROJECT_KEY , env.SONAR_QUBE_AUTH_TOKEN)
+                        Map status = generalUtil.checkQualityGateStatus(SONAR_PROJECT_KEY , env.SONAR_QUBE_AUTH_TOKEN)
 
                         catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
                             // groovylint-disable-next-line DuplicateStringLiteral
