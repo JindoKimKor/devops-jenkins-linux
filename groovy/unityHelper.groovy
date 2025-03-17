@@ -2,7 +2,6 @@
 
 import groovy.json.JsonSlurper
 import hudson.FilePath
-import groovy.json.JsonOutput
 
 // constants for stage names
 // groovylint-disable VariableName, UnusedVariable
@@ -114,7 +113,7 @@ void runUnityStage(String stageName, String errorMessage) {
  * @param stageName The name of the stage to execute (e.g., "EditMode", "PlayMode").
  * @return int The exit code of the Unity batch mode process.
  */
-// groovylint-disable-next-line MethodSize
+ // groovylint-disable-next-line MethodSize
 int runUnityBatchMode(String unityExecutable, String projectDirectory, String reportDirectory, String stageName) {
     String batchModeBaseCommand = '' // Base command for Unity batch mode in any stage
     String logFilePath = '' // Path to the log file
@@ -133,7 +132,7 @@ int runUnityBatchMode(String unityExecutable, String projectDirectory, String re
      * @param stage The stage name (e.g., "EditMode", "PlayMode").
      */
     Closure setLogFilePathAndUrl = { String prBranch, String reportDir, String stage ->
-        // groovylint-disable-next-line DuplicateStringLiteral
+    // groovylint-disable-next-line DuplicateStringLiteral
         String jobName = CI_PIPELINE == 'true' ? 'PRJob' : 'DeploymentJob'
 
         Map logConfig = [

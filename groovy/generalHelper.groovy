@@ -1,3 +1,6 @@
+import groovy.json.JsonSlurper
+import groovy.json.JsonOutput
+
 /**
  * Clones or updates a Git repository in the specified directory.
  * If the project directory does not exist or does not contain the expected project type,
@@ -297,7 +300,7 @@ void publishTestResultsHtmlToWebServer(
     && sudo chmod -R 755 /var/www/html/${remoteProjectFolderName}/Reports \""""
 
     sh "scp -i ${env.SSH_KEY} -rp ${reportDir}/* ${env.DLX_WEB_HOST_URL}:${destinationDir}"
-}
+    }
 
 /**
  * Publishes WebGL build and build_project.log to a remote web server.
