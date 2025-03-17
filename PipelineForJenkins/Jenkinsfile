@@ -207,16 +207,32 @@ pipeline {
                 }
             }
         }
+
+        stage('Run Unit Tests') {
+            steps {
+                script {
+                    sh 'gradle test'
+                }
+            }
+        }
+        stage('Publish Test Results') {
+            steps {
+                script {
+                    junit 'build/test-results/test/*.xml'
+                }
+            }
+        }
         // Runs static code analysis using SonarQube installed in Jenkins virtual machine.
         stage('Static Analysis') {
             steps {
                 dir("${PROJECT_DIR}") {
                     script {
                         sh 'pwd'
-                        String scannerHome = tool SONARQUBE_SCANNER
-                        echo "SonarQube scanner located at: ${scannerHome}"
+                        try {
+                            String scannerHome = tool SONARQUBE_SCANNER
+                            echo "SonarQube scanner located at: ${scannerHome}"
 
-                        withSonarQubeEnv(SONARQUBE_SERVER) {
+                            withSonarQubeEnv(SONARQUBE_SERVER) {
                             String sonarCommand = "\"${scannerHome}/bin/sonar-scanner\" " +
                                                 "\"-Dsonar.projectKey=${env.SONAR_PROJECT_KEY}\" " +
                                                 '\"-Dsonar.host.url=http://localhost:9000/sonarqube\" ' +
@@ -229,14 +245,19 @@ pipeline {
 
                             echo "Executing SonarQube scanner with command: ${sonarCommand}"
                             sh sonarCommand
+                        } catch (Exception e) {
+                            echo "Error occurred during SonarQube scan: ${e.message}"
+                            error("Failed to execute SonarQube scanner. Check the logs for details.")
                         }
                     }
                 }
-                withCredentials([string(credentialsId: 'SonarQube', variable: 'SONAR_QUBE_AUTH_TOKEN')]) {
-                    script {
-                        Map status = jsUtil.checkQualityGateStatus(SONAR_PROJECT_KEY , env.SONAR_QUBE_AUTH_TOKEN)
+            }
+            withCredentials([string(credentialsId: 'SonarQube', variable: 'SONAR_QUBE_AUTH_TOKEN')]) {
+                script {
+                    try {
+                    Map status = jsUtil.checkQualityGateStatus(SONAR_PROJECT_KEY , env.SONAR_QUBE_AUTH_TOKEN)
 
-                        catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
+                    catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
                             // groovylint-disable-next-line DuplicateStringLiteral
                             if ((status.entireCodeStatus != 'OK') && (status.newCodeStatus != 'OK')) {
                                 error('Quality gate failed!')
@@ -244,21 +265,10 @@ pipeline {
                                 echo 'Quality gate passed!'
                             }
                         }
+                    } catch (Exception e) {
+                        echo "Error occurred during quality gate check: ${e.message}"
+                        error("Failed to check quality gate. Check the logs for details.")
                     }
-                }
-            }
-        }
-        stage('Run Unit Tests') {
-            steps {
-                script {
-                    sh 'gradle test'
-                }
-            }
-        }
-        stage('Publish Test Results') {
-            steps {
-                script {
-                    junit 'build/test-results/test/*.xml'
                 }
             }
         }
