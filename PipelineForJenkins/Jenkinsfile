@@ -223,6 +223,7 @@ pipeline {
                                                 '\"-Dsonar.sources=.\" '  +
                                                 '\"-Dsonar.log.level=DEBUG\" ' +
                                                 '\"-Dsonar.verbose=true\" ' +
+                                                '\"-Dsonar.groovy.file.suffixes=.groovy\" ' +
                                                 '\"-Dsonar.python.version=3.10\"'
 
                             echo "Executing SonarQube scanner with command: ${sonarCommand}"
