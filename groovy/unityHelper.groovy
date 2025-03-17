@@ -25,18 +25,6 @@ void sendTestReport(workspace, reportDir, commitHash) {
 }
 
 /**
- * Parses a log file to identify errors using a Python script.
- * This function calls a helper Python script to analyze the specified log file
- * and returns the output from the script.
- *
- * @param logPath The path to the log file that needs to be analyzed for errors.
- * @return The output from the Python script, which contains the analysis results.
- */
-String parseLogsForError(logPath) {
-    return sh(script: "python \'${workspace}/python/get_unity_failure.py\' \'${logPath}\'", returnStdout: true)
-}
-
-/**
  * Retrieves the path to the Unity executable for the specified project directory.
  * If the Unity executable is not found locally, the function attempts to install the required Unity version
  * and WebGL Build Support using Unity Hub.
