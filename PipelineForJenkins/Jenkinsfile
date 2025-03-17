@@ -236,7 +236,7 @@ pipeline {
                             // groovylint-disable-next-line DuplicateStringLiteral
                             if ((status.entireCodeStatus != 'OK') && (status.newCodeStatus != 'OK')) {
                                 error('Quality gate failed!')
-                        } else {
+                            } else {
                                 echo 'Quality gate passed!'
                             }
                         }
