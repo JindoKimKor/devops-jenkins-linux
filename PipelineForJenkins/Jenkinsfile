@@ -241,7 +241,7 @@ pipeline {
                             withSonarQubeEnv(SONARQUBE_SERVER) {
                                 String sonarCommand = "\"${scannerHome}/bin/sonar-scanner\" " +
                             "\"-Dsonar.projectKey=${env.SONAR_PROJECT_KEY}\" " +
-                            '\"-Dsonar.host.url=http://localhost:9000/sonarqube\" ' +
+                            '\"-Dsonar.host.url=https://jenkins.vconestoga.com/sonarqube\" ' +
                             '\"-Dsonar.sources=.\" ' +
                             '\"-Dsonar.log.level=DEBUG\" ' +
                             '\"-Dsonar.verbose=true\" ' +
