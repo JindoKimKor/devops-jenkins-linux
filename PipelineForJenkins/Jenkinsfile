@@ -54,6 +54,11 @@ pipeline {
         /* groovylint-enable DuplicateStringLiteral */
         PATH = "${JAVA_HOME}/bin:${GROOVY_HOME}/bin:${PATH}"
         JOB_REPO = "${PR_REPO_HTML}"
+
+        // Environmental variables for static analysis
+        SONARQUBE_SERVER = 'SonarServer'
+        SONARQUBE_SCANNER = 'sonarqube-scanner'
+        SONAR_PROJECT_KEY = "${env.JOB_NAME.split('/')[0]}-PR"
     }
 
     stages {
@@ -198,6 +203,43 @@ pipeline {
                         """
 
                         echo "Documentation generated at ${REPORT_DIR}"
+                    }
+                }
+            }
+        }
+// Runs static code analysis using SonarQube installed in Jenkins virtual machine.
+        stage('Static Analysis') {
+            steps {
+                dir("${PROJECT_DIR}") {
+                    script {
+                        sh 'pwd'
+                        String scannerHome = tool SONARQUBE_SCANNER
+                        echo "SonarQube scanner located at: ${scannerHome}"
+
+                        withSonarQubeEnv(SONARQUBE_SERVER) {
+                            String sonarCommand = "\"${scannerHome}/bin/sonar-scanner\" " +
+                                                "\"-Dsonar.projectKey=${env.SONAR_PROJECT_KEY}\" " +
+                                                '\"-Dsonar.host.url=http://localhost:9000/sonarqube\" ' +
+                                                '\"-Dsonar.sources=.\" '  +
+                                                '\"-Dsonar.python.version=3.10\"'
+
+                            echo "Executing SonarQube scanner with command: ${sonarCommand}"
+                            sh sonarCommand
+                        }
+                    }
+                }
+                withCredentials([string(credentialsId: 'SonarQube', variable: 'SONAR_QUBE_AUTH_TOKEN')]) {
+                    script {
+                        Map status = jsUtil.checkQualityGateStatus(SONAR_PROJECT_KEY , env.SONAR_QUBE_AUTH_TOKEN)
+
+                        catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
+                            // groovylint-disable-next-line DuplicateStringLiteral
+                            if ((status.entireCodeStatus != 'OK') && (status.newCodeStatus != 'OK')) {
+                                error('Quality gate failed!')
+                        } else {
+                                echo 'Quality gate passed!'
+                            }
+                        }
                     }
                 }
             }
