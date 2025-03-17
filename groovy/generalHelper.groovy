@@ -2,6 +2,23 @@ import groovy.json.JsonSlurper
 import groovy.json.JsonOutput
 
 /**
+ * A helper method for logging messages. If the script is running in a Jenkins pipeline,
+ * it will use the 'echo' step; otherwise, it falls back to println.
+ *
+ * @param String message        The message to log/print
+ */
+void logMessage(String message) {
+    try {
+        // If running in Jenkins and 'echo' is available, use it
+        echo message
+    } catch (MissingMethodException e) {
+        // Otherwise, fallback to standard output
+        //groovylint-disable-next-line Println
+        println message
+    }
+}
+
+/**
  * Clones or updates a Git repository in the specified directory.
  * If the project directory does not exist or does not contain the expected project type,
  * the repository is cloned from scratch. Otherwise, the latest changes are fetched.
