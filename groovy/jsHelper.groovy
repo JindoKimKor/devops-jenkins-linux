@@ -227,7 +227,8 @@ void executeLintingInTestingDirs(String testingDirs, boolean deploymentBuild) {
         echo "Currently working on ${dirName} directory."
 
         // Error handling for lint command execution
-        catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
+        final Map CATCH_ERROR_OPTIONS = [buildResult: 'SUCCESS', stageResult: 'FAILURE']
+        catchError(CATCH_ERROR_OPTIONS) {
             // Construct the lint command
             String lintCommand = "cd ${dirPath} && npm run lint"
             int exitCode = sh(script: lintCommand, returnStatus: true)

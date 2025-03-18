@@ -134,7 +134,8 @@ pipeline {
                         """.stripIndent()
 
                         // Mark the stage as failed but let the pipeline continue if desired
-                        catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
+                        final Map CATCH_ERROR_OPTIONS = [buildResult: 'SUCCESS', stageResult: 'FAILURE']
+                        catchError(CATCH_ERROR_OPTIONS) {
                             error("Groovy linting failed (exit code ${exitCodeGroovy})")
                         }
                     }
@@ -170,7 +171,8 @@ pipeline {
                             Fail '${PROJECT_DIR}'
                         """.stripIndent()
                         //groovylint-disable-next-line DuplicateMapLiteral, DuplicateStringLiteral
-                        catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
+                        final Map CATCH_ERROR_OPTIONS = [buildResult: 'SUCCESS', stageResult: 'FAILURE']
+                        catchError(CATCH_ERROR_OPTIONS) {
                             error("Jenkinsfile linting failed (exit code ${exitCodeJenkins})")
                         }
                     } else {
@@ -239,7 +241,8 @@ pipeline {
                 dir("${PROJECT_DIR}") {
                     script {
                         sh 'pwd'
-                        catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
+                        final Map CATCH_ERROR_OPTIONS = [buildResult: 'SUCCESS', stageResult: 'FAILURE']
+                        catchError(CATCH_ERROR_OPTIONS) {
                             String scannerHome = tool SONARQUBE_SCANNER
                             echo "SonarQube scanner located at: ${scannerHome}"
 
@@ -263,13 +266,14 @@ pipeline {
 
                 withCredentials([string(credentialsId: 'SonarQube', variable: 'SONAR_QUBE_AUTH_TOKEN')]) {
                     script {
-                        catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
+                        final Map CATCH_ERROR_OPTIONS = [buildResult: 'SUCCESS', stageResult: 'FAILURE']
+                        catchError(CATCH_ERROR_OPTIONS) {
                             Map status = generalUtil.checkQualityGateStatus(SONAR_PROJECT_KEY, env.SONAR_QUBE_AUTH_TOKEN)
 
                             final String STATUS_OK = 'OK'
 
                             if ((status.entireCodeStatus != STATUS_OK) || (status.newCodeStatus != STATUS_OK)) {
-                                echo "Quality gate failed! Entire Code Status: ${status.entireCodeStatus}, New Code Status: ${status.newCodeStatus}"
+                                echo "Entire Code Status: ${status.entireCodeStatus}, New Code Status: ${status.newCodeStatus}"
                                 error('Quality gate failed!')
                             } else {
                                 echo 'Quality gate passed!'

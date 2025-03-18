@@ -140,7 +140,8 @@ pipeline {
                                 """
                             }
 
-                        catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
+                        final Map CATCH_ERROR_OPTIONS = [buildResult: 'SUCCESS', stageResult: 'FAILURE']
+                        catchError(CATCH_ERROR_OPTIONS) {
                             error("Linting failed with exit code: ${exitCode}") //we exit no matter what on error code != 0
                         }
                         }
