@@ -92,15 +92,18 @@ void runUnityStage(String stageName, String errorMessage) {
         error "${errorMessage}: ${e.message}"
     }
     // Check the exit code and handle success/failure
-    if (exitCode != 0 && CI_PIPELINE == 'true') {
-        catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
+    if (exitCode == 0) {
+        // Success case
+        echo "${stageName} completed successfully."
+    } else {
+        // Failure case: Handle based on CI_PIPELINE value
+        if (CI_PIPELINE == 'true') {
+            catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
+                error("${stageName} Unity batch mode failed with exit code: ${exitCode}")
+            }
+        } else {
             error("${stageName} Unity batch mode failed with exit code: ${exitCode}")
         }
-    } else if (exitCode != 0 && CI_PIPELINE != 'true') {
-        error("${stageName} Unity batch mode failed with exit code: ${exitCode}")
-    }
-    else {
-        echo "${stageName} completed successfully."
     }
 }
 

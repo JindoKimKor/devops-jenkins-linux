@@ -260,13 +260,15 @@ pipeline {
                         }
                     }
                 }
-                
+
                 withCredentials([string(credentialsId: 'SonarQube', variable: 'SONAR_QUBE_AUTH_TOKEN')]) {
                     script {
                         catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
                             Map status = generalUtil.checkQualityGateStatus(SONAR_PROJECT_KEY, env.SONAR_QUBE_AUTH_TOKEN)
 
-                            if ((status.entireCodeStatus != 'OK') || (status.newCodeStatus != 'OK')) {
+                            final String STATUS_OK = 'OK'
+
+                            if ((status.entireCodeStatus != STATUS_OK) || (status.newCodeStatus != STATUS_OK)) {
                                 echo "Quality gate failed! Entire Code Status: ${status.entireCodeStatus}, New Code Status: ${status.newCodeStatus}"
                                 error('Quality gate failed!')
                             } else {

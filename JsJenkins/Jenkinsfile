@@ -266,9 +266,12 @@ pipeline {
 
                         catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
                             // groovylint-disable-next-line DuplicateStringLiteral
-                            if ((status.entireCodeStatus != 'OK') && (status.newCodeStatus != 'OK')) {
+                            final String STATUS_OK = 'OK'
+
+                            if ((status.entireCodeStatus != STATUS_OK) || (status.newCodeStatus != STATUS_OK)) {
+                                echo "Quality gate failed! Entire Code Status: ${status.entireCodeStatus}, New Code Status: ${status.newCodeStatus}"
                                 error('Quality gate failed!')
-                        } else {
+                            } else {
                                 echo 'Quality gate passed!'
                             }
                         }
