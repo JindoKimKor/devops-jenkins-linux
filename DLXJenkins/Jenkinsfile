@@ -144,7 +144,7 @@ pipeline {
                         catchError(catchErrorOptions) {
                             error("Linting failed with exit code: ${exitCode}") //we exit no matter what on error code != 0
                         }
-                        }
+                    }
                     else {
                         echo """ Parameters for Python Pass: \\
                             \'${env.WORKSPACE}/python/linting_error_report.py\' \\
