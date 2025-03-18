@@ -289,6 +289,7 @@ pipeline {
         always {
             script {
                 echo 'Cleaning up the workspace...'
+                currentBuild.description = "${PR_BRANCH}"
             // deleteDir() this is commented out for now, but in future we can do clean up if needed
             }
         }
