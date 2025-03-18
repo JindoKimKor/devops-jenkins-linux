@@ -190,8 +190,8 @@ pipeline {
                     script {
                         Map status = generalUtil.checkQualityGateStatus(SONAR_PROJECT_KEY , env.SONAR_QUBE_AUTH_TOKEN)
 
-                        final Map CATCH_ERROR_OPTIONS = [buildResult: 'SUCCESS', stageResult: 'FAILURE']
-                        catchError(CATCH_ERROR_OPTIONS) {
+                        final Map catchErrorOptions = [buildResult: 'SUCCESS', stageResult: 'FAILURE']
+                        catchError(catchErrorOptions) {
                             // groovylint-disable-next-line DuplicateStringLiteral
                             final String STATUS_OK = 'OK'
 

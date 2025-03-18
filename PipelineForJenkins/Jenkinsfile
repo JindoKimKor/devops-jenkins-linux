@@ -134,8 +134,8 @@ pipeline {
                         """.stripIndent()
 
                         // Mark the stage as failed but let the pipeline continue if desired
-                        final Map CATCH_ERROR_OPTIONS = [buildResult: 'SUCCESS', stageResult: 'FAILURE']
-                        catchError(CATCH_ERROR_OPTIONS) {
+                        final Map catchErrorOptions = [buildResult: 'SUCCESS', stageResult: 'FAILURE']
+                        catchError(catchErrorOptions) {
                             error("Groovy linting failed (exit code ${exitCodeGroovy})")
                         }
                     }
@@ -171,8 +171,8 @@ pipeline {
                             Fail '${PROJECT_DIR}'
                         """.stripIndent()
                         //groovylint-disable-next-line DuplicateMapLiteral, DuplicateStringLiteral
-                        final Map CATCH_ERROR_OPTIONS = [buildResult: 'SUCCESS', stageResult: 'FAILURE']
-                        catchError(CATCH_ERROR_OPTIONS) {
+                        final Map catchErrorOptions = [buildResult: 'SUCCESS', stageResult: 'FAILURE']
+                        catchError(catchErrorOptions) {
                             error("Jenkinsfile linting failed (exit code ${exitCodeJenkins})")
                         }
                     } else {
@@ -241,8 +241,8 @@ pipeline {
                 dir("${PROJECT_DIR}") {
                     script {
                         sh 'pwd'
-                        final Map CATCH_ERROR_OPTIONS = [buildResult: 'SUCCESS', stageResult: 'FAILURE']
-                        catchError(CATCH_ERROR_OPTIONS) {
+                        final Map catchErrorOptions = [buildResult: 'SUCCESS', stageResult: 'FAILURE']
+                        catchError(catchErrorOptions) {
                             String scannerHome = tool SONARQUBE_SCANNER
                             echo "SonarQube scanner located at: ${scannerHome}"
 
@@ -266,8 +266,8 @@ pipeline {
 
                 withCredentials([string(credentialsId: 'SonarQube', variable: 'SONAR_QUBE_AUTH_TOKEN')]) {
                     script {
-                        final Map CATCH_ERROR_OPTIONS = [buildResult: 'SUCCESS', stageResult: 'FAILURE']
-                        catchError(CATCH_ERROR_OPTIONS) {
+                        final Map catchErrorOptions = [buildResult: 'SUCCESS', stageResult: 'FAILURE']
+                        catchError(catchErrorOptions) {
                             Map status = generalUtil.checkQualityGateStatus(SONAR_PROJECT_KEY, env.SONAR_QUBE_AUTH_TOKEN)
 
                             final String STATUS_OK = 'OK'
@@ -290,7 +290,7 @@ pipeline {
             script {
                 echo 'Cleaning up the workspace...'
                 currentBuild.description = "${PR_BRANCH}"
-            // deleteDir() this is commented out for now, but in future we can do clean up if needed
+                // deleteDir() this is commented out for now, but in future we can do clean up if needed
             }
         }
         success {
