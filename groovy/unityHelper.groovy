@@ -1,5 +1,3 @@
-/* groovylint-disable NglParseError */
-
 import groovy.json.JsonSlurper
 import hudson.FilePath
 
