@@ -1,5 +1,4 @@
 import groovy.json.JsonSlurper
-import hudson.FilePath
 
 // constants for stage names
 // groovylint-disable VariableName, UnusedVariable
