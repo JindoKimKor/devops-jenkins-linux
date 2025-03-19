@@ -1,6 +1,7 @@
 def generalUtil
 def catchErrorOptionsBuildSuccessStageFailed = [buildResult: 'SUCCESS', stageResult: 'FAILURE']
-
+def buildResults
+def stageResults
 pipeline {
     agent any
 
@@ -72,16 +73,8 @@ pipeline {
                             generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
 
                             // Extract buildResults and stageResults
-                            def buildResults = generalUtil.parseJson().buildResults
-                            def stageResults = generalUtil.parseJson().stageResults
-
-                            // Use buildResults
-                            echo "Build Success Status: ${buildResults.SUCCESS}"
-                            echo "Build Failure Status: ${buildResults.FAILURE}"
-
-                            // Use stageResults
-                            echo "Stage Success Status: ${stageResults.SUCCESS}"
-                            echo "Stage Skipped Status: ${stageResults.SKIPPED}"
+                            buildResults = generalUtil.parseJson().buildResults
+                            stageResults = generalUtil.parseJson().stageResults
 
                             if (generalUtil.isBranchUpToDateWithRemote(PR_BRANCH) && !TEST_RUN.equals('Y')) {
                                 echo 'Local branch commit is up to date with remote branch, no changes. Aborting pipeline.'
@@ -184,8 +177,8 @@ pipeline {
                         """.stripIndent()
                         //groovylint-disable-next-line DuplicateMapLiteral, DuplicateStringLiteral
                         catchError(
-                            buildResult: generalUtil.BuildResult.SUCCESS.getValue(),
-                            stageResult: generalUtil.StageResult.FAILURE.getValue()
+                            buildResult: buildResults.SUCCESS,
+                            stageResult: stageResults.FAILURE
                         ) {
                             error("Jenkinsfile linting failed (exit code ${exitCodeJenkins})")
                         }
