@@ -1,7 +1,6 @@
 def generalUtil
 def catchErrorOptionsBuildSuccessStageFailed = [buildResult: 'SUCCESS', stageResult: 'FAILURE']
-def buildResult
-def stageResult
+
 pipeline {
     agent any
 
@@ -71,8 +70,6 @@ pipeline {
                         try {
                             echo 'Preparing the workspace...'
                             generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
-                            buildResult = generalUtil.BuildResult
-                            stageResult = generalUtil.StageResult
 
                             if (generalUtil.isBranchUpToDateWithRemote(PR_BRANCH) && !TEST_RUN.equals('Y')) {
                                 echo 'Local branch commit is up to date with remote branch, no changes. Aborting pipeline.'
@@ -174,7 +171,10 @@ pipeline {
                             Fail '${PROJECT_DIR}'
                         """.stripIndent()
                         //groovylint-disable-next-line DuplicateMapLiteral, DuplicateStringLiteral
-                        catchError(catchErrorOptionsBuildSuccessStageFailed) {
+                        catchError(
+                            buildResult: generalUtil.BuildResult.SUCCESS.getValue(),
+                            stageResult: generalUtil.StageResult.FAILURE.getValue()
+                        ) {
                             error("Jenkinsfile linting failed (exit code ${exitCodeJenkins})")
                         }
                     } else {
