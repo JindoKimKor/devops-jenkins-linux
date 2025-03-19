@@ -1,4 +1,4 @@
-import groovy.json.JsonSlurper
+import groovy.json.JsonSlurperClassic
 import groovy.json.JsonOutput
 
 // Function to parse JSON data
@@ -22,7 +22,7 @@ String parseJson() {
     }
     '''
 
-    JsonSlurper slurper = new JsonSlurper()
+    JsonSlurperClassic slurper = new JsonSlurperClassic()
     return slurper.parseText(jsonData)
 }
 
@@ -550,7 +550,7 @@ Map checkQualityGateStatus(String projectKey, String adminToken) {
 
         // Store HTTP response as a String and transfer it to a Map
         String buildStatusResponse = process.text
-        def buildStatus = new JsonSlurper().parseText(buildStatusResponse)
+        def buildStatus = new JsonSlurperClassic().parseText(buildStatusResponse)
 
         // Print the response in a pretty format
         def prettyJson = JsonOutput.prettyPrint(JsonOutput.toJson(buildStatus))
@@ -594,7 +594,7 @@ Map checkQualityGateStatus(String projectKey, String adminToken) {
 
             // Store HTTP response as a String and transfer it to a Map
             String qualityGateResultResponse = newProcess.text
-            def qualityGateResult = new JsonSlurper().parseText(qualityGateResultResponse)
+            def qualityGateResult = new JsonSlurperClassic().parseText(qualityGateResultResponse)
 
             // Print the response in a pretty format
             prettyJson = JsonOutput.prettyPrint(JsonOutput.toJson(qualityGateResult))
