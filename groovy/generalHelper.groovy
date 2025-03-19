@@ -2,6 +2,31 @@ import groovy.json.JsonSlurper
 import groovy.json.JsonOutput
 
 /**
+ * Enum representing the possible build results.
+ */
+enum BuildResult {
+
+    SUCCESS,
+    UNSTABLE,
+    FAILURE,
+    ABORTED,
+    NOT_BUILT
+
+}
+
+/**
+ * Enum representing the possible stage results.
+ */
+enum StageResult {
+
+    SUCCESS,
+    FAILURE,
+    ABORTED,
+    SKIPPED
+
+}
+
+/**
  * A helper method for logging messages. If the script is running in a Jenkins pipeline,
  * it will use the 'echo' step; otherwise, it falls back to println.
  *
