@@ -263,10 +263,10 @@ pipeline {
                 withCredentials([string(credentialsId: 'SonarQube', variable: 'SONAR_QUBE_AUTH_TOKEN')]) {
                     script {
                         Map status = generalUtil.checkQualityGateStatus(SONAR_PROJECT_KEY , env.SONAR_QUBE_AUTH_TOKEN)
-                        
+
                         String BuildResult = 'SUCCESS'
                         String StageResult = 'FAILURE'
-                        
+
                         catchError([buildResult: BuildResult, stageResult: StageResult]) {
                             final String STATUS_OK = 'OK'
 
