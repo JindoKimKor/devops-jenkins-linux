@@ -1,5 +1,4 @@
 import groovy.json.JsonSlurper
-/* groovylint-disable NglParseError */
 import hudson.FilePath
 
 // constants for stage names
