@@ -244,7 +244,7 @@ pipeline {
                 dir("${PROJECT_DIR}") {
                     script {
                         sh 'pwd'
-                        catchError(catchErrorOptionsBuildSuccessStageFailed) {
+                        catchError(buildResults: buildResults.SUCCESS, stageResults: stageResults.FAILURE) {
                             String scannerHome = tool SONARQUBE_SCANNER
                             echo "SonarQube scanner located at: ${scannerHome}"
 
