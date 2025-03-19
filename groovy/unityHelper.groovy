@@ -97,8 +97,8 @@ void runUnityStage(String stageName, String errorMessage) {
         echo "${stageName} completed successfully."
     } else {
         // Failure case: Handle based on CI_PIPELINE value
-        if (CI_PIPELINE == 'true') {
-            catchError(buildResult: 'SUCCESS', stageResult: 'FAILURE') {
+        if (CI_PIPELINE) {
+            catchError(buildResult: buildResults.SUCCESS, stageResult: stageResults.FAILURE) {
                 error("${stageName} Unity batch mode failed with exit code: ${exitCode}")
             }
         } else {
@@ -136,7 +136,7 @@ int runUnityBatchMode(String unityExecutable, String projectDirectory, String re
      */
     Closure setLogFilePathAndUrl = { String prBranch, String reportDir, String stage ->
     // groovylint-disable-next-line DuplicateStringLiteral
-        String jobName = CI_PIPELINE == 'true' ? 'PRJob' : 'DeploymentJob'
+        String jobName = CI_PIPELINE ? 'PRJob' : 'DeploymentJob'
 
         Map logConfig = [
             (EDIT_MODE): [

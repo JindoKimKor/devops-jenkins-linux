@@ -43,7 +43,7 @@ pipeline {
     }
 
     environment {
-        CI_PIPELINE = 'true'
+        CI_PIPELINE = true
         PROJECT_TYPE = 'JS_Project'
         PROJECT_DIR = "${env.WORKSPACE}/${PROJECT_TYPE}"
         REPORT_DIR = "${env.WORKSPACE}/PRJob/${PR_BRANCH}/Build_${BUILD_NUMBER}"
@@ -269,9 +269,6 @@ pipeline {
                 withCredentials([string(credentialsId: 'SonarQube', variable: 'SONAR_QUBE_AUTH_TOKEN')]) {
                     script {
                         Map status = generalUtil.checkQualityGateStatus(SONAR_PROJECT_KEY , env.SONAR_QUBE_AUTH_TOKEN)
-
-                        String BuildResult = 'SUCCESS'
-                        String StageResult = 'FAILURE'
 
                         catchError(buildResult: buildResults.SUCCESS, stageResult: stageResults.FAILURE) {
                             final String STATUS_OK = 'OK'
