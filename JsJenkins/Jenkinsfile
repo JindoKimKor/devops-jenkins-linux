@@ -1,5 +1,7 @@
 def generalUtil
 def jsUtil
+def buildResults
+def stageResults
 
 pipeline {
     agent any
@@ -70,9 +72,13 @@ pipeline {
                         generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
                         jsUtil = load("${env.WORKSPACE}/groovy/jsHelper.groovy")
 
+                        // Extract the options of buildResults and stageResults
+                        buildResults = generalUtil.parseJson().buildResults
+                        stageResults = generalUtil.parseJson().stageResults
+
                         if (generalUtil.isBranchUpToDateWithRemote(PR_BRANCH)) {
                             echo "Current branch is up-to-date with origin/${destinationBranch}. Aborting pipeline."
-                            currentBuild.result = 'ABORTED'
+                            currentBuild.result = buildResults.ABORTED
                             error('Branch is up to date, no changes.')
                         }
 
@@ -267,7 +273,7 @@ pipeline {
                         String BuildResult = 'SUCCESS'
                         String StageResult = 'FAILURE'
 
-                        catchError([buildResult: BuildResult, stageResult: StageResult]) {
+                        catchError(buildResult: buildResults.SUCCESS, stageResult: stageResults.FAILURE) {
                             final String STATUS_OK = 'OK'
 
                             if ((status.entireCodeStatus != STATUS_OK) || (status.newCodeStatus != STATUS_OK)) {

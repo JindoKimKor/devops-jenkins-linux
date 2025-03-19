@@ -2,6 +2,8 @@ def pass = 'Pass'
 def fail = 'Fail'
 def generalUtil
 def unityUtil
+def buildResults
+def stageResults
 
 pipeline {
     agent any
@@ -69,13 +71,17 @@ pipeline {
                         try {
                             generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
                             unityUtil = load("${env.WORKSPACE}/groovy/unityHelper.groovy")
+
+                            // Extract the options of buildResults and stageResults
+                            buildResults = generalUtil.parseJson().buildResults
+                            stageResults = generalUtil.parseJson().stageResults
                         } catch (Exception e) {
                             error "Failed to load Groovy scripts: ${e.message}"
                         }
 
                         if (generalUtil.isBranchUpToDateWithRemote(PR_BRANCH) && !TEST_RUN.equals('Y')) {
                             echo 'Local branch commit is up to date with remote branch, no changes. Aborting pipeline.'
-                            currentBuild.result = 'ABORTED'
+                            currentBuild.result = buildResults.ABORTED
                             error('Branch is up to date, no changes.')
                         }
 
@@ -140,7 +146,7 @@ pipeline {
                                 """
                             }
 
-                        final Map catchErrorOptions = [buildResult: 'SUCCESS', stageResult: 'FAILURE']
+                        final Map catchErrorOptions = [buildResult: buildResults.SUCCESS, stageResult: stageResults.FAILURE]
                         catchError(catchErrorOptions) {
                             error("Linting failed with exit code: ${exitCode}") //we exit no matter what on error code != 0
                         }

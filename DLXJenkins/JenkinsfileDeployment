@@ -1,6 +1,8 @@
 def generalUtil
 def unityUtil
 def mainBranches = ['main', 'master']
+def buildResults
+def stageResults
 
 pipeline {
     agent any
@@ -52,15 +54,19 @@ pipeline {
         stage('Delete Merged Branch') {
             steps {
                 script {
+                    generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
+                    unityUtil = load("${env.WORKSPACE}/groovy/unityHelper.groovy")
+
+                    // Extract the options of buildResults and stageResults
+                    buildResults = generalUtil.parseJson().buildResults
+                    stageResults = generalUtil.parseJson().stageResults
+
                     // Aborts the pipeline if it's not merging into the main.
                     if (!mainBranches.contains(DESTINATION_BRANCH)) {
                         env.FAILURE_REASON = 'Not merging to the main branch. Exiting the pipeline...'
-                        currentBuild.result = 'ABORTED'
+                        currentBuild.result = buildResults.ABORTED
                         error(env.FAILURE_REASON)
                     }
-
-                    generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
-                    unityUtil = load("${env.WORKSPACE}/groovy/unityHelper.groovy")
 
                     // Getting the full commit hash from git in order to send the build status to Bitbucket.
                     COMMIT_HASH = generalUtil.getFullCommitHash(env.WORKSPACE, PR_COMMIT)
@@ -138,8 +144,7 @@ pipeline {
                     //handle exit code here no reports to be sent, since this for deployment and not PRs
                     if (exitCode != 0) {
                         //in this case we set build result to failure since we don't want to deploy bad code
-                        final Map catchErrorOptions = [buildResult: 'SUCCESS', stageResult: 'FAILURE']
-                        catchError(catchErrorOptions) {
+                        catchError(buildResult: buildResults.SUCCESS, stageResult: stageResults.FAILURE) {
                             error("Linting failed with exit code: ${exitCode}") //we exit no matter what on error code != 0
                         }
                     }

@@ -1,6 +1,8 @@
 def generalUtil
 def jsUtil
 def mainBranches = ['main', 'master']
+def buildResults
+def stageResults
 
 pipeline {
     agent any
@@ -65,6 +67,10 @@ pipeline {
 
                     generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
                     jsUtil = load("${env.WORKSPACE}/groovy/jsHelper.groovy")
+
+                    // Extract the options of buildResults and stageResults
+                    buildResults = generalUtil.parseJson().buildResults
+                    stageResults = generalUtil.parseJson().stageResults
 
                     def branch_path = sh(script: "/usr/bin/find ../ -type d -name \"${PR_BRANCH}\"", returnStdout: true)
                     branch_path = branch_path.trim()
@@ -190,7 +196,7 @@ pipeline {
                     script {
                         Map status = generalUtil.checkQualityGateStatus(SONAR_PROJECT_KEY , env.SONAR_QUBE_AUTH_TOKEN)
 
-                        catchError(catchErrorOptionsBuildSuccessStageFailed) {
+                        catchError(buildResult: buildResults.SUCCESS, stageResult: stageResults.FAILURE) {
                             if ((status.entireCodeStatus != 'OK') || (status.newCodeStatus != 'OK')) {
                                 echo "Entire Code Status: ${status.entireCodeStatus}, New Code Status: ${status.newCodeStatus}"
                                 error('Quality gate failed!')
@@ -267,11 +273,10 @@ pipeline {
                         echo "Server Project Version: ${project_server_version}"
 
                         // Check whether the server version in up-to-date
-                        /* groovylint-disable DuplicateStringLiteral */
-                        catchError(buildResult: 'UNSTABLE', stageResult: 'UNSTABLE') {
+                        catchError(buildResult: buildResults.UNSTABLE, stageResult: stageResults.UNSTABLE) {
                             if (!jsUtil.versionCompare(server_latest_version, project_server_version)) {
                                 warnError('Server version is not up to date. Skipping the deployment process.')
-                                currentBuild.result = 'UNSTABLE'
+                                currentBuild.result = buildResults.UNSTABLE
                                 return // Skip server deployment process
                             }
                             echo 'Server version is up-to-date. Proceeding with deployment.'
@@ -343,11 +348,10 @@ pipeline {
                         echo "Client Project Version: ${project_client_version}"
 
                         // Check whether the client version in up-to-date
-                        // groovylint-disable-next-line
-                        catchError(buildResult: 'UNSTABLE', stageResult: 'UNSTABLE') {
+                        catchError(buildResult: buildResults.UNSTABLE, stageResult: stageResults.UNSTABLE) {
                             if (!jsUtil.versionCompare(client_latest_version, project_client_version)) {
                                 warnError('Client version is not up to date. Skipping the deployment process.')
-                                currentBuild.result = 'UNSTABLE'
+                                currentBuild.result = buildResults.UNSTABLE
                                 return // Skip client deployment process
                             }
                             echo 'Client version is up-to-date. Proceeding with deployment.'

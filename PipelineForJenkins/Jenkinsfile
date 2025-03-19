@@ -1,5 +1,4 @@
 def generalUtil
-def catchErrorOptionsBuildSuccessStageFailed = [buildResult: 'SUCCESS', stageResult: 'FAILURE']
 def buildResults
 def stageResults
 pipeline {
@@ -72,13 +71,13 @@ pipeline {
                             echo 'Preparing the workspace...'
                             generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
 
-                            // Extract buildResults and stageResults
+                            // Extract the options of buildResults and stageResults
                             buildResults = generalUtil.parseJson().buildResults
                             stageResults = generalUtil.parseJson().stageResults
 
                             if (generalUtil.isBranchUpToDateWithRemote(PR_BRANCH) && !TEST_RUN.equals('Y')) {
                                 echo 'Local branch commit is up to date with remote branch, no changes. Aborting pipeline.'
-                                currentBuild.result = 'ABORTED'
+                                currentBuild.result = buildResults.ABORTED
                                 error('Branch is up to date, no changes.')
                             }
 
@@ -96,7 +95,7 @@ pipeline {
                             }
                         } catch (Exception e) {
                             echo "Error in Prepare Workspace stage: ${e.getMessage()}"
-                            currentBuild.result = 'FAILURE'
+                            currentBuild.result = buildResults.FAILURE
                             error("Workspace preparation failed: ${e.getMessage()}")
                         }
                     }
@@ -140,7 +139,7 @@ pipeline {
                         """.stripIndent()
 
                         // Mark the stage as failed but let the pipeline continue if desired
-                        catchError(catchErrorOptionsBuildSuccessStageFailed) {
+                        catchError(buildResult: buildResults.SUCCESS, stageResult: stageResults.FAILURE) {
                             error("Groovy linting failed (exit code ${exitCodeGroovy})")
                         }
                     }
