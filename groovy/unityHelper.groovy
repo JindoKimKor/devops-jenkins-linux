@@ -113,7 +113,7 @@ void runUnityStage(String stageName, String errorMessage) {
  * @param stageName The name of the stage to execute (e.g., "EditMode", "PlayMode").
  * @return int The exit code of the Unity batch mode process.
  */
- // groovylint-disable-next-line MethodSize
+// groovylint-disable-next-line MethodSize
 int runUnityBatchMode(String unityExecutable, String projectDirectory, String reportDirectory, String stageName) {
     String batchModeBaseCommand = '' // Base command for Unity batch mode in any stage
     String logFilePath = '' // Path to the log file
@@ -132,7 +132,7 @@ int runUnityBatchMode(String unityExecutable, String projectDirectory, String re
      * @param stage The stage name (e.g., "EditMode", "PlayMode").
      */
     Closure setLogFilePathAndUrl = { String prBranch, String reportDir, String stage ->
-    // groovylint-disable-next-line DuplicateStringLiteral
+        // groovylint-disable-next-line DuplicateStringLiteral
         String jobName = CI_PIPELINE ? 'PRJob' : 'DeploymentJob'
 
         Map logConfig = [
@@ -264,19 +264,24 @@ String getCodeCoverageArguments(String projectDirectory, String reportDirectory,
      * @return String The name of the first .asmdef file without the extension.
      */
     Closure<String> fetAsmdefFileName = { String projectDir ->
-        // Define the target directory: ${projectDir}/Assets/Scripts
-        String targetDir = "${projectDir}/Assets/Scripts"
-        // Create a FilePath object for the target directory
-        FilePath scriptsDir = new FilePath(new File(targetDir))
-        // List only .asmdef files in the target directory (non-recursive)
-        FilePath[] files = scriptsDir.list('*.asmdef')
-        // Check if any .asmdef files were found
-        if (files.length > 0) {
-            // Return the name of the first .asmdef file without the extension
-            return files[0].getName().replace('.asmdef', '')
+        try {
+            // Define the target directory: ${projectDir}/Assets/Scripts
+            String targetDir = "${projectDir}/Assets/Scripts"
+            // Create a FilePath object for the target directory
+            FilePath scriptsDir = new FilePath(new File(targetDir))
+            // List only .asmdef files in the target directory (non-recursive)
+            FilePath[] files = scriptsDir.list('*.asmdef')
+            // Check if any .asmdef files were found
+            if (files.length > 0) {
+                // Return the name of the first .asmdef file without the extension
+                return files[0].getName().replace('.asmdef', '')
+            }
+            // Return an empty string if no .asmdef files are found
+            return ''
+        } catch (Exception e) {
+            echo "Failed to retrieve .asmdef file: ${e.message}"
+            return ''
         }
-        // Return an empty string if no .asmdef files are found
-        return ''
     }
 
     assemblyFiltersValue = fetAsmdefFileName(projectDirectory)
