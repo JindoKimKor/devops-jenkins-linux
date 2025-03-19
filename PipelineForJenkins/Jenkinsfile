@@ -175,11 +175,8 @@ pipeline {
                             ${COMMIT_HASH} \
                             Fail '${PROJECT_DIR}'
                         """.stripIndent()
-                        //groovylint-disable-next-line DuplicateMapLiteral, DuplicateStringLiteral
-                        catchError(
-                            buildResult: buildResults.SUCCESS,
-                            stageResult: stageResults.FAILURE
-                        ) {
+
+                        catchError(buildResult: buildResults.SUCCESS, stageResult: stageResults.FAILURE) {
                             error("Jenkinsfile linting failed (exit code ${exitCodeJenkins})")
                         }
                     } else {
