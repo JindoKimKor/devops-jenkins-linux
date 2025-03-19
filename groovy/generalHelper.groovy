@@ -6,11 +6,11 @@ import groovy.json.JsonOutput
  */
 enum BuildResult {
 
-    SUCCESS,
-    UNSTABLE,
-    FAILURE,
-    ABORTED,
-    NOT_BUILT
+    SUCCESS('SUCCESS'),
+    UNSTABLE('UNSTABLE'),
+    FAILURE('FAILURE'),
+    ABORTED('ABORTED'),
+    NOT_BUILT('NOT_BUILT')
 
 }
 
@@ -19,10 +19,10 @@ enum BuildResult {
  */
 enum StageResult {
 
-    SUCCESS,
-    FAILURE,
-    ABORTED,
-    SKIPPED
+    SUCCESS('SUCCESS'),
+    FAILURE('FAILURE'),
+    ABORTED('ABORTED'),
+    SKIPPED('SKIPPED')
 
 }
 
@@ -651,6 +651,6 @@ void publishGroovyDocToWebServer(
     sh """ssh -i ${env.SSH_KEY} ${env.DLX_WEB_HOST_URL} \\
     "find /var/www/html/Jenkins/ -type d -exec sudo chmod 755 {} \\; && \\
      find /var/www/html/Jenkins/ -type f -exec sudo chmod 644 {} \\;" """
-}
+    }
 
 return this
