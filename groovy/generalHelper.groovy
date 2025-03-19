@@ -1,29 +1,29 @@
 import groovy.json.JsonSlurper
 import groovy.json.JsonOutput
 
-/**
- * Enum representing the possible build results.
- */
-enum BuildResult {
+// Function to parse JSON data
+String parseJson() {
+    // JSON data as a string
+    String jsonData = '''
+    {
+        "buildResults": {
+            "SUCCESS": "SUCCESS",
+            "UNSTABLE": "UNSTABLE",
+            "FAILURE": "FAILURE",
+            "ABORTED": "ABORTED",
+            "NOT_BUILT": "NOT_BUILT"
+        },
+        "stageResults": {
+            "SUCCESS": "SUCCESS",
+            "FAILURE": "FAILURE",
+            "ABORTED": "ABORTED",
+            "SKIPPED": "SKIPPED"
+        }
+    }
+    '''
 
-    SUCCESS('SUCCESS'),
-    UNSTABLE('UNSTABLE'),
-    FAILURE('FAILURE'),
-    ABORTED('ABORTED'),
-    NOT_BUILT('NOT_BUILT')
-
-}
-
-/**
- * Enum representing the possible stage results.
- */
-enum StageResult {
-
-    SUCCESS('SUCCESS'),
-    FAILURE('FAILURE'),
-    ABORTED('ABORTED'),
-    SKIPPED('SKIPPED')
-
+    JsonSlurper slurper = new JsonSlurper()
+    return slurper.parseText(jsonData)
 }
 
 /**

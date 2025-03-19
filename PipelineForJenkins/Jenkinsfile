@@ -71,6 +71,18 @@ pipeline {
                             echo 'Preparing the workspace...'
                             generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
 
+                            // Extract buildResults and stageResults
+                            def buildResults = generalUtil.parseJson().buildResults
+                            def stageResults = generalUtil.parseJson().stageResults
+
+                            // Use buildResults
+                            echo "Build Success Status: ${buildResults.SUCCESS}"
+                            echo "Build Failure Status: ${buildResults.FAILURE}"
+
+                            // Use stageResults
+                            echo "Stage Success Status: ${stageResults.SUCCESS}"
+                            echo "Stage Skipped Status: ${stageResults.SKIPPED}"
+
                             if (generalUtil.isBranchUpToDateWithRemote(PR_BRANCH) && !TEST_RUN.equals('Y')) {
                                 echo 'Local branch commit is up to date with remote branch, no changes. Aborting pipeline.'
                                 currentBuild.result = 'ABORTED'

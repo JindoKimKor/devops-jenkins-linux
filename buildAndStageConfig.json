@@ -1,0 +1,16 @@
+
+{
+    "buildResults": {
+        "SUCCESS": "SUCCESS",
+        "UNSTABLE": "UNSTABLE",
+        "FAILURE": "FAILURE",
+        "ABORTED": "ABORTED",
+        "NOT_BUILT": "NOT_BUILT"
+    },
+    "stageResults": {
+        "SUCCESS": "SUCCESS",
+        "FAILURE": "FAILURE",
+        "ABORTED": "ABORTED",
+        "SKIPPED": "SKIPPED"
+    }
+}
