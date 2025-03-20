@@ -50,14 +50,8 @@ def process_annotations(report_data, search_path, external_ids):
             print(f"File not found in project: {file_path}")
             continue
         relative_path = relative_path.replace("\\", "/")
-
-        # Filter out NglParseError
-        filtered_errors = [
-            error for error in file_data.get("errors", [])
-            if error.get("rule") != "NglParseError"
-        ]
-
-        for error in filtered_errors:
+        
+        for error in file_data.get("errors", []):
             line_number = error.get("line")
             rule = error.get("rule", "")
             msg = error.get("msg", "")
