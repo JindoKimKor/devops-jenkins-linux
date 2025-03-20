@@ -203,7 +203,14 @@ boolean tryMerge(String destinationBranch) {
  * @return string The long commit hash.
  */
 String getFullCommitHash(String workspace, String shortCommit) {
-    def fullHash = sh(script: "python '${workspace}/python/get_bitbucket_commit_hash.py' ${shortCommit}",
+    def fullHash = sh(script: "git rev-parse ${branch}", returnStdout: true).trim()
+    if (fullHash) {
+        echo 'Retrieved Full hash via Git'
+        return fullHash
+    }
+
+    // If Git fails get hash the old way (Could potentially be removed in future)
+    fullHash = sh(script: "python '${workspace}/python/get_bitbucket_commit_hash.py' ${shortCommit}",
     returnStdout: true).trim()
 
     if (!fullHash) {
@@ -492,14 +499,6 @@ void publishGroovyDocToWebServer(
     sh """ssh -i ${env.SSH_KEY} ${env.DLX_WEB_HOST_URL} \\
     "find /var/www/html/Jenkins/ -type d -exec sudo chmod 755 {} \\; && \\
      find /var/www/html/Jenkins/ -type f -exec sudo chmod 644 {} \\;" """
-}
-
-String getFullCommitHash(String branch) {
-    def fullHash = sh(script: "git rev-parse ${branch}", returnStdout: true).trim()
-    if (!fullHash) {
-        error "Failed to retrieve the full commit hash for ${branch}."
-    }
-    return fullHash
 }
 
 return this
