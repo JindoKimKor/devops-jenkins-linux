@@ -494,4 +494,12 @@ void publishGroovyDocToWebServer(
      find /var/www/html/Jenkins/ -type f -exec sudo chmod 644 {} \\;" """
 }
 
+String getFullCommitHash(String branch) {
+    def fullHash = sh(script: "git rev-parse ${branch}", returnStdout: true).trim()
+    if (!fullHash) {
+        error "Failed to retrieve the full commit hash for ${branch}."
+    }
+    return fullHash
+}
+
 return this
