@@ -202,21 +202,21 @@ boolean tryMerge(String destinationBranch) {
  * @param shortCommit The short commit hash.
  * @return string The long commit hash.
  */
-String getFullCommitHash(String workspace, String shortCommit) {
+String getFullCommitHash(String workspace, String branch, String shortCommit) {
     def fullHash = sh(script: "git rev-parse ${branch}", returnStdout: true).trim()
     if (fullHash) {
-        echo 'Retrieved Full hash via Git'
+        echo 'Retrieved full hash via Git'
         return fullHash
     }
 
-    // If Git fails get hash the old way (Could potentially be removed in future)
     fullHash = sh(script: "python '${workspace}/python/get_bitbucket_commit_hash.py' ${shortCommit}",
-    returnStdout: true).trim()
-
-    if (!fullHash) {
-        error "Failed to retrieve the full commit hash for ${shortCommit}."
+                  returnStdout: true).trim()
+    if (fullHash) {
+        echo "Retrieved full hash from Python script"
+        return fullHash
     }
-    return fullHash
+
+    error "Failed to retrieve the full commit hash for branch '${branch}' or commit '${shortCommit}'"
 }
 
 /**
