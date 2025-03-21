@@ -1,7 +1,8 @@
 @Library('local-lib')
 import groovy.json.JsonSlurper
 import hudson.FilePath
-import resource.StageResults
+import static resource.ResultStatus.STAGE_STATUS
+import static resource.ResultStatus.BUILD_STATUS
 
 // groovylint-disable VariableName, UnusedVariable
 this.EDIT_MODE = 'EditMode'
@@ -21,26 +22,6 @@ this.RIDER     = 'Rider'
  */
 void sendTestReport(workspace, reportDir, commitHash) {
     sh "python \'${workspace}/python/create_bitbucket_test_report.py\' \'${commitHash}\' \'${reportDir}\'"
-}
-
-/**
- * This function encapsulates the calling of our helper python script which will create and send
- * the results of the Unity tests back to the BitBucket PR for developers to read.
- *
- * @param workspace The workspace directory where the Jenkins Files and Project Files are located.
- * @param reportDir The directory that holds the test reports.
- * @param commitHash The short commit hash that triggered this pipeline run.
- */
-void call() {
-    // 1. getStageResults() 메서드 사용
-    def resultsFromMethod = StageResults.getStageResults()
-    echo "Stage Results from Method: ${resultsFromMethod}"
-    echo "Success Status: ${resultsFromMethod['SUCCESS']}"
-
-    // 2. stageResults 변수 직접 접근
-    def resultsFromVariable = StageResults.stageResults
-    echo "Stage Results from Variable: ${resultsFromVariable}"
-    echo "Failure Status: ${resultsFromVariable['FAILURE']}"
 }
 
 /**
@@ -110,7 +91,6 @@ void runUnityStage(String stageName, String errorMessage) {
         echo "Stack trace: ${e.getStackTrace().join('\n')}"
         error "${errorMessage}: ${e.message}"
     }
-    call()
 
     // Check the exit code and handle success/failure
     if (exitCode == 0) {
@@ -119,7 +99,7 @@ void runUnityStage(String stageName, String errorMessage) {
     } else {
         // Failure case: Handle based on CI_PIPELINE value
         if (CI_PIPELINE) {
-            catchError(buildResult: buildResults.SUCCESS, stageResult: stageResults.FAILURE) {
+            catchError(buildResult: BUILD_STATUS.SUCCESS, stageResult: STAGE_STATUS.FAILURE) {
                 error("${stageName} Unity batch mode failed with exit code: ${exitCode}")
             }
         } else {
