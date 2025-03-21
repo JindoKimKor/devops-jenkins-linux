@@ -80,7 +80,7 @@ pipeline {
                 changelog: false
 
         echo "Successfully loaded shared library"
-    }
+
 
     stages {
         // Prepare WORKSPACE: Environment Setup, env.WORKSPACE Preparation(Branch Management),
@@ -306,5 +306,6 @@ pipeline {
                 generalUtil.sendBuildStatus(env.WORKSPACE, 'STOPPED', COMMIT_HASH)
             }
         }
+    }
     }
     }
