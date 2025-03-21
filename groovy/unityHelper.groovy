@@ -1,6 +1,20 @@
 import groovy.json.JsonSlurper
 import hudson.FilePath
+@Library('local-lib') _
 
+import resource.StageResults
+
+def call() {
+    // 1. getStageResults() 메서드 사용
+    def resultsFromMethod = StageResults.getStageResults()
+    echo "Stage Results from Method: ${resultsFromMethod}"
+    echo "Success Status: ${resultsFromMethod['SUCCESS']}"
+
+    // 2. stageResults 변수 직접 접근
+    def resultsFromVariable = StageResults.stageResults
+    echo "Stage Results from Variable: ${resultsFromVariable}"
+    echo "Failure Status: ${resultsFromVariable['FAILURE']}"
+}
 // constants for stage names
 // groovylint-disable VariableName, UnusedVariable
 this.EDIT_MODE = 'EditMode'
@@ -89,6 +103,8 @@ void runUnityStage(String stageName, String errorMessage) {
         echo "Stack trace: ${e.getStackTrace().join('\n')}"
         error "${errorMessage}: ${e.message}"
     }
+    call()
+
     // Check the exit code and handle success/failure
     if (exitCode == 0) {
         // Success case
@@ -114,7 +130,7 @@ void runUnityStage(String stageName, String errorMessage) {
  * @param stageName The name of the stage to execute (e.g., "EditMode", "PlayMode").
  * @return int The exit code of the Unity batch mode process.
  */
- // groovylint-disable-next-line MethodSize
+// groovylint-disable-next-line MethodSize
 int runUnityBatchMode(String unityExecutable, String projectDirectory, String reportDirectory, String stageName) {
     String batchModeBaseCommand = '' // Base command for Unity batch mode in any stage
     String logFilePath = '' // Path to the log file
@@ -133,7 +149,7 @@ int runUnityBatchMode(String unityExecutable, String projectDirectory, String re
      * @param stage The stage name (e.g., "EditMode", "PlayMode").
      */
     Closure setLogFilePathAndUrl = { String prBranch, String reportDir, String stage ->
-    // groovylint-disable-next-line DuplicateStringLiteral
+        // groovylint-disable-next-line DuplicateStringLiteral
         String jobName = CI_PIPELINE ? 'PRJob' : 'DeploymentJob'
 
         Map logConfig = [
