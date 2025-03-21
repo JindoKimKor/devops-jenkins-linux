@@ -63,7 +63,7 @@ pipeline {
         // Unity Setup, Initial running the project on Unity Editor
         stage('Prepare WORKSPACE') {
             steps {
-                script {
+                node("master") {
                     def LIBRARY_PATH = "sharedLibraries/resource"
                     echo "Loading local shared library from ${WORKSPACE}/${LIBRARY_PATH}"
 
