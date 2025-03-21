@@ -63,31 +63,30 @@ pipeline {
         // Unity Setup, Initial running the project on Unity Editor
         stage('Prepare WORKSPACE') {
             steps {
+                script {
+                    def LIBRARY_PATH = "sharedLibraries/resource"
+                    echo "Loading local shared library from ${WORKSPACE}/${LIBRARY_PATH}"
+
+                    // 임시 Git 저장소 생성
+                    sh """
+                        cd ${WORKSPACE}/${LIBRARY_PATH} && \
+                        (rm -rf .git || true) && \
+                        git init && \
+                        git add --all && \
+                        git commit -m 'init'
+                    """
+
+                    // 임시 Git 저장소 경로 확인
+                    def repoPath = sh(returnStdout: true, script: 'pwd').trim() + "/${LIBRARY_PATH}"
+
+                    // Shared Library 등록
+                    library identifier: 'local-lib@master', 
+                            retriever: modernSCM([$class: 'GitSCMSource', remote: "${repoPath}"]), 
+                            changelog: false
+
+                    echo "Successfully loaded shared library"
+                }
                 dir("${PROJECT_DIR}") {
-
-                    script {
-                        def LIBRARY_PATH = "sharedLibraries/resource"
-                        echo "Loading local shared library from ${WORKSPACE}/${LIBRARY_PATH}"
-
-                        // 임시 Git 저장소 생성
-                        sh """
-                            cd ${WORKSPACE}/${LIBRARY_PATH} && \
-                            (rm -rf .git || true) && \
-                            git init && \
-                            git add --all && \
-                            git commit -m 'init'
-                        """
-
-                        // 임시 Git 저장소 경로 확인
-                        def repoPath = sh(returnStdout: true, script: 'pwd').trim() + "/${LIBRARY_PATH}"
-
-                        // Shared Library 등록
-                        library identifier: 'local-lib@master', 
-                                retriever: modernSCM([$class: 'GitSCMSource', remote: "${repoPath}"]), 
-                                changelog: false
-
-                        echo "Successfully loaded shared library"
-                    }
 
                     //send 'In Progress' status to Bitbucket
                     script {
