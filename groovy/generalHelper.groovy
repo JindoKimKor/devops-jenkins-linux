@@ -212,7 +212,7 @@ String getFullCommitHash(String workspace, String branch, String shortCommit) {
     fullHash = sh(script: "python '${workspace}/python/get_bitbucket_commit_hash.py' ${shortCommit}",
                   returnStdout: true).trim()
     if (fullHash) {
-        echo "Retrieved full hash from Python script"
+        echo 'Retrieved full hash from Python script'
         return fullHash
     }
 
