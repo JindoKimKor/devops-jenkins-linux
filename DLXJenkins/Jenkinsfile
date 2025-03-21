@@ -63,7 +63,7 @@ pipeline {
             steps {
                 script {
                     try {
-                        def LIBRARY_PATH = "sharedLibraries"
+                        def LIBRARY_PATH = "src"
                         echo "Loading local shared library from ${WORKSPACE}/${LIBRARY_PATH}"
 
                         // 임시 Git 저장소 생성
