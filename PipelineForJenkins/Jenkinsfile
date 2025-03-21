@@ -1,6 +1,9 @@
+@Library('local-lib')
+import static resource.ResultStatus.STAGE_STATUS
+import static resource.ResultStatus.BUILD_STATUS
+
 def generalUtil
-def buildResults
-def stageResults
+
 pipeline {
     agent any
 
@@ -71,13 +74,9 @@ pipeline {
                             echo 'Preparing the workspace...'
                             generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
 
-                            // Extract the options of buildResults and stageResults
-                            buildResults = generalUtil.parseJson().buildResults
-                            stageResults = generalUtil.parseJson().stageResults
-
                             if (generalUtil.isBranchUpToDateWithRemote(PR_BRANCH) && !TEST_RUN.equals('Y')) {
                                 echo 'Local branch commit is up to date with remote branch, no changes. Aborting pipeline.'
-                                currentBuild.result = buildResults.ABORTED
+                                currentBuild.result = BUILD_STATUS.ABORTED
                                 error('Branch is up to date, no changes.')
                             }
 
@@ -95,7 +94,7 @@ pipeline {
                             }
                         } catch (Exception e) {
                             echo "Error in Prepare Workspace stage: ${e.getMessage()}"
-                            currentBuild.result = buildResults.FAILURE
+                            currentBuild.result = BUILD_STATUS.FAILURE
                             error("Workspace preparation failed: ${e.getMessage()}")
                         }
                     }
@@ -139,7 +138,7 @@ pipeline {
                         """.stripIndent()
 
                         // Mark the stage as failed but let the pipeline continue if desired
-                        catchError(buildResult: buildResults.SUCCESS, stageResult: stageResults.FAILURE) {
+                        catchError(buildResult: BUILD_STATUS.SUCCESS, stageResult: STAGE_STATUS.FAILURE) {
                             error("Groovy linting failed (exit code ${exitCodeGroovy})")
                         }
                     }
@@ -175,7 +174,7 @@ pipeline {
                             Fail '${PROJECT_DIR}'
                         """.stripIndent()
 
-                        catchError(buildResult: buildResults.SUCCESS, stageResult: stageResults.FAILURE) {
+                        catchError(buildResult: BUILD_STATUS.SUCCESS, stageResult: STAGE_STATUS.FAILURE) {
                             error("Jenkinsfile linting failed (exit code ${exitCodeJenkins})")
                         }
                     } else {
@@ -244,7 +243,7 @@ pipeline {
                 dir("${PROJECT_DIR}") {
                     script {
                         sh 'pwd'
-                        catchError(buildResults: buildResults.SUCCESS, stageResults: stageResults.FAILURE) {
+                        catchError(buildResult: BUILD_STATUS.SUCCESS, stageResult: STAGE_STATUS.FAILURE) {
                             String scannerHome = tool SONARQUBE_SCANNER
                             echo "SonarQube scanner located at: ${scannerHome}"
 
@@ -268,7 +267,7 @@ pipeline {
 
                 withCredentials([string(credentialsId: 'SonarQube', variable: 'SONAR_QUBE_AUTH_TOKEN')]) {
                     script {
-                        catchError(buildResults: buildResults.SUCCESS, stageResults: stageResults.FAILURE) {
+                        catchError(buildResult: BUILD_STATUS.SUCCESS, stageResult: STAGE_STATUS.FAILURE) {
                             Map status = generalUtil.checkQualityGateStatus(SONAR_PROJECT_KEY, env.SONAR_QUBE_AUTH_TOKEN)
 
                             final String STATUS_OK = 'OK'

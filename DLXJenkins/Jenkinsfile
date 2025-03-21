@@ -66,7 +66,7 @@ pipeline {
                         def LIBRARY_PATH = "sharedLibraries"
                         echo "Loading local shared library from ${WORKSPACE}/${LIBRARY_PATH}"
 
-                        // 임시 Git 저장소 생성
+                        // Create temporary Git repository
                         sh """
                             cd ${WORKSPACE}/${LIBRARY_PATH} && \
                             (rm -rf .git || true) && \
@@ -75,10 +75,10 @@ pipeline {
                             git commit -m 'init'
                         """
 
-                        // 임시 Git 저장소 경로 확인
+                        // Get the path of the temporary Git repository
                         def repoPath = sh(returnStdout: true, script: 'pwd').trim() + "/${LIBRARY_PATH}"
 
-                        // Shared Library 등록
+                        // Shared Library Registration
                         library identifier: 'local-lib@master', 
                                 retriever: modernSCM([$class: 'GitSCMSource', remote: "${repoPath}"]), 
                                 changelog: false
