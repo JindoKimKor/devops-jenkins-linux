@@ -217,6 +217,7 @@ String getFullCommitHash(String workspace, String branch, String shortCommit) {
     }
 
     error "Failed to retrieve the full commit hash for branch '${branch}' or commit '${shortCommit}'"
+    return ''
 }
 
 /**
