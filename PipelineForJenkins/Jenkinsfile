@@ -1,4 +1,3 @@
-@Library('local-lib')
 def generalUtil
 def BUILD_STATUS
 def STAGE_STATUS
@@ -85,11 +84,12 @@ pipeline {
                         def repoPath = sh(returnStdout: true, script: 'pwd').trim() + "/${LIBRARY_PATH}"
 
                         // Shared Library Registration
-                        library identifier: 'local-lib@master', 
+                        def sharedLib = library identifier: 'local-lib@master', 
                                 retriever: modernSCM([$class: 'GitSCMSource', remote: "${repoPath}"]), 
                                 changelog: false
-                        BUILD_STATUS = library('local-lib').resource.ResultStatus.BUILD_STATUS
-                        STAGE_STATUS = library('local-lib').resource.ResultStatus.STAGE_STATUS
+                        BUILD_STATUS = sharedLib.resource.ResultStatus.BUILD_STATUS
+                        STAGE_STATUS = sharedLib.resource.ResultStatus.STAGE_STATUS
+                        
                         echo "Successfully loaded shared library"
                     } catch (Exception e) {
                         echo "Failed to load shared library: ${e.message}"
