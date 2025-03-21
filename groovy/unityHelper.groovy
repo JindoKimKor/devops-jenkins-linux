@@ -31,7 +31,7 @@ void sendTestReport(workspace, reportDir, commitHash) {
  * @param reportDir The directory that holds the test reports.
  * @param commitHash The short commit hash that triggered this pipeline run.
  */
-void call(workspace, reportDir, commitHash) {
+void call() {
     // 1. getStageResults() 메서드 사용
     def resultsFromMethod = StageResults.getStageResults()
     echo "Stage Results from Method: ${resultsFromMethod}"
