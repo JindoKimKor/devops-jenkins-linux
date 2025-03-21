@@ -1,3 +1,4 @@
+@Library('local-lib')
 def generalUtil
 def BUILD_STATUS
 def STAGE_STATUS
