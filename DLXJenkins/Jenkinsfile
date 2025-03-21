@@ -58,31 +58,40 @@ pipeline {
         DESTINATION_BRANCH = "${PR_DESTINATION_BRANCH}"
     }
 
-    node("master") {
-        def LIBRARY_PATH = "sharedLibraries/resource"
-        echo "Loading local shared library from ${WORKSPACE}/${LIBRARY_PATH}"
-
-        // 임시 Git 저장소 생성
-        sh """
-            cd ${WORKSPACE}/${LIBRARY_PATH} && \
-            (rm -rf .git || true) && \
-            git init && \
-            git add --all && \
-            git commit -m 'init'
-        """
-
-        // 임시 Git 저장소 경로 확인
-        def repoPath = sh(returnStdout: true, script: 'pwd').trim() + "/${LIBRARY_PATH}"
-
-        // Shared Library 등록
-        library identifier: 'local-lib@master', 
-                retriever: modernSCM([$class: 'GitSCMSource', remote: "${repoPath}"]), 
-                changelog: false
-
-        echo "Successfully loaded shared library"
-
-
     stages {
+        stage('Load Shared Library') {
+            steps {
+                script {
+                    try {
+                        def LIBRARY_PATH = "sharedLibraries/resource"
+                        echo "Loading local shared library from ${WORKSPACE}/${LIBRARY_PATH}"
+
+                        // 임시 Git 저장소 생성
+                        sh """
+                            cd ${WORKSPACE}/${LIBRARY_PATH} && \
+                            (rm -rf .git || true) && \
+                            git init && \
+                            git add --all && \
+                            git commit -m 'init'
+                        """
+
+                        // 임시 Git 저장소 경로 확인
+                        def repoPath = sh(returnStdout: true, script: 'pwd').trim() + "/${LIBRARY_PATH}"
+
+                        // Shared Library 등록
+                        library identifier: 'local-lib@master', 
+                                retriever: modernSCM([$class: 'GitSCMSource', remote: "${repoPath}"]), 
+                                changelog: false
+
+                        echo "Successfully loaded shared library"
+                    } catch (Exception e) {
+                        echo "Failed to load shared library: ${e.message}"
+                        error("Shared Library Loading Failed")
+                    }
+                }
+            }
+        }
+
         // Prepare WORKSPACE: Environment Setup, env.WORKSPACE Preparation(Branch Management),
         // Unity Setup, Initial running the project on Unity Editor
         stage('Prepare WORKSPACE') {
@@ -306,6 +315,5 @@ pipeline {
                 generalUtil.sendBuildStatus(env.WORKSPACE, 'STOPPED', COMMIT_HASH)
             }
         }
-    }
     }
     }
