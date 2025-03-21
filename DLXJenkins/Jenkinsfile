@@ -76,11 +76,11 @@ pipeline {
                         """
 
                         // 임시 Git 저장소 경로 확인
-                        def repoPath = sh(returnStdout: true, script: 'pwd').trim() + "/${LIBRARY_PATH}"
+def repoPath = "${WORKSPACE}/sharedLibraries/resource"
 
                         // Shared Library 등록
                         library identifier: 'local-lib@master', 
-                                retriever: modernSCM([$class: 'GitSCMSource', remote: "${repoPath}"]), 
+                                retriever: modernSCM([$class: 'GitSCMSource', remote: "file://${repoPath}"]), 
                                 changelog: false
 
                         echo "Successfully loaded shared library"
