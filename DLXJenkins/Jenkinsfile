@@ -119,7 +119,6 @@ pipeline {
                             generalUtil.cloneOrUpdateRepo(PROJECT_TYPE, env.WORKSPACE, PROJECT_DIR, REPO_SSH, PR_BRANCH)
 
                             generalUtil.mergeBranchIfNeeded()
-
                         } catch (Exception e) {
                             error "Failed for Prepare WORKSPACE: ${e.message}"
                         }
