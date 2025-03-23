@@ -275,9 +275,8 @@ pipeline {
         stage('Static Analysis') {
             steps {
                 dir("${PROJECT_DIR}") {
+                    pwd()
                     script {
-                        sh 'pwd'
-
                         catchError(buildResult: resultStatus.BUILD_STATUS.SUCCESS, stageResult: resultStatus.STAGE_STATUS.FAILURE) {
                             String scannerHome = tool SONARQUBE_SCANNER
                             echo "SonarQube scanner located at: ${scannerHome}"
