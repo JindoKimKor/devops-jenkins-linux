@@ -87,7 +87,6 @@ pipeline {
                         sharedLib = library identifier: 'local-lib@master',
                                 retriever: modernSCM([$class: 'GitSCMSource', remote: "${repoPath}"]),
                                 changelog: false
-                        
                         echo 'Successfully loaded shared library'
                     } catch (Exception e) {
                         echo 'Failed to load shared library: ${e.message}'
