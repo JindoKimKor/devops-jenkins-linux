@@ -281,7 +281,7 @@ pipeline {
             steps {
                 dir("${PROJECT_DIR}") {
                     script {
-                        sh 'pwd'
+                        pwd()
                         String scannerHome = tool SONARQUBE_SCANNER
                         echo "SonarQube scanner located at: ${scannerHome}"
 
