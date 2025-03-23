@@ -38,7 +38,7 @@ pipeline {
     }
 
     environment {
-        CI_PIPELINE = false
+        CI_PIPELINE = 'false'
         PROJECT_TYPE = 'JS_Project'
         PROJECT_DIR = "${env.WORKSPACE}/${PROJECT_TYPE}"
         REPORT_DIR = "${env.WORKSPACE}/DeploymentJob"

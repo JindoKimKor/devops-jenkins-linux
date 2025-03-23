@@ -44,7 +44,7 @@ pipeline {
     }
 
     environment {
-        CI_PIPELINE = true
+        CI_PIPELINE = 'true'
         REPO_SSH = "git@bitbucket.org:${params.PR_PROJECT}.git"
         PROJECT_TYPE = 'Jenkins_Project'
         PROJECT_DIR = "${env.WORKSPACE}/${params.PR_REPO_NAME}"
