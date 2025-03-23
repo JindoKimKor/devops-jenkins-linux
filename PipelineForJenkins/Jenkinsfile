@@ -69,7 +69,7 @@ pipeline {
                 script {
                     try {
                         def LIBRARY_PATH = 'sharedLibraries'
-                        echo 'Loading local shared library from ${WORKSPACE}/${LIBRARY_PATH}'
+                        echo "Loading local shared library from ${WORKSPACE}/${LIBRARY_PATH}"
 
                         // Create temporary Git repository
                         sh """
@@ -89,7 +89,7 @@ pipeline {
                                 changelog: false
                         echo 'Successfully loaded shared library'
                     } catch (Exception e) {
-                        echo 'Failed to load shared library: ${e.message}'
+                        echo "Failed to load shared library: ${e.message}"
                         error('Shared Library Loading Failed')
                     }
                 }
