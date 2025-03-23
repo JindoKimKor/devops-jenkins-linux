@@ -206,7 +206,7 @@ pipeline {
                             /* groovylint-disable DuplicateStringLiteral */
                             echo 'Server-side summary files are founded.'
                             echo "Coverage Summary Path: ${serverTestSummaryDirs['coverageSummaryDir']}"
-                            echo Test Summary Path: ${serverTestSummaryDirs['testSummaryDir']}"
+                            echo "Test Summary Path: ${serverTestSummaryDirs['testSummaryDir']}"
 
                             echo 'Send the server-side coverage report to Bitbucket'
                             String cmdArgs = " ${COMMIT_HASH}" +
