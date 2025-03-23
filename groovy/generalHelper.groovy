@@ -1,31 +1,6 @@
 import groovy.json.JsonSlurperClassic
 import groovy.json.JsonOutput
 
-// Function to parse JSON data
-String parseJson() {
-    // JSON data as a string
-    String jsonData = '''
-    {
-        "buildResults": {
-            "SUCCESS": "SUCCESS",
-            "UNSTABLE": "UNSTABLE",
-            "FAILURE": "FAILURE",
-            "ABORTED": "ABORTED",
-            "NOT_BUILT": "NOT_BUILT"
-        },
-        "stageResults": {
-            "SUCCESS": "SUCCESS",
-            "FAILURE": "FAILURE",
-            "ABORTED": "ABORTED",
-            "SKIPPED": "SKIPPED"
-        }
-    }
-    '''
-
-    JsonSlurperClassic slurper = new JsonSlurperClassic()
-    return slurper.parseText(jsonData)
-}
-
 /**
  * A helper method for logging messages. If the script is running in a Jenkins pipeline,
  * it will use the 'echo' step; otherwise, it falls back to println.
