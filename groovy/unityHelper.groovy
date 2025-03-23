@@ -1,8 +1,8 @@
 #!groovy
-import hudson.FilePath
-import groovy.json.JsonSlurper
 import static resource.ResultStatus.STAGE_STATUS
 import static resource.ResultStatus.BUILD_STATUS
+import hudson.FilePath
+import groovy.json.JsonSlurper
 
 // groovylint-disable VariableName, UnusedVariable
 this.EDIT_MODE = 'EditMode'

@@ -68,7 +68,7 @@ pipeline {
                     //send 'In Progress' status to Bitbucket
                     script {
                         // print jenkins env configurations
-                        sh 'env'                  
+                        sh 'env'
 
                         generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
                         jsUtil = load("${env.WORKSPACE}/groovy/jsHelper.groovy")

@@ -68,8 +68,8 @@ pipeline {
             steps {
                 script {
                     try {
-                        def LIBRARY_PATH = "sharedLibraries"
-                        echo "Loading local shared library from ${WORKSPACE}/${LIBRARY_PATH}"
+                        def LIBRARY_PATH = 'sharedLibraries'
+                        echo 'Loading local shared library from ${WORKSPACE}/${LIBRARY_PATH}'
 
                         // Create temporary Git repository
                         sh """
@@ -84,14 +84,14 @@ pipeline {
                         def repoPath = sh(returnStdout: true, script: 'pwd').trim() + "/${LIBRARY_PATH}"
 
                         // Shared Library Registration
-                        sharedLib = library identifier: 'local-lib@master', 
-                                retriever: modernSCM([$class: 'GitSCMSource', remote: "${repoPath}"]), 
+                        sharedLib = library identifier: 'local-lib@master',
+                                retriever: modernSCM([$class: 'GitSCMSource', remote: "${repoPath}"]),
                                 changelog: false
                         
-                        echo "Successfully loaded shared library"
+                        echo 'Successfully loaded shared library'
                     } catch (Exception e) {
-                        echo "Failed to load shared library: ${e.message}"
-                        error("Shared Library Loading Failed")
+                        echo 'Failed to load shared library: ${e.message}'
+                        error('Shared Library Loading Failed')
                     }
                 }
             }
@@ -109,7 +109,7 @@ pipeline {
 
                             if (generalUtil.isBranchUpToDateWithRemote(PR_BRANCH) && !TEST_RUN.equals('Y')) {
                                 echo 'Local branch commit is up to date with remote branch, no changes. Aborting pipeline.'
-                                currentBuild.result = BUILD_STATUS.ABORTED
+                                currentBuild.result = resultStatus.BUILD_STATUS.ABORTED
                                 error('Branch is up to date, no changes.')
                             }
 
@@ -278,6 +278,7 @@ pipeline {
                 dir("${PROJECT_DIR}") {
                     script {
                         sh 'pwd'
+
                         catchError(buildResult: resultStatus.BUILD_STATUS.SUCCESS, stageResult: resultStatus.STAGE_STATUS.FAILURE) {
                             String scannerHome = tool SONARQUBE_SCANNER
                             echo "SonarQube scanner located at: ${scannerHome}"
