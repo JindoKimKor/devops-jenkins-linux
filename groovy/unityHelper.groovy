@@ -1,4 +1,4 @@
-@Library('local-lib')
+//@Library('local-lib')
 import groovy.json.JsonSlurper
 import hudson.FilePath
 import static resource.ResultStatus.STAGE_STATUS
