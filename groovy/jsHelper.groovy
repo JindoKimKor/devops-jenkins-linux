@@ -1,3 +1,7 @@
+#!groovy
+import static resource.ResultStatus.STAGE_STATUS
+import static resource.ResultStatus.BUILD_STATUS
+
 /**
  * A helper method for logging messages. If the script is running in a Jenkins pipeline,
  * it will use the 'echo' step; otherwise, it falls back to println.
@@ -227,7 +231,7 @@ void executeLintingInTestingDirs(String testingDirs, boolean deploymentBuild) {
         echo "Currently working on ${dirName} directory."
 
         // Error handling for lint command execution
-        catchError(buildResult: buildResults.SUCCESS, stageResult: stageResults.FAILURE) {
+        catchError(buildResult: BUILD_STATUS.SUCCESS, stageResult: STAGE_STATUS.FAILURE) {
             // Construct the lint command
             String lintCommand = "cd ${dirPath} && npm run lint"
             int exitCode = sh(script: lintCommand, returnStatus: true)
@@ -290,7 +294,7 @@ boolean versionCompare(String azContainerVersion, String projectVersion) {
         if (parts.every { isInteger(it) }) {
             // Transfer string to int and return as an int[]
             return parts.collect { it as int } as int[]  // Convert to int[]
-        }
+    }
         // with return in if throw error if get to end
         error "Invalid version format: '${version}'. All parts must be integers."
 }
