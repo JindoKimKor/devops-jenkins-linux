@@ -59,38 +59,38 @@ pipeline {
     }
 
     stages {
-        // stage('Load Shared Library') {
-        //     steps {
-        //         script {
-        //             try {
-        //                 def LIBRARY_PATH = "sharedLibraries"
-        //                 echo "Loading local shared library from ${WORKSPACE}/${LIBRARY_PATH}"
+        stage('Load Shared Library') {
+            steps {
+                script {
+                    try {
+                        def LIBRARY_PATH = "sharedLibraries"
+                        echo "Loading local shared library from ${WORKSPACE}/${LIBRARY_PATH}"
 
-        //                 // Create temporary Git repository
-        //                 sh """
-        //                     cd ${WORKSPACE}/${LIBRARY_PATH} && \
-        //                     (rm -rf .git || true) && \
-        //                     git init && \
-        //                     git add --all && \
-        //                     git commit -m 'init'
-        //                 """
+                        // Create temporary Git repository
+                        sh """
+                            cd ${WORKSPACE}/${LIBRARY_PATH} && \
+                            (rm -rf .git || true) && \
+                            git init && \
+                            git add --all && \
+                            git commit -m 'init'
+                        """
 
-        //                 // Get the path of the temporary Git repository
-        //                 def repoPath = sh(returnStdout: true, script: 'pwd').trim() + "/${LIBRARY_PATH}"
+                        // Get the path of the temporary Git repository
+                        def repoPath = sh(returnStdout: true, script: 'pwd').trim() + "/${LIBRARY_PATH}"
 
-        //                 // Shared Library Registration
-        //                 library identifier: 'local-lib@master', 
-        //                         retriever: modernSCM([$class: 'GitSCMSource', remote: "${repoPath}"]), 
-        //                         changelog: false
+                        // Shared Library Registration
+                        library identifier: 'local-lib@master', 
+                                retriever: modernSCM([$class: 'GitSCMSource', remote: "${repoPath}"]), 
+                                changelog: false
 
-        //                 echo "Successfully loaded shared library"
-        //             } catch (Exception e) {
-        //                 echo "Failed to load shared library: ${e.message}"
-        //                 error("Shared Library Loading Failed")
-        //             }
-        //         }
-        //     }
-        // }
+                        echo "Successfully loaded shared library"
+                    } catch (Exception e) {
+                        echo "Failed to load shared library: ${e.message}"
+                        error("Shared Library Loading Failed")
+                    }
+                }
+            }
+        }
 
         // Prepare WORKSPACE: Environment Setup, env.WORKSPACE Preparation(Branch Management),
         // Unity Setup, Initial running the project on Unity Editor
@@ -108,9 +108,7 @@ pipeline {
                             // Extract the options of buildResults and stageResults
                             buildResults = generalUtil.parseJson().buildResults
                             stageResults = generalUtil.parseJson().stageResults
-                        } catch (Exception e) {
-                            error "Failed to load Groovy scripts: ${e.message}"
-                        }
+
 
                         if (generalUtil.isBranchUpToDateWithRemote(PR_BRANCH) && !TEST_RUN.equals('Y')) {
                             echo 'Local branch commit is up to date with remote branch, no changes. Aborting pipeline.'
@@ -125,6 +123,10 @@ pipeline {
                         generalUtil.cloneOrUpdateRepo(PROJECT_TYPE, env.WORKSPACE, PROJECT_DIR, REPO_SSH, PR_BRANCH)
 
                         generalUtil.mergeBranchIfNeeded()
+
+                        } catch (Exception e) {
+                            error "Failed for Prepare WORKSPACE: ${e.message}"
+                        }
                     }
                 }
 
