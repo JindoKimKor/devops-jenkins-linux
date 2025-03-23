@@ -258,7 +258,9 @@ pipeline {
         stage('Run Unit Tests') {
             steps {
                 script {
-                    sh 'gradle test'
+                    sh """
+                    gradle test -PsharedLibraryDir=${env.WORKSPACE}/sharedLibraries
+                    """
                 }
             }
         }
