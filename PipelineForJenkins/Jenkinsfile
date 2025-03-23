@@ -1,6 +1,6 @@
 def generalUtil
-def BUILD_STATUS
-def STAGE_STATUS
+def sharedLib // Use this variable to store the shared library, work as import statement
+def resultStatus // Use this variable to store the package of result status, work as import statement
 
 pipeline {
     agent any
@@ -84,11 +84,9 @@ pipeline {
                         def repoPath = sh(returnStdout: true, script: 'pwd').trim() + "/${LIBRARY_PATH}"
 
                         // Shared Library Registration
-                        def sharedLib = library identifier: 'local-lib@master', 
+                        sharedLib = library identifier: 'local-lib@master', 
                                 retriever: modernSCM([$class: 'GitSCMSource', remote: "${repoPath}"]), 
                                 changelog: false
-                        BUILD_STATUS = sharedLib.resource.ResultStatus.BUILD_STATUS
-                        STAGE_STATUS = sharedLib.resource.ResultStatus.STAGE_STATUS
                         
                         echo "Successfully loaded shared library"
                     } catch (Exception e) {
@@ -103,6 +101,9 @@ pipeline {
                 script {
                     dir("${PROJECT_DIR}") {
                         try {
+                            // Load the necessary packages
+                            resultStatus = sharedLib.resource.ResultStatus
+
                             echo 'Preparing the workspace...'
                             generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
 
@@ -126,7 +127,7 @@ pipeline {
                             }
                         } catch (Exception e) {
                             echo "Error in Prepare Workspace stage: ${e.getMessage()}"
-                            currentBuild.result = BUILD_STATUS.FAILURE
+                            currentBuild.result = resultStatus.BUILD_STATUS.FAILURE
                             error("Workspace preparation failed: ${e.getMessage()}")
                         }
                     }
@@ -170,7 +171,7 @@ pipeline {
                         """.stripIndent()
 
                         // Mark the stage as failed but let the pipeline continue if desired
-                        catchError(buildResult: BUILD_STATUS.SUCCESS, stageResult: STAGE_STATUS.FAILURE) {
+                        catchError(buildResult: resultStatus.BUILD_STATUS.SUCCESS, stageResult: resultStatus.STAGE_STATUS.FAILURE) {
                             error("Groovy linting failed (exit code ${exitCodeGroovy})")
                         }
                     }
@@ -206,7 +207,7 @@ pipeline {
                             Fail '${PROJECT_DIR}'
                         """.stripIndent()
 
-                        catchError(buildResult: BUILD_STATUS.SUCCESS, stageResult: STAGE_STATUS.FAILURE) {
+                        catchError(buildResult: resultStatus.BUILD_STATUS.SUCCESS, stageResult: resultStatus.STAGE_STATUS.FAILURE) {
                             error("Jenkinsfile linting failed (exit code ${exitCodeJenkins})")
                         }
                     } else {
@@ -277,7 +278,7 @@ pipeline {
                 dir("${PROJECT_DIR}") {
                     script {
                         sh 'pwd'
-                        catchError(buildResult: BUILD_STATUS.SUCCESS, stageResult: STAGE_STATUS.FAILURE) {
+                        catchError(buildResult: resultStatus.BUILD_STATUS.SUCCESS, stageResult: resultStatus.STAGE_STATUS.FAILURE) {
                             String scannerHome = tool SONARQUBE_SCANNER
                             echo "SonarQube scanner located at: ${scannerHome}"
 
@@ -301,7 +302,7 @@ pipeline {
 
                 withCredentials([string(credentialsId: 'SonarQube', variable: 'SONAR_QUBE_AUTH_TOKEN')]) {
                     script {
-                        catchError(buildResult: BUILD_STATUS.SUCCESS, stageResult: STAGE_STATUS.FAILURE) {
+                        catchError(buildResult: resultStatus.BUILD_STATUS.SUCCESS, stageResult: resultStatus.STAGE_STATUS.FAILURE) {
                             Map status = generalUtil.checkQualityGateStatus(SONAR_PROJECT_KEY, env.SONAR_QUBE_AUTH_TOKEN)
 
                             final String STATUS_OK = 'OK'
