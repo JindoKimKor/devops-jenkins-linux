@@ -17,7 +17,7 @@ class ResultStatus {
         'NOT_BUILT': 'NOT_BUILT'
     ]
     void call() {
-        println 'Here'
+        return 'Here'
     }
 
 }
