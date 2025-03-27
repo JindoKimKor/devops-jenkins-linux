@@ -16,8 +16,8 @@ class ResultStatus {
         'ABORTED': 'ABORTED',
         'NOT_BUILT': 'NOT_BUILT'
     ]
-    void call() {
-        return 'Here'
+    void call(String param) {
+        return param
     }
 
 }
