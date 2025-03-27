@@ -103,7 +103,7 @@ pipeline {
                             // Load the necessary packages
                             resultStatus = sharedLib.resource.ResultStatus
                             def resultStatusClass = resultStatus.new()
-                            each "${resultStatusClass.BUILD_STATUS.SUCCESS}"
+                            resultStatusClass.Call()
                             echo 'Preparing the workspace...'
                             generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
 

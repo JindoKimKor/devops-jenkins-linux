@@ -1,6 +1,7 @@
 package resource
 
 class ResultStatus {
+
     static final Map<String, String> STAGE_STATUS = [
         'SUCCESS': 'SUCCESS',
         'FAILURE': 'FAILURE',
@@ -15,4 +16,8 @@ class ResultStatus {
         'ABORTED': 'ABORTED',
         'NOT_BUILT': 'NOT_BUILT'
     ]
+    void Call() {
+        each "Here"
+    }
+
 }
