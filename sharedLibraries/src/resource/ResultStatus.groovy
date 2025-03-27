@@ -16,8 +16,8 @@ class ResultStatus {
         'ABORTED': 'ABORTED',
         'NOT_BUILT': 'NOT_BUILT'
     ]
-    void Call() {
-        echo 'Here'
+    void call() {
+        println 'Here'
     }
 
 }
