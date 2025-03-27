@@ -17,7 +17,7 @@ class ResultStatus {
         'NOT_BUILT': 'NOT_BUILT'
     ]
     void Call() {
-        each "Here"
+        echo 'Here'
     }
 
 }
