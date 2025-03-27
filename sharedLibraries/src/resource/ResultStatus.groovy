@@ -2,6 +2,14 @@ package resource
 
 class ResultStatus {
 
+    private String test
+    /**
+     * A map of stage statuses.
+     */
+    ResultStatus(String test) {
+        this.test = test
+    }
+
     static final Map<String, String> STAGE_STATUS = [
         'SUCCESS': 'SUCCESS',
         'FAILURE': 'FAILURE',
@@ -16,8 +24,8 @@ class ResultStatus {
         'ABORTED': 'ABORTED',
         'NOT_BUILT': 'NOT_BUILT'
     ]
-    void call(String param) {
-        return param
+    void call() {
+        return this.test
     }
 
 }
