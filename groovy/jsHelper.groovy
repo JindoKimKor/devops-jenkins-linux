@@ -24,15 +24,14 @@ void logMessage(String message) {
  */
 String findTestingDirs(String projectFolder) {
     def directoriesToTest = []
-    def projectDir = new File(projectFolder)
+    // Use a shell command to find+test to search for subdirectories containing a package.json file
+    def command = "find ${projectFolder} -mindepth 1 -maxdepth 1 -type d -exec test -f '{}/package.json' \\; -print"
+    def result = sh(script: command, returnStdout: true).trim()
 
-    // Check if the subdirectories have pacakge.json file
-    def subDirs = projectDir.listFiles().findAll { it.isDirectory() && new File(it, 'package.json').exists() }
-
-    if (subDirs) {
-        for (def dir:subDirs) {
+    if (result) {
+        result.split('\n').each { dir ->
             logMessage("Directory with package.json: ${dir}")
-            directoriesToTest.add(dir.absolutePath)
+            directoriesToTest.add(dir)
         }
     } else {
         logMessage('No directories with package.json found')
@@ -70,9 +69,9 @@ void installNpmInTestingDirs(String testingDirs) {
     List<String> testDirs = testingDirs.split(',') as List<String>
     for (String dirPath : testDirs) {
         // Check if directory exists
-        File dir = new File(dirPath)
-        if (!dir.exists() || !dir.isDirectory()) {
-            echo "Directory does not exist: ${dirPath}. Skipping..."
+        def isDir = sh(script: "test -d '${dirPath}'", returnStatus: true) == 0
+        if (!isDir) {
+            echo "Directory does not exist or is not a directory: ${dirPath}. Skipping..."
             continue
         }
 
@@ -85,10 +84,9 @@ void installNpmInTestingDirs(String testingDirs) {
         }
 
         // Check and read the audit report
-        File reportFile = new File("${dirPath}/audit-report.json")
-        if (reportFile.exists()) {
+        if (fileExists("${dirPath}/audit-report.json")) {
             echo 'Audit Report Content:'
-            echo reportFile.text
+            echo readFile("${dirPath}/audit-report.json")
 
             // Call the Python script to process the audit report
             String pythonCommand = """python '${WORKSPACE}/python/npm_audit.py'
