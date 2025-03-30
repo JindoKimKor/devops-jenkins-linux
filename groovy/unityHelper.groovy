@@ -268,18 +268,13 @@ String getCodeCoverageArguments(String projectDirectory, String reportDirectory,
      * @return String The name of the first .asmdef file without the extension.
      */
     Closure<String> fetAsmdefFileName = { String projectDir ->
-        // Define the target directory: ${projectDir}/Assets/Scripts
-        String targetDir = "${projectDir}/Assets/Scripts"
-        // Create a FilePath object for the target directory
-        FilePath scriptsDir = new FilePath(new File(targetDir))
-        // List only .asmdef files in the target directory (non-recursive)
-        FilePath[] files = scriptsDir.list('*.asmdef')
-        // Check if any .asmdef files were found
-        if (files.length > 0) {
-            // Return the name of the first .asmdef file without the extension
-            return files[0].getName().replace('.asmdef', '')
+        def targetDir = "${projectDir}/Assets/Scripts"
+        // Use the findFiles (Jenkins Method) to search for .asmdef files in the target directory
+        def files = findFiles(glob: "${targetDir}/*.asmdef") //glob is a pattern used for matching
+        if (files && files.size() > 0) {
+            // Return the name of the first file without the .asmdef extension
+            return files[0].name.replace('.asmdef', '')
         }
-        // Return an empty string if no .asmdef files are found
         return ''
     }
 
@@ -322,12 +317,18 @@ String fetCoverageOptionsKeyAndValue(String assemblyName, String projectDir, Str
  */
 String loadPathsToExclude(String projectDir) {
     String codeCoverageSettingsFilePath = "${projectDir}/ProjectSettings/Packages/com.unity.testtools.codecoverage/Settings.json"
+
+    if (!fileExists(codeCoverageSettingsFilePath)) {
+        error "File not found: ${codeCoverageSettingsFilePath}"
+    }
+
     try {
-        JsonSlurper jsonSlurper = new JsonSlurper()
-        String codeCoverageSettingsContent = new File(codeCoverageSettingsFilePath).text
+        String codeCoverageSettingsContent = readFile(codeCoverageSettingsFilePath)
         echo "codeCoverageSettingsContent: ${codeCoverageSettingsContent}"
 
+        JsonSlurper jsonSlurper = new JsonSlurper()
         Map codeCoverageSettingsJsonObject = (Map) jsonSlurper.parseText(codeCoverageSettingsContent)
+
         List<Map> codeCoverageSettingItem = (List<Map>) (codeCoverageSettingsJsonObject.m_Dictionary?.m_DictionaryValues ?: [])
         Map pathsToExcludeItem = codeCoverageSettingItem.find { it.key == 'PathsToExclude' }
 
