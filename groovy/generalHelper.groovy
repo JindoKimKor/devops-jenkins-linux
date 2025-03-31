@@ -81,6 +81,11 @@ void cloneOrUpdateRepo(String projectType, String workingDir, String projectDir,
             sh "git clone ${repoSsh} ${projectDir}"
         }
     }
+    //Adding git lfs ls-files | awk '$2 == "-" {print $3}' to check if any files are missing
+    String missingFiles = sh(script: "git lfs ls-files | awk '\$2 == \"-\" {print \$3}'", returnStdout: true).trim()
+    if (missingFiles) {
+        echo "Missing files: ${missingFiles}"
+    }
 }
 
 /**
