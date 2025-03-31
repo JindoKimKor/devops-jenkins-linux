@@ -81,12 +81,6 @@ void cloneOrUpdateRepo(String projectType, String workingDir, String projectDir,
             sh "git clone ${repoSsh} ${projectDir}"
         }
     }
-    //To check if any large files are untracked
-    String missingFiles = sh(script: "git lfs ls-files | awk '\$2 == \"-\" {print \$3}'", returnStdout: true).trim()
-    if (missingFiles) {
-        echo "Untracked large files: ${missingFiles}"
-        sh 'git lfs pull'
-    }
 }
 
 /**
