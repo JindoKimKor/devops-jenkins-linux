@@ -94,7 +94,7 @@ pipeline {
                     // Aborts the pipeline if it's not merging into the main.
                     if (!mainBranches.contains(DESTINATION_BRANCH)) {
                         env.FAILURE_REASON = 'Not merging to the main branch. Exiting the pipeline...'
-                        currentBuild.result = buildResults.ABORTED
+                        currentBuild.result = resultStatus.BUILD_STATUS.ABORTED
                         error(env.FAILURE_REASON)
                     }
 
