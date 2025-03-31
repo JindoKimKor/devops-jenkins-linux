@@ -104,7 +104,7 @@ pipeline {
                             // Load the necessary packages
                             resultStatus = sharedLib.resource.ResultStatus
                             gitLFSHelperPackage = sharedLib.service.general.GitLFSHelper
-                            def gitLFSHelper = gitLFSHelperPackage.new(script)
+                            def gitLFSHelper = gitLFSHelperPackage.new(this)
 
                             generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
                             unityUtil = load("${env.WORKSPACE}/groovy/unityHelper.groovy")
