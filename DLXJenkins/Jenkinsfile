@@ -4,7 +4,7 @@ def generalUtil
 def unityUtil
 def sharedLib
 def resultStatus
-def gitLFSHelper
+def gitLFSHelperPackage
 
 pipeline {
     agent any
@@ -103,7 +103,8 @@ pipeline {
                         try {
                             // Load the necessary packages
                             resultStatus = sharedLib.resource.ResultStatus
-                            gitLFSHelper = sharedLib.service.general.GitLFSHelper.new(script)
+                            gitLFSHelperPackage = sharedLib.service.general.GitLFSHelper
+                            def gitLFSHelper = gitLFSHelperPackage.new(script)
 
                             generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
                             unityUtil = load("${env.WORKSPACE}/groovy/unityHelper.groovy")
@@ -124,7 +125,7 @@ pipeline {
 
                             // Check for untracked LFS files and pull them if necessary
                             gitLFSHelper.checkAndPullUntrackedLFSFiles()
-                            
+
                         } catch (Exception e) {
                             error "Failed for Prepare WORKSPACE: ${e.message}"
                         }
