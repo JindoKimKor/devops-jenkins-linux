@@ -1,66 +1,91 @@
-import com.homeaway.devtools.jenkins.testing.JenkinsPipelineSpecification
 import service.general.GitLFSHelper
 
-class GitLFSHelperSpec extends JenkinsPipelineSpecification {
+class GitLFSHelperTest extends GroovyTestCase {
 
-    def "checkAndPullUntrackedLFSFiles should echo and pull when untracked files exist"() {
+    def "Check untracked LFS files and pull them"() {
         given:
-        def gitLFSHelper = new GitLFSHelper(this)
+        def echoMessages = []
+        def shCommands = []
 
-        // Mock 'sh' and 'echo' using Spock's interaction syntax
+        // Jenkins Script object mocking
+        def jenkinsfile = new Expando()
+        jenkinsfile.sh = { Map args ->
+            shCommands << args.script
+            if (args.script == "git lfs ls-files | awk '\$2 == \"-\" {print \$3}'") {
+                return 'file1.lfs\nfile2.lfs' // Mocked untracked files
+            } else if (args.script == 'git lfs pull') {
+                return null
+            }
+        }
+        jenkinsfile.echo = { String message ->
+            echoMessages << message
+        }
+
+        def gitLFSHelper = new GitLFSHelper(jenkinsfile)
+
         when:
         gitLFSHelper.checkAndPullUntrackedLFSFiles()
 
         then:
-        1 * this.sh(script: "git lfs ls-files | awk '\$2 == \"-\" {print \$3}'", returnStdout: true) >> 'file1.bin\nfile2.bin'.trim()
-        1 * this.echo('Untracked large files detected: file1.bin\nfile2.bin')
-        1 * this.echo("Running 'git lfs pull' to resolve...")
-        1 * this.sh('git lfs pull') >> null
-        0 * _ // 그 외 다른 메서드 호출은 없어야 함
+        echoMessages == [
+            'Untracked large files detected: file1.lfs\nfile2.lfs',
+            "Running 'git lfs pull' to resolve..."
+        ]
+        shCommands == [
+            "git lfs ls-files | awk '\$2 == \"-\" {print \$3}'",
+            'git lfs pull'
+        ]
     }
 
-    // def "checkAndPullUntrackedLFSFiles should only echo when no untracked files exist"() {
-    //     given:
-    //     def mockJenkinsfile = Mock()
-    //     def gitLFSHelper = new GitLFSHelper(mockJenkinsfile)
-    //     helper.registerAllowedMethod('sh', [Map], { Map args ->
-    //         if (args.script == "git lfs ls-files | awk '\$2 == \"-\" {print \$3}'") {
-    //             return ''.trim()
-    //         }
-    //     })
+    def "No untracked LFS files found"() {
+        given:
+        def echoMessages = []
+        def shCommands = []
 
-    //     when:
-    //     gitLFSHelper.checkAndPullUntrackedLFSFiles()
+        def jenkinsfile = new Expando()
+        jenkinsfile.sh = { Map args ->
+            shCommands << args.script
+            if (args.script == "git lfs ls-files | awk '\$2 == \"-\" {print \$3}'") {
+                return '' // No untracked files
+            }
+        }
+        jenkinsfile.echo = { String message ->
+            echoMessages << message
+        }
 
-    //     then:
-    //     interaction {
-    //         1 * mockJenkinsfile.sh(script: "git lfs ls-files | awk '\$2 == \"-\" {print \$3}'", returnStdout: true)
-    //         1 * mockJenkinsfile.echo('No untracked large files found.')
-    //         0 * mockJenkinsfile.sh(_) // 'git lfs pull' should not be called
-    //         0 * _ // other method calls should not be made
-    //     }
-    // }
+        def gitLFSHelper = new GitLFSHelper(jenkinsfile)
 
-    // def "checkAndPullUntrackedLFSFiles should echo error message when sh command fails"() {
-    //     given:
-    //     def mockJenkinsfile = Mock()
-    //     def gitLFSHelper = new GitLFSHelper(mockJenkinsfile)
-    //     helper.registerAllowedMethod('sh', [Map], { Map args ->
-    //         if (args.script == "git lfs ls-files | awk '\$2 == \"-\" {print \$3}'") {
-    //             throw new Exception('Git command failed')
-    //         }
-    //     })
+        when:
+        gitLFSHelper.checkAndPullUntrackedLFSFiles()
 
-    //     when:
-    //     gitLFSHelper.checkAndPullUntrackedLFSFiles()
+        then:
+        echoMessages == ['No untracked large files found.']
+        shCommands == ["git lfs ls-files | awk '\$2 == \"-\" {print \$3}'"]
+    }
 
-    //     then:
-    //     interaction {
-    //         1 * mockJenkinsfile.sh(script: "git lfs ls-files | awk '\$2 == \"-\" {print \$3}'", returnStdout: true)
-    //         1 * mockJenkinsfile.echo({ it.contains('Failed to check for untracked LFS files') })
-    //         0 * mockJenkinsfile.sh(_) // 'git lfs pull' should not be called
-    //         0 * _ // other method calls should not be made
-    //     }
-    // }
+    def "Exception handling during LFS check"() {
+        given:
+        def echoMessages = []
+        def shCommands = []
 
+        def jenkinsfile = new Expando()
+        jenkinsfile.sh = { Map args ->
+            shCommands << args.script
+            if (args.script == "git lfs ls-files | awk '\$2 == \"-\" {print \$3}'") {
+                throw new Exception("Simulated error")
+            }
+        }
+        jenkinsfile.echo = { String message ->
+            echoMessages << message
+        }
+
+        def gitLFSHelper = new GitLFSHelper(jenkinsfile)
+
+        when:
+        gitLFSHelper.checkAndPullUntrackedLFSFiles()
+
+        then:
+        echoMessages == ["Failed to check for untracked LFS files: Simulated error"]
+        shCommands == ["git lfs ls-files | awk '\$2 == \"-\" {print \$3}'"]
+    }
 }
