@@ -12,10 +12,10 @@ class GitLFSHelperSpec extends JenkinsPipelineSpecification {
         gitLFSHelper.checkAndPullUntrackedLFSFiles()
 
         then:
-        1 * sh(script: "git lfs ls-files | awk '\$2 == \"-\" {print \$3}'", returnStdout: true) >> 'file1.bin\nfile2.bin'.trim()
-        1 * echo('Untracked large files detected: file1.bin\nfile2.bin')
-        1 * echo("Running 'git lfs pull' to resolve...")
-        1 * sh('git lfs pull') >> null
+        1 * this.sh(script: "git lfs ls-files | awk '\$2 == \"-\" {print \$3}'", returnStdout: true) >> 'file1.bin\nfile2.bin'.trim()
+        1 * this.echo('Untracked large files detected: file1.bin\nfile2.bin')
+        1 * this.echo("Running 'git lfs pull' to resolve...")
+        1 * this.sh('git lfs pull') >> null
         0 * _ // 그 외 다른 메서드 호출은 없어야 함
     }
 
