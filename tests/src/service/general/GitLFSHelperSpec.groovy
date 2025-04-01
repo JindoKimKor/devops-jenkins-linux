@@ -1,82 +1,71 @@
-import spock.lang.Specification
-import com.lesfurets.jenkins.unit.BasePipelineTest
-import service.general.GitLFSHelper
+import com.homeaway.devtools.jenkins.testing.JenkinsPipelineSpecification
 
-class GitLFSHelperSpec extends Specification {
+class GitLFSHelperSpec extends JenkinsPipelineSpecification {
 
-    // Create a BasePipelineTest instance to mock the Jenkins Script object
-    def pipelineTest = new BasePipelineTest() {
+    def "checkAndPullUntrackedLFSFiles should echo and pull when untracked files exist"() {
+        given:
+        def gitLFSHelper = new GitLFSHelper(this)
+        helper.registerAllowedMethod('sh', [Map], { Map args ->
+            if (args.script == "git lfs ls-files | awk '\$2 == \"-\" {print \$3}'") {
+                return 'file1.bin\nfile2.bin'.trim()
+            } else if (args.script == 'git lfs pull') {
+                return null
+            }
+        })
 
-        @Override
-        void setUp() throws Exception {
-            super.setUp()
-            helper.registerAllowedMethod('sh', [Map], { Map args ->
-                if (args.script == "git lfs ls-files | awk '\$2 == \"-\" {print \$3}'") {
-                    return 'file1.lfs\nfile2.lfs' // Mocked missing files
-                } else if (args.script == 'git lfs pull') {
-                    return null // Mocked git lfs pull
-                }
-            })
-            helper.registerAllowedMethod('echo', [String], { String message ->
-                println "Echo: ${message}" // Optional: actual log output
-            })
+        when:
+        gitLFSHelper.checkAndPullUntrackedLFSFiles()
+
+        then:
+        interaction {
+            1 * sh(script: "git lfs ls-files | awk '\$2 == \"-\" {print \$3}'", returnStdout: true)
+            1 * echo('Untracked large files detected: file1.bin\nfile2.bin')
+            1 * echo("Running 'git lfs pull' to resolve...")
+            1 * sh('git lfs pull')
+            0 * _ // other method calls should not be made
         }
-
     }
 
-    /**
-     * Test for checking and pulling untracked LFS files.
-     */
-    def "Check for untracked LFS files and pull them if necessary"() {
-        given: 'Initialize the GitLFSHelper with the mocked script'
-        pipelineTest.setUp() // Explicitly call setUp()
-        def jenkinsScript = pipelineTest.helper
-        def gitLFSHelper = new GitLFSHelper(jenkinsScript)
-
-        when: 'Calling checkAndPullUntrackedLFSFiles'
-        gitLFSHelper.checkAndPullUntrackedLFSFiles()
-
-        then: 'Verify that the correct methods are called'
-        1 * jenkinsScript.echo('Untracked large files detected: file1.lfs file2.lfs')
-        1 * jenkinsScript.echo("Running 'git lfs pull' to resolve...")
-        1 * jenkinsScript.sh('git lfs pull')
-    }
-
-    def "No untracked LFS files found"() {
-        given: 'Initialize the GitLFSHelper with the mocked script'
-        pipelineTest.setUp() // Explicitly call setUp()
-        def jenkinsScript = pipelineTest.helper
-        pipelineTest.helper.registerAllowedMethod('sh', [Map], { Map args ->
+    def "checkAndPullUntrackedLFSFiles should only echo when no untracked files exist"() {
+        given:
+        def gitLFSHelper = new GitLFSHelper(this)
+        helper.registerAllowedMethod('sh', [Map], { Map args ->
             if (args.script == "git lfs ls-files | awk '\$2 == \"-\" {print \$3}'") {
-                return '' // No missing files
+                return ''.trim()
             }
         })
-        def gitLFSHelper = new GitLFSHelper(jenkinsScript)
 
-        when: 'Calling checkAndPullUntrackedLFSFiles'
+        when:
         gitLFSHelper.checkAndPullUntrackedLFSFiles()
 
-        then: 'Verify that no pull is performed'
-        1 * jenkinsScript.echo('No untracked large files found.')
-        0 * jenkinsScript.sh(_) // 'git lfs pull' should not be called
+        then:
+        interaction {
+            1 * sh(script: "git lfs ls-files | awk '\$2 == \"-\" {print \$3}'", returnStdout: true)
+            1 * echo('No untracked large files found.')
+            0 * sh(_) // 'git lfs pull' should not be called
+            0 * _ // other method calls should not be made
+        }
     }
 
-    def "Exception handling when checking for untracked LFS files"() {
-        given: 'Initialize the GitLFSHelper with the mocked script'
-        pipelineTest.setUp() // Explicitly call setUp()
-        def jenkinsScript = pipelineTest.helper
-        pipelineTest.helper.registerAllowedMethod('sh', [Map], { Map args ->
+    def "checkAndPullUntrackedLFSFiles should echo error message when sh command fails"() {
+        given:
+        def gitLFSHelper = new GitLFSHelper(this)
+        helper.registerAllowedMethod('sh', [Map], { Map args ->
             if (args.script == "git lfs ls-files | awk '\$2 == \"-\" {print \$3}'") {
-                throw new Exception('Simulated error') // Simulate an exception
+                throw new Exception('Git command failed')
             }
         })
-        def gitLFSHelper = new GitLFSHelper(jenkinsScript)
 
-        when: 'Calling checkAndPullUntrackedLFSFiles'
+        when:
         gitLFSHelper.checkAndPullUntrackedLFSFiles()
 
-        then: 'Verify that the exception is handled'
-        1 * jenkinsScript.echo('Failed to check for untracked LFS files: Simulated error')
+        then:
+        interaction {
+            1 * sh(script: "git lfs ls-files | awk '\$2 == \"-\" {print \$3}'", returnStdout: true)
+            1 * echo({ it.contains('Failed to check for untracked LFS files') })
+            0 * sh(_) // 'git lfs pull' should not be called
+            0 * _ // other method calls should not be made
+        }
     }
 
 }

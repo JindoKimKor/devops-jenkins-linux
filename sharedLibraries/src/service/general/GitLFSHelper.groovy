@@ -17,11 +17,11 @@ class GitLFSHelper {
     void checkAndPullUntrackedLFSFiles() {
         try {
             // Check for untracked LFS files
-            String missingFiles = jenkinsfile.sh(script: "git lfs ls-files | awk '\$2 == \"-\" {print \$3}'", returnStdout: true).trim()
+            String untrackedLfsFiles = jenkinsfile.sh(script: "git lfs ls-files | awk '\$2 == \"-\" {print \$3}'", returnStdout: true).trim()
 
             // If there are untracked files, print them and run 'git lfs pull'
-            if (missingFiles) {
-                jenkinsfile.echo "Untracked large files detected: ${missingFiles}"
+            if (untrackedLfsFiles) {
+                jenkinsfile.echo "Untracked large files detected: ${untrackedLfsFiles}"
                 jenkinsfile.echo "Running 'git lfs pull' to resolve..."
                 jenkinsfile.sh 'git lfs pull'
             } else {
