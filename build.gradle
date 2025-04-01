@@ -19,7 +19,8 @@ dependencies {
     // Use the Spock BOM for Groovy 4 compatibility
     testImplementation platform("org.spockframework:spock-bom:2.3-groovy-4.0") // Spock BOM for Groovy 4
 
-    testImplementation 'com.homeaway.devtools.jenkins:jenkins-spock:2.3.0'
+    // https://repo.maven.apache.org/maven2/com/homeaway/devtools/jenkins/jenkins-spock/ To check latest version
+    testImplementation 'com.homeaway.devtools.jenkins:jenkins-spock:2.1.5' 
     testImplementation "org.spockframework:spock-core" // Core Spock framework
     testImplementation "org.spockframework:spock-junit4" // For JUnit 4 integration, if needed
 }
