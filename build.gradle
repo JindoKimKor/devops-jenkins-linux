@@ -12,12 +12,13 @@ repositories {
 dependencies {
 // Use the Groovy BOM (Bill of Materials) for Groovy 4
     implementation platform('org.apache.groovy:groovy-bom:4.0.24') // Compatible BOM version for Groovy 4
-    implementation 'org.apache.groovy:groovy'
-    implementation 'org.apache.groovy:groovy-json' 
+    implementation 'org.apache.groovy:groovy' // Groovy language core library.
+    implementation 'org.apache.groovy:groovy-json' // JSON processing Groovy module.
 
-    implementation 'org.jenkins-ci.main:jenkins-core:2.498'
+    implementation 'org.jenkins-ci.main:jenkins-core:2.498' // Jenkins Core library, containing basic classes and methods used in Jenkins Pipeline.
     // Use the Spock BOM for Groovy 4 compatibility
     testImplementation platform("org.spockframework:spock-bom:2.3-groovy-4.0") // Spock BOM for Groovy 4
+    testImplementation "com.lesfurets:jenkins-pipeline-unit:1.9" // This framework enables unit testing of pipeline code by mocking its execution.
     testImplementation "org.spockframework:spock-core" // Core Spock framework
     testImplementation "org.spockframework:spock-junit4" // For JUnit 4 integration, if needed
 }
