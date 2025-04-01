@@ -1,4 +1,5 @@
 import com.homeaway.devtools.jenkins.testing.JenkinsPipelineSpecification
+import service.general.GitLFSHelper
 
 class GitLFSHelperSpec extends JenkinsPipelineSpecification {
 
