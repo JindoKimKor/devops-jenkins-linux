@@ -1,6 +1,6 @@
 import service.general.GitLFSHelper
 
-class GitLFSHelperTest extends GroovyTestCase {
+class GitLFSHelperSpec extends GroovyTestCase {
 
     def "Check untracked LFS files and pull them"() {
         given:
@@ -72,7 +72,7 @@ class GitLFSHelperTest extends GroovyTestCase {
         jenkinsfile.sh = { Map args ->
             shCommands << args.script
             if (args.script == "git lfs ls-files | awk '\$2 == \"-\" {print \$3}'") {
-                throw new Exception("Simulated error")
+                throw new Exception('Simulated error')
             }
         }
         jenkinsfile.echo = { String message ->
@@ -85,7 +85,8 @@ class GitLFSHelperTest extends GroovyTestCase {
         gitLFSHelper.checkAndPullUntrackedLFSFiles()
 
         then:
-        echoMessages == ["Failed to check for untracked LFS files: Simulated error"]
+        echoMessages == ['Failed to check for untracked LFS files: Simulated error']
         shCommands == ["git lfs ls-files | awk '\$2 == \"-\" {print \$3}'"]
     }
+
 }
