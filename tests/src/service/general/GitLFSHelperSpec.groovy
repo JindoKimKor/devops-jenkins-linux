@@ -17,6 +17,9 @@ class GitLFSHelperSpec extends Specification {
                     return null // Mocked git lfs pull
                 }
             })
+            helper.registerAllowedMethod('echo', [String], { String message ->
+                println "Echo: ${message}" // Optional: actual log output
+            })
         }
 
     }
@@ -26,6 +29,7 @@ class GitLFSHelperSpec extends Specification {
      */
     def "Check for untracked LFS files and pull them if necessary"() {
         given: 'Initialize the GitLFSHelper with the mocked script'
+        pipelineTest.setUp() // Explicitly call setUp()
         def jenkinsScript = pipelineTest.helper
         def gitLFSHelper = new GitLFSHelper(jenkinsScript)
 
@@ -40,6 +44,7 @@ class GitLFSHelperSpec extends Specification {
 
     def "No untracked LFS files found"() {
         given: 'Initialize the GitLFSHelper with the mocked script'
+        pipelineTest.setUp() // Explicitly call setUp()
         def jenkinsScript = pipelineTest.helper
         pipelineTest.helper.registerAllowedMethod('sh', [Map], { Map args ->
             if (args.script == "git lfs ls-files | awk '\$2 == \"-\" {print \$3}'") {
@@ -58,6 +63,7 @@ class GitLFSHelperSpec extends Specification {
 
     def "Exception handling when checking for untracked LFS files"() {
         given: 'Initialize the GitLFSHelper with the mocked script'
+        pipelineTest.setUp() // Explicitly call setUp()
         def jenkinsScript = pipelineTest.helper
         pipelineTest.helper.registerAllowedMethod('sh', [Map], { Map args ->
             if (args.script == "git lfs ls-files | awk '\$2 == \"-\" {print \$3}'") {
