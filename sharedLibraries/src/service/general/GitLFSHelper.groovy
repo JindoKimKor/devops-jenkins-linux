@@ -3,11 +3,11 @@ package service.general
 class GitLFSHelper {
 
     // Jenkins Script object
-    def script
+    def jenkinsfile
 
     // Constructor
-    GitLFSHelper(script) {
-        this.script = script
+    GitLFSHelper(jenkinsfile) {
+        this.jenkinsfile = jenkinsfile
     }
 
     /**
@@ -17,18 +17,18 @@ class GitLFSHelper {
     void checkAndPullUntrackedLFSFiles() {
         try {
             // Check for untracked LFS files
-            String missingFiles = script.sh(script: "git lfs ls-files | awk '\$2 == \"-\" {print \$3}'", returnStdout: true).trim()
+            String missingFiles = jenkinsfile.sh(script: "git lfs ls-files | awk '\$2 == \"-\" {print \$3}'", returnStdout: true).trim()
 
             // If there are untracked files, print them and run 'git lfs pull'
             if (missingFiles) {
-                script.echo "Untracked large files detected: ${missingFiles}"
-                script.echo "Running 'git lfs pull' to resolve..."
-                script.sh 'git lfs pull'
+                jenkinsfile.echo "Untracked large files detected: ${missingFiles}"
+                jenkinsfile.echo "Running 'git lfs pull' to resolve..."
+                jenkinsfile.sh 'git lfs pull'
             } else {
-                script.echo 'No untracked large files found.'
+                jenkinsfile.echo 'No untracked large files found.'
             }
         } catch (Exception e) {
-            script.echo "Failed to check for untracked LFS files: ${e.message}"
+            jenkinsfile.echo "Failed to check for untracked LFS files: ${e.message}"
         }
     }
 
