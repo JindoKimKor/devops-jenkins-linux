@@ -19,10 +19,10 @@ class GitLFSHelperSpec extends JenkinsPipelineSpecification {
 
         then:
         interaction {
-            1 * sh(script: "git lfs ls-files | awk '\$2 == \"-\" {print \$3}'", returnStdout: true)
-            1 * echo('Untracked large files detected: file1.bin\nfile2.bin')
-            1 * echo("Running 'git lfs pull' to resolve...")
-            1 * sh('git lfs pull')
+            1 * this.sh(script: "git lfs ls-files | awk '\$2 == \"-\" {print \$3}'", returnStdout: true)
+            1 * this.echo('Untracked large files detected: file1.bin\nfile2.bin')
+            1 * this.echo("Running 'git lfs pull' to resolve...")
+            1 * this.sh('git lfs pull')
             0 * _ // other method calls should not be made
         }
     }
@@ -41,9 +41,9 @@ class GitLFSHelperSpec extends JenkinsPipelineSpecification {
 
         then:
         interaction {
-            1 * sh(script: "git lfs ls-files | awk '\$2 == \"-\" {print \$3}'", returnStdout: true)
-            1 * echo('No untracked large files found.')
-            0 * sh(_) // 'git lfs pull' should not be called
+            1 * this.sh(script: "git lfs ls-files | awk '\$2 == \"-\" {print \$3}'", returnStdout: true)
+            1 * this.echo('No untracked large files found.')
+            0 * this.sh(_) // 'git lfs pull' should not be called
             0 * _ // other method calls should not be made
         }
     }
@@ -62,9 +62,9 @@ class GitLFSHelperSpec extends JenkinsPipelineSpecification {
 
         then:
         interaction {
-            1 * sh(script: "git lfs ls-files | awk '\$2 == \"-\" {print \$3}'", returnStdout: true)
-            1 * echo({ it.contains('Failed to check for untracked LFS files') })
-            0 * sh(_) // 'git lfs pull' should not be called
+            1 * this.sh(script: "git lfs ls-files | awk '\$2 == \"-\" {print \$3}'", returnStdout: true)
+            1 * this.echo({ it.contains('Failed to check for untracked LFS files') })
+            0 * this.sh(_) // 'git lfs pull' should not be called
             0 * _ // other method calls should not be made
         }
     }
