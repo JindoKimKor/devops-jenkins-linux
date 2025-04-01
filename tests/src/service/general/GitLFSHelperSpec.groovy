@@ -1,5 +1,5 @@
 import spock.lang.Specification
-import resource.service.GitLFSHelper
+import service.general.GitLFSHelper
 
 class GitLFSHelperSpec extends Specification {
 
