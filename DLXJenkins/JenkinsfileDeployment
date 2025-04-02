@@ -94,12 +94,12 @@ pipeline {
                     // Aborts the pipeline if it's not merging into the main.
                     if (!mainBranches.contains(DESTINATION_BRANCH)) {
                         env.FAILURE_REASON = 'Not merging to the main branch. Exiting the pipeline...'
-                        currentBuild.result = buildResults.ABORTED
+                        currentBuild.result = resultStatus.BUILD_STATUS.ABORTED
                         error(env.FAILURE_REASON)
                     }
 
                     // Getting the full commit hash from git in order to send the build status to Bitbucket.
-                    COMMIT_HASH = generalUtil.getFullCommitHash(env.WORKSPACE, PR_COMMIT)
+                    COMMIT_HASH = generalUtil.getFullCommitHash(env.WORKSPACE, PR_BRANCH, PR_COMMIT)
 
                     // Clean up Jenkins PR directory
                     generalUtil.cleanUpPRBranch(PR_BRANCH)
