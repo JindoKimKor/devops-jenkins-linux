@@ -1,6 +1,6 @@
-package service.unity
+package service.unity.buildProject
 
-class CheckIfLightAndReflectionFilesExist {
+class LightAndReflectionFileChecker {
 
     // Jenkins Script object
     def jenkinsfile
@@ -8,7 +8,7 @@ class CheckIfLightAndReflectionFilesExist {
     /**
      * Inject Jenkinsfile object
      */
-    CheckIfLightAndReflectionFilesExist(jenkinsfile) {
+    LightAndReflectionFileChecker(jenkinsfile) {
         this.jenkinsfile = jenkinsfile
     }
 

@@ -110,8 +110,8 @@ pipeline {
                             // Load the necessary packages
                             resultStatus = sharedLib.resource.ResultStatus
 
-                            gitLFSHelper = sharedLib.service.general.GitLFSHelper
-                            checkIfLightAndReflectionFilesExist = sharedLib.service.unity.CheckIfLightAndReflectionFilesExist
+                            gitLFSHelper = sharedLib.service.general.prepareWorkspace.GitLFSHelper
+                            checkIfLightAndReflectionFilesExist = sharedLib.service.unity.buildProject.LightAndReflectionFileChecker
 
                             gitLFSHelperClass = gitLFSHelper.new(this)
                             checkIfLightAndReflectionFilesExistClass = checkIfLightAndReflectionFilesExist.new(this)
