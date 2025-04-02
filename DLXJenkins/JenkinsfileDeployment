@@ -94,10 +94,10 @@ pipeline {
                     // Load the necessary packages
                     resultStatus = sharedLib.resource.ResultStatus
 
-                    prepareWorkspaceService = sharedLib.service.PrepareWorkspaceService
+                    prepareWorkspaceService = sharedLib.service.general.PrepareWorkspaceService
                     prepareWorkspaceServiceClass = prepareWorkspaceService.new(this)
 
-                    buildProjectService = sharedLib.service.BuildProjectService
+                    buildProjectService = sharedLib.service.unity.BuildProjectService
                     buildProjectServiceClass = buildProjectService.new(this)
 
                     generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
