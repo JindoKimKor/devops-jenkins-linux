@@ -7,10 +7,10 @@ def sharedLib
 def resultStatus
 
 def gitLFSHelper
-def checkIfLightAndReflectionFilesExist
+def LightAndReflectionFileChecker
 
 def gitLFSHelperClass
-def checkIfLightAndReflectionFilesExistClass
+def LightAndReflectionFileCheckerClass
 
 pipeline {
     agent any
@@ -111,10 +111,10 @@ pipeline {
                             resultStatus = sharedLib.resource.ResultStatus
 
                             gitLFSHelper = sharedLib.service.general.prepareWorkspace.GitLFSHelper
-                            checkIfLightAndReflectionFilesExist = sharedLib.service.unity.buildProject.LightAndReflectionFileChecker
+                            LightAndReflectionFileChecker = sharedLib.service.unity.buildProject.LightAndReflectionFileChecker
 
                             gitLFSHelperClass = gitLFSHelper.new(this)
-                            checkIfLightAndReflectionFilesExistClass = checkIfLightAndReflectionFilesExist.new(this)
+                            LightAndReflectionFileCheckerClass = LightAndReflectionFileChecker.new(this)
 
                             generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
                             unityUtil = load("${env.WORKSPACE}/groovy/unityHelper.groovy")
@@ -284,7 +284,7 @@ pipeline {
                     String errorMassage = 'WebGL Build failed'
                     unityUtil.runUnityStage(stageName, errorMassage)
 
-                    checkIfLightAndReflectionFilesExistClass.validateFiles()
+                    LightAndReflectionFileCheckerClass.validateFiles()
 
                     echo 'Sending Bitbucket WebGL build report'
                     String pythonArgs = " ${COMMIT_HASH}" +
