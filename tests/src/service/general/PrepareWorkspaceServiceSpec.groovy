@@ -1,5 +1,5 @@
 import spock.lang.Specification
-import service.general.GitLFSHelper
+import service.general.PrepareWorkspaceService
 import service.general.JenkinsFile
 
 class PrepareWorkspaceServiceSpec extends Specification {
