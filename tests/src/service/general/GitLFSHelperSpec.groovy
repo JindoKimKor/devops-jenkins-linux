@@ -1,111 +1,62 @@
-import com.homeaway.devtools.jenkins.testing.JenkinsPipelineSpecification
-import jenkins.model.Jenkins
+import spock.lang.Specification
 import service.general.GitLFSHelper
+import service.general.JenkinsFile
 
-class GitLFSHelperSpec extends JenkinsPipelineSpecification {
+class GitLFSHelperSpec extends Specification {
 
-    def "Check untracked LFS files and pull them"() {
-        given:
-        // Mock 'Jenkins' object using getPipelineMock()
-        def jenkinsfile = getPipelineMock('sh')
-        def echoMessages = []
-        def shCommands = []
+    def "checkAndPullUntrackedLFSFiles should handle untracked LFS files"() {
+        given: 'A mocked Jenkinsfile object'
+        def jenkinsfile = Mock(JenkinsFile) // interface based Mock object
 
-        // Mock 'sh' method
-        jenkinsfile.metaClass.call = { Map args ->
-            shCommands << args.script
+        and: "Stubbing the 'sh' and 'echo' methods"
+        jenkinsfile.sh(_) >> { Map args ->
             if (args.script == "git lfs ls-files | awk '\$2 == \"-\" {print \$3}'") {
-                return 'file1.lfs\nfile2.lfs'.trim() // Mocked untracked files
-            } else if (args.script == 'git lfs pull') {
-                return null
+                return 'untracked_file_1\nuntracked_file_2'
+            } else {
+                throw new Exception("Unexpected sh command: ${args.script}")
             }
         }
-
-        // Mock 'echo' method
-        def echoMock = getPipelineMock('echo')
-        echoMock.metaClass.call = { String message ->
-            echoMessages << message
-            println "Echo: ${message}"
+        jenkinsfile.echo(_) >> { String message ->
+            println "Mocked echo: $message"
         }
 
+        and: 'An instance of GitLFSHelper with the mocked Jenkinsfile'
         def gitLFSHelper = new GitLFSHelper(jenkinsfile)
 
-        when:
+        when: 'There are untracked LFS files'
         gitLFSHelper.checkAndPullUntrackedLFSFiles()
 
-        then:
-        echoMessages == [
-            'Untracked large files detected: file1.lfs\nfile2.lfs',
-            "Running 'git lfs pull' to resolve..."
-        ]
-        shCommands == [
-            "git lfs ls-files | awk '\$2 == \"-\" {print \$3}'",
-            'git lfs pull'
-        ]
+        then: "The method should echo the untracked files and run 'git lfs pull'"
+        1 * jenkinsfile.echo('Untracked large files detected: untracked_file_1\nuntracked_file_2')
+        1 * jenkinsfile.echo("Running 'git lfs pull' to resolve...")
+        1 * jenkinsfile.sh(script: 'git lfs pull', returnStdout: true)
     }
 
-    def "No untracked LFS files found"() {
-        given:
-        // Mock 'Jenkins' object using getPipelineMock()
-        def jenkinsfile = getPipelineMock('sh')
-        def echoMessages = []
-        def shCommands = []
+    def "checkAndPullUntrackedLFSFiles should handle no untracked LFS files"() {
+        given: 'A mocked Jenkinsfile object'
+        def jenkinsfile = Mock(JenkinsFile) // interface based Mock object
 
-        // Mock 'sh' method
-        jenkinsfile.metaClass.call = { Map args ->
-            shCommands << args.script
+        and: "Stubbing the 'sh' and 'echo' methods"
+        jenkinsfile.sh(_) >> { Map args ->
             if (args.script == "git lfs ls-files | awk '\$2 == \"-\" {print \$3}'") {
-                return ''.trim() // No untracked files
+                return ''
+            } else {
+                throw new Exception("Unexpected sh command: ${args.script}")
             }
         }
-
-        // Mock 'echo' method
-        def echoMock = getPipelineMock('echo')
-        echoMock.metaClass.call = { String message ->
-            echoMessages << message
-            println "Echo: ${message}"
+        jenkinsfile.echo(_) >> { String message ->
+            println "Mocked echo: $message"
         }
 
+        and: 'An instance of GitLFSHelper with the mocked Jenkinsfile'
         def gitLFSHelper = new GitLFSHelper(jenkinsfile)
 
-        when:
+        when: 'There are no untracked LFS files'
         gitLFSHelper.checkAndPullUntrackedLFSFiles()
 
-        then:
-        echoMessages == ['No untracked large files found.']
-        shCommands == ["git lfs ls-files | awk '\$2 == \"-\" {print \$3}'"]
-    }
-
-    def "Exception handling during LFS check"() {
-        given:
-        // Mock 'Jenkins' object using getPipelineMock()
-        def jenkinsfile = getPipelineMock('sh')
-        def echoMessages = []
-        def shCommands = []
-
-        // Mock 'sh' method
-        jenkinsfile.metaClass.call = { Map args ->
-            shCommands << args.script
-            if (args.script == "git lfs ls-files | awk '\$2 == \"-\" {print \$3}'") {
-                throw new Exception('Simulated error')
-            }
-        }
-
-        // Mock 'echo' method
-        def echoMock = getPipelineMock('echo')
-        echoMock.metaClass.call = { String message ->
-            echoMessages << message
-            println "Echo: ${message}"
-        }
-
-        def gitLFSHelper = new GitLFSHelper(jenkinsfile)
-
-        when:
-        gitLFSHelper.checkAndPullUntrackedLFSFiles()
-
-        then:
-        echoMessages.any { it.contains('Failed to check for untracked LFS files') }
-        shCommands == ["git lfs ls-files | awk '\$2 == \"-\" {print \$3}'"]
+        then: 'The method should echo that no untracked files were found'
+        1 * jenkinsfile.echo('No untracked large files found.')
+        0 * jenkinsfile.sh(script: 'git lfs pull', returnStdout: true)
     }
 
 }

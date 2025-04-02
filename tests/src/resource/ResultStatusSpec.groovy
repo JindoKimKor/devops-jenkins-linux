@@ -1,4 +1,5 @@
 import spock.lang.Specification
+import resource.ResultStatus
 
 class ResultStatusSpec extends Specification {
 

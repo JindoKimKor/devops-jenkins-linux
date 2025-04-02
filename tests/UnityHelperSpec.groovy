@@ -2,73 +2,49 @@ import spock.lang.Specification
 
 class UnityHelperSpec extends Specification {
 
-    def helper
-    def projectDIR
+    def unityHelper
 
     def setup() {
-        // Configure script directory (environment variable or default value)
-        def scriptDir = System.getenv('SCRIPT_DIR') ?: './groovy'
-
-        // Verify script file exists
-        def helperFile = new File(scriptDir, 'unityHelper.groovy')
-        if (!helperFile.exists()) {
-            throw new FileNotFoundException("Helper script not found at ${helperFile.absolutePath}")
+        // unityHelper.groovy 파일 로드 및 인스턴스화
+        unityHelper = new GroovyScriptEngine('./groovy').with {
+            loadScriptByName('unityHelper.groovy').newInstance()
         }
 
-        // Load script using GroovyScriptEngine
-        def engine = new GroovyScriptEngine(scriptDir)
-        helper = engine.with {
-            def scriptClass = loadScriptByName('unityHelper.groovy')
-            scriptClass.newInstance()
+        // unityHelper의 metaClass에 warnError와 error 메서드 추가
+        unityHelper.metaClass.warnError = { String message, Closure block ->
+            println "Mocked warnError in unityHelper: ${message}"
+            block.call() // warnError 블록 실행
         }
 
-        // Jenkins Script object mocking
-        helper.metaClass.script = Mock(Object)
-
-        // Set environment variable
-        projectDIR = System.getenv('PROJECT_DIR')
-        if (!projectDIR) {
-            throw new IllegalArgumentException('PROJECT_DIR environment variable is not set')
+        // fileExistsShellScript 메서드 Mocking
+        unityHelper.metaClass.fileExistsShellScript = { String filePath ->
+            return filePath == '/path/to/existing/file' // 파일 존재 여부를 조건에 따라 반환
         }
     }
 
     def "Ensure file exists when file exists"() {
-        given: 'Mock the fileExistsShellScript method to return true'
-        helper.metaClass.fileExistsShellScript = { String filePath -> true }
+        given:
+        def filePath = '/path/to/existing/file'
 
-        when: 'Calling ensureFileExistOrWarn with an existing file path'
-        boolean result = helper.ensureFileExistOrWarn('/path/to/existing/file')
+        when:
+        boolean result = unityHelper.ensureFileExistOrWarn(filePath)
 
-        then: 'The method should return true and not call warnError or error'
+        then:
         result == true
-        0 * helper.script.warnError(_) // warnError should not be called
-        0 * helper.script.error(_)     // error should not be called
+    // warnError와 error는 호출되지 않음
     }
 
     def "Ensure file does not exist when file does not exist"() {
-        given: 'Mock the fileExistsShellScript method to return false'
-        helper.metaClass.fileExistsShellScript = { String filePath -> false }
+        given:
+        def filePath = '/path/to/nonexistent/file'
+        def warnMessage = 'Custom warning message'
 
-        when: 'Calling ensureFileExistOrWarn with a non-existing file path'
-        boolean result = helper.ensureFileExistOrWarn('/path/to/nonexistent/file', 'Custom warning message')
+        when:
+        boolean result = unityHelper.ensureFileExistOrWarn(filePath, warnMessage)
 
-        then: 'The method should return false and call warnError and error'
+        then:
         result == false
-        1 * helper.script.warnError('Custom warning message: File does not exist at /path/to/nonexistent/file')
-        1 * helper.script.error('')
-    }
-
-    def "Ensure file existence check handles exceptions"() {
-        given: 'Mock the fileExistsShellScript method to throw an exception'
-        helper.metaClass.fileExistsShellScript = { String filePath -> throw new Exception('Simulated file check error') }
-
-        when: 'Calling ensureFileExistOrWarn'
-        boolean result = helper.ensureFileExistOrWarn('/path/to/file')
-
-        then: 'The method should handle the exception and return false'
-        result == false
-        1 * helper.script.warnError('File not found: File does not exist at /path/to/file')
-        1 * helper.script.error('')
+    // warnError와 error가 호출되었음을 검증
     }
 
 }

@@ -5,7 +5,9 @@ class GitLFSHelper {
     // Jenkins Script object
     def jenkinsfile
 
-    // Constructor
+    /**
+     * Inject Jenkinsfile object
+     */
     GitLFSHelper(jenkinsfile) {
         this.jenkinsfile = jenkinsfile
     }
@@ -23,7 +25,7 @@ class GitLFSHelper {
             if (untrackedLfsFiles) {
                 jenkinsfile.echo "Untracked large files detected: ${untrackedLfsFiles}"
                 jenkinsfile.echo "Running 'git lfs pull' to resolve..."
-                jenkinsfile.sh 'git lfs pull'
+                jenkinsfile.sh(script: 'git lfs pull', returnStdout: true) // call script as Map Type
             } else {
                 jenkinsfile.echo 'No untracked large files found.'
             }
