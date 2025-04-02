@@ -125,7 +125,7 @@ pipeline {
                                 error('Branch is up to date, no changes.')
                             }
 
-                            COMMIT_HASH = generalUtil.getFullCommitHash(env.WORKSPACE, PR_COMMIT)
+                            COMMIT_HASH = generalUtil.getFullCommitHash(env.WORKSPACE, PR_BRANCH, PR_COMMIT)
 
                             generalUtil.initializeEnvironment(env.WORKSPACE, COMMIT_HASH, PR_BRANCH)
 
