@@ -134,7 +134,7 @@ pipeline {
                             generalUtil.mergeBranchIfNeeded()
 
                             // Check for untracked LFS files and pull them if necessary
-                            gitLFSHelper.checkAndPullUntrackedLFSFiles()
+                            gitLFSHelperClass.checkAndPullUntrackedLFSFiles()
 
                         } catch (Exception e) {
                             error "Failed for Prepare WORKSPACE: ${e.message}"
