@@ -110,7 +110,7 @@ pipeline {
                             // Load the necessary packages
                             resultStatus = sharedLib.resource.ResultStatus
 
-                            prepareWorkspaceService = sharedLib.service.general.prepareWorkspace.PrepareWorkspaceService
+                            prepareWorkspaceService = sharedLib.service.general.PrepareWorkspaceService
                             prepareWorkspaceServiceClass = prepareWorkspaceService.new(this)
 
                             buildProjectService = sharedLib.service.unity.BuildProjectService
