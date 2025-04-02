@@ -1,6 +1,6 @@
-package service.general.prepareWorkspace
+package service.general
 
-class GitLFSHelper {
+class PrepareWorkspaceService {
 
     // Jenkins Script object
     def jenkinsfile
@@ -8,13 +8,12 @@ class GitLFSHelper {
     /**
      * Inject Jenkinsfile object
      */
-    GitLFSHelper(jenkinsfile) {
+    PrepareWorkspaceService(jenkinsfile) {
         this.jenkinsfile = jenkinsfile
     }
 
     /**
      * Check for untracked LFS files and pull them if necessary.
-     * To ensure that all LFS files, e.g. images and audios, are available in the pipeline
      */
     void checkAndPullUntrackedLFSFiles() {
         try {
@@ -25,7 +24,7 @@ class GitLFSHelper {
             if (untrackedLfsFiles) {
                 jenkinsfile.echo "Untracked large files detected: ${untrackedLfsFiles}"
                 jenkinsfile.echo "Running 'git lfs pull' to resolve..."
-                jenkinsfile.sh(script: 'git lfs pull', returnStdout: true) // call script as Map Type
+                jenkinsfile.sh(script: 'git lfs pull', returnStdout: true)
             } else {
                 jenkinsfile.echo 'No untracked large files found.'
             }
@@ -33,5 +32,4 @@ class GitLFSHelper {
             jenkinsfile.echo "Failed to check for untracked LFS files: ${e.message}"
         }
     }
-
 }

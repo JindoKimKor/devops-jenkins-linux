@@ -6,11 +6,11 @@ def sharedLib
 
 def resultStatus
 
-def gitLFSHelper
-def lightAndReflectionFileChecker
+def prepareWorkspaceService
+def buildProjectService
 
-def gitLFSHelperClass
-def lightAndReflectionFileCheckerClass
+def prepareWorkspaceServiceClass
+def buildProjectServiceClass
 
 pipeline {
     agent any
@@ -110,11 +110,11 @@ pipeline {
                             // Load the necessary packages
                             resultStatus = sharedLib.resource.ResultStatus
 
-                            gitLFSHelper = sharedLib.service.general.prepareWorkspace.GitLFSHelper
-                            lightAndReflectionFileChecker = sharedLib.service.unity.buildProject.LightAndReflectionFileChecker
+                            prepareWorkspaceService = sharedLib.service.general.prepareWorkspace.PrepareWorkspaceService
+                            prepareWorkspaceServiceClass = prepareWorkspaceService.new(this)
 
-                            gitLFSHelperClass = gitLFSHelper.new(this)
-                            lightAndReflectionFileCheckerClass = lightAndReflectionFileChecker.new(this)
+                            buildProjectService = sharedLib.service.unity.BuildProjectService
+                            buildProjectServiceClass = buildProjectService.new(this)
 
                             generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
                             unityUtil = load("${env.WORKSPACE}/groovy/unityHelper.groovy")
@@ -134,7 +134,7 @@ pipeline {
                             generalUtil.mergeBranchIfNeeded()
 
                             // Check for untracked LFS files and pull them if necessary
-                            gitLFSHelperClass.checkAndPullUntrackedLFSFiles()
+                            prepareWorkspaceServiceClass.checkAndPullUntrackedLFSFiles()
 
                         } catch (Exception e) {
                             error "Failed for Prepare WORKSPACE: ${e.message}"
@@ -284,7 +284,7 @@ pipeline {
                     String errorMassage = 'WebGL Build failed'
                     unityUtil.runUnityStage(stageName, errorMassage)
 
-                    lightAndReflectionFileCheckerClass.validateFiles()
+                    buildProjectServiceClass.checkLightingAndReflectionFiles()
 
                     echo 'Sending Bitbucket WebGL build report'
                     String pythonArgs = " ${COMMIT_HASH}" +

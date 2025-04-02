@@ -2,7 +2,7 @@ import spock.lang.Specification
 import service.general.GitLFSHelper
 import service.general.JenkinsFile
 
-class GitLFSHelperSpec extends Specification {
+class PrepareWorkspaceServiceSpec extends Specification {
 
     def "checkAndPullUntrackedLFSFiles should handle untracked LFS files"() {
         given: 'A mocked Jenkinsfile object'
@@ -20,11 +20,11 @@ class GitLFSHelperSpec extends Specification {
             println "Mocked echo: $message"
         }
 
-        and: 'An instance of GitLFSHelper with the mocked Jenkinsfile'
-        def gitLFSHelper = new GitLFSHelper(jenkinsfile)
+        and: 'An instance of PrepareWorkspaceService with the mocked Jenkinsfile'
+        def prepareWorkspaceService = new PrepareWorkspaceService(jenkinsfile)
 
         when: 'There are untracked LFS files'
-        gitLFSHelper.checkAndPullUntrackedLFSFiles()
+        prepareWorkspaceService.checkAndPullUntrackedLFSFiles()
 
         then: "The method should echo the untracked files and run 'git lfs pull'"
         1 * jenkinsfile.echo('Untracked large files detected: untracked_file_1\nuntracked_file_2')
@@ -48,11 +48,11 @@ class GitLFSHelperSpec extends Specification {
             println "Mocked echo: $message"
         }
 
-        and: 'An instance of GitLFSHelper with the mocked Jenkinsfile'
-        def gitLFSHelper = new GitLFSHelper(jenkinsfile)
+        and: 'An instance of PrepareWorkspaceService with the mocked Jenkinsfile'
+        def prepareWorkspaceService = new PrepareWorkspaceService(jenkinsfile)
 
         when: 'There are no untracked LFS files'
-        gitLFSHelper.checkAndPullUntrackedLFSFiles()
+        prepareWorkspaceService.checkAndPullUntrackedLFSFiles()
 
         then: 'The method should echo that no untracked files were found'
         1 * jenkinsfile.echo('No untracked large files found.')

@@ -1,6 +1,6 @@
-package service.unity.buildProject
+package service.unity
 
-class LightAndReflectionFileChecker {
+class BuildProjectService {
 
     // Jenkins Script object
     def jenkinsfile
@@ -8,14 +8,14 @@ class LightAndReflectionFileChecker {
     /**
      * Inject Jenkinsfile object
      */
-    LightAndReflectionFileChecker(jenkinsfile) {
+    BuildProjectService(jenkinsfile) {
         this.jenkinsfile = jenkinsfile
     }
 
     /**
      * Validate Lighting and Reflection files
      */
-    void validateFiles() {
+    void checkLightingAndReflectionFiles() {
         jenkinsfile.echo('Checking Lighting and Reflection files...')
 
         def lightingFilePath = "${jenkinsfile.env.PROJECT_DIR}/Assets/Scenes/Main Scene/LightingData.asset"
