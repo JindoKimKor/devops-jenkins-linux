@@ -15,7 +15,7 @@ class BuildProjectServiceSpec extends Specification {
             } else {
                 throw new Exception("Unexpected sh command: ${args.script}")
             }
-        })
+                })
 
         and: 'An instance of BuildProjectService with the mocked Jenkinsfile'
         def buildProjectService = new BuildProjectService(jenkinsfile)
@@ -31,7 +31,7 @@ class BuildProjectServiceSpec extends Specification {
         given: 'A mocked Jenkinsfile object using MockJenkinsFile'
         def jenkinsfile = new MockJenkinsFile(
                 [PROJECT_DIR: '/mocked/project/dir'], { Map args ->
-            println "Received script: ${args.script}" // 디버깅 정보 출력
+            println "Received script: ${args.script}" // print debugging information
             if (args.script == "[ -f '/mocked/project/dir/Assets/Scenes/Main Scene/LightingData.asset' ]") {
                 return 0 // File exists
             } else if (args.script == "[ -f '/mocked/project/dir/Assets/Scenes/Main Scene/ReflectionProbe-0.exr' ]") {
@@ -39,7 +39,7 @@ class BuildProjectServiceSpec extends Specification {
             } else {
                 throw new Exception("Unexpected sh command: ${args.script}")
             }
-        })
+                })
 
         and: 'An instance of BuildProjectService with the mocked Jenkinsfile'
         def buildProjectService = new BuildProjectService(jenkinsfile)
@@ -50,4 +50,5 @@ class BuildProjectServiceSpec extends Specification {
         then: 'The method should echo that all required files are present'
         noExceptionThrown()
     }
+
 }
