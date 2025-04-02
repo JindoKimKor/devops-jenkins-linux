@@ -5,9 +5,9 @@ def sharedLib // Use this variable to store the shared library, work as import s
 def resultStatus // Use this variable to store the package of result status, work as import statement
 
 def prepareWorkspaceService
-def buildProjectService
-
 def prepareWorkspaceServiceClass
+
+def buildProjectService
 def buildProjectServiceClass
 
 pipeline {
