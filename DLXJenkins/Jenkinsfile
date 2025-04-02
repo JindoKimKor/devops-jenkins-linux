@@ -282,9 +282,10 @@ pipeline {
 
                     String stageName = 'Webgl'
                     String errorMassage = 'WebGL Build failed'
-                    unityUtil.runUnityStage(stageName, errorMassage)
 
+                    // Check for lighting and reflection files
                     buildProjectServiceClass.checkLightingAndReflectionFiles()
+                    unityUtil.runUnityStage(stageName, errorMassage)
 
                     echo 'Sending Bitbucket WebGL build report'
                     String pythonArgs = " ${COMMIT_HASH}" +
