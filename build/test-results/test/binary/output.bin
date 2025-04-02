@@ -1,7 +1,0 @@
-`Mocked warnError in unityHelper: File not found: File does not exist at /path/to/existing/file
-kMocked warnError in unityHelper: Custom warning message: File does not exist at /path/to/nonexistent/file
-ëHelper methods: [equals, getClass, hashCode, notify, notifyAll, toString, wait, wait, wait, getMetaClass, setMetaClass, evaluate, evaluate, getBinding, getProperty, invokeMethod, print, printf, printf, println, println, run, run, setBinding, setProperty, $getLookup, checkNodeVersion, findTestingDirs, getPackageJsonVersion, installNpmInTestingDirs, logMessage, main, retrieveReportSummaryDirs, run, runCommandReturnStatus, runCommandReturnStatus, runLintTest, runUnitTest, versionCompare]
-nDirectory with package.json: C:\Users\blitz\Desktop\VARLab-Projects\devops-linux-jenkins\tempTestDir\subDir1
-nDirectory with package.json: C:\Users\blitz\Desktop\VARLab-Projects\devops-linux-jenkins\tempTestDir\subDir2
-ëHelper methods: [equals, getClass, hashCode, notify, notifyAll, toString, wait, wait, wait, getMetaClass, setMetaClass, evaluate, evaluate, getBinding, getProperty, invokeMethod, print, printf, printf, println, println, run, run, setBinding, setProperty, $getLookup, checkNodeVersion, findTestingDirs, getPackageJsonVersion, installNpmInTestingDirs, logMessage, main, retrieveReportSummaryDirs, run, runCommandReturnStatus, runCommandReturnStatus, runLintTest, runUnitTest, versionCompare]
-(No directories with package.json found

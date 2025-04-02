@@ -6,8 +6,8 @@ def sharedLib
 
 def resultStatus
 
-def gitLFSHelperPackage
-def checkIfLightAndReflectionFilesExistPackage
+def gitLFSHelper
+def checkIfLightAndReflectionFilesExist
 
 def gitLFSHelperClass
 def checkIfLightAndReflectionFilesExistClass
@@ -110,11 +110,11 @@ pipeline {
                             // Load the necessary packages
                             resultStatus = sharedLib.resource.ResultStatus
 
-                            gitLFSHelperPackage = sharedLib.service.general.GitLFSHelper
-                            checkIfLightAndReflectionFilesExistPackage = sharedLib.service.unity.CheckIfLightAndReflectionFilesExist
+                            gitLFSHelper = sharedLib.service.general.GitLFSHelper
+                            checkIfLightAndReflectionFilesExist = sharedLib.service.unity.CheckIfLightAndReflectionFilesExist
 
-                            gitLFSHelperClass = gitLFSHelperPackage.new(this)
-                            checkIfLightAndReflectionFilesExistClass = checkIfLightAndReflectionFilesExistPackage.new(this)
+                            gitLFSHelperClass = gitLFSHelper.new(this)
+                            checkIfLightAndReflectionFilesExistClass = checkIfLightAndReflectionFilesExist.new(this)
 
                             generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
                             unityUtil = load("${env.WORKSPACE}/groovy/unityHelper.groovy")
