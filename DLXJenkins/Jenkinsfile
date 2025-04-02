@@ -135,7 +135,6 @@ pipeline {
 
                             // Check for untracked LFS files and pull them if necessary
                             prepareWorkspaceServiceClass.checkAndPullUntrackedLFSFiles()
-
                         } catch (Exception e) {
                             error "Failed for Prepare WORKSPACE: ${e.message}"
                         }
