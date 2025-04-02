@@ -231,12 +231,13 @@ pipeline {
         stage('Build Project') {
             steps {
                 echo 'Building Unity project for WebGL...'
-                // Check for lighting and reflection files
-                buildProjectServiceClass.checkLightingAndReflectionFiles()
+
                 //The following line assumed this folder exists in every project, adding check to ensure it does.
                 sh "mkdir -p \"${PROJECT_DIR}/Assets/Editor/\""
                 sh "mv Builder.cs \"${PROJECT_DIR}/Assets/Editor/\""
                 script {
+                    // Check for lighting and reflection files
+                    buildProjectServiceClass.checkLightingAndReflectionFiles()
                     String stageName = 'Webgl'
                     String errorMassage = 'WebGL Build failed'
                     unityUtil.runUnityStage(stageName, errorMassage)
