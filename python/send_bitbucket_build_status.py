@@ -22,9 +22,12 @@ build_url = os.getenv('BUILD_URL')
 # Bitbucket API endpoint for sending build status
 url = f'{pr_repo}/commit/{args["pr-commit"]}/statuses/build'
 
-# Modify description based on deployment flag
-prefix = "Deployment-" if args['deployment'] else "PR-"
-description = f"{prefix}{args['pr-status']}: {args['description']}" if args['description'] else f"{prefix}{args['pr-status']}"
+# Modify description based on whether user provided a custom one
+if args['description']:
+    description = f"{args['pr-status']}: {args['description']}"
+else:
+    prefix = "Deployment-" if args['deployment'] else "PR-"
+    description = f"{prefix}{args['pr-status']}"
 
 # Add a endpoint for build process overview page
 build_url += "pipeline-graph/"

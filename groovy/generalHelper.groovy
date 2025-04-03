@@ -280,6 +280,26 @@ void sendBuildStatus(String workspace, String state, String commitHash, Boolean 
     }
 }
 
+void sendBuildStatus(String workspace, String state, String description, String commitHash) {
+    try {
+        String pythonCommand = """
+            python '${workspace}/python/send_bitbucket_build_status.py' \\
+            '${commitHash}' '${state}' \\
+            --desc "${description}"
+        """.stripIndent().trim()
+
+        echo "Executing build status update with description: ${pythonCommand}"
+
+        def exitCode = sh(script: pythonCommand, returnStatus: true)
+
+        if (exitCode != 0) {
+            echo "Build status update script failed with exit code: ${exitCode}."
+        }
+    } catch (Exception e) {
+        echo "An error occurred while updating the build status: ${e.getMessage()}"
+    }
+}
+
 /**
  * Extracts a ticket number from a branch name using a predefined pattern.
  * The pattern matches strings in the format "ABC-123" (letters followed by a hyphen and digits).
