@@ -9,7 +9,7 @@ JsJenkins/versions.json
 # Node artifact files
 node_modules/
 dist/
-
+bin/
 # Compiled Java class files
 *.class
 

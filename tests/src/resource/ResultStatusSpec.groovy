@@ -1,8 +1,7 @@
-package resource
-
 import spock.lang.Specification
+import resource.ResultStatus
 
-class ResultStatusTest extends Specification {
+class ResultStatusSpec extends Specification {
 
     def "STAGE_STATUS map should have correct key-value pairs"() {
         given: 'Expected STAGE_STATUS map'

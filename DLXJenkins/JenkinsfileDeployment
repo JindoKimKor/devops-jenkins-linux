@@ -4,6 +4,12 @@ def mainBranches = ['main', 'master']
 def sharedLib // Use this variable to store the shared library, work as import statement
 def resultStatus // Use this variable to store the package of result status, work as import statement
 
+def prepareWorkspaceService
+def prepareWorkspaceServiceClass
+
+def buildProjectService
+def buildProjectServiceClass
+
 pipeline {
     agent any
 
@@ -88,6 +94,12 @@ pipeline {
                     // Load the necessary packages
                     resultStatus = sharedLib.resource.ResultStatus
 
+                    prepareWorkspaceService = sharedLib.service.general.PrepareWorkspaceService
+                    prepareWorkspaceServiceClass = prepareWorkspaceService.new(this)
+
+                    buildProjectService = sharedLib.service.unity.BuildProjectService
+                    buildProjectServiceClass = buildProjectService.new(this)
+
                     generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
                     unityUtil = load("${env.WORKSPACE}/groovy/unityHelper.groovy")
 
@@ -110,6 +122,9 @@ pipeline {
                     env.FOLDER_NAME = "${JOB_NAME}".split('/').first()
                     def ticketNumber = generalUtil.parseTicketNumber(PR_BRANCH)
                     generalUtil.cleanMergedBranchFromWebServer(FOLDER_NAME, ticketNumber)
+
+                    // Check for untracked LFS files and pull them if necessary
+                    prepareWorkspaceServiceClass.checkAndPullUntrackedLFSFiles()
                 }
             }
         }
@@ -218,10 +233,13 @@ pipeline {
         stage('Build Project') {
             steps {
                 echo 'Building Unity project for WebGL...'
+
                 //The following line assumed this folder exists in every project, adding check to ensure it does.
                 sh "mkdir -p \"${PROJECT_DIR}/Assets/Editor/\""
                 sh "mv Builder.cs \"${PROJECT_DIR}/Assets/Editor/\""
                 script {
+                    // Check for lighting and reflection files
+                    buildProjectServiceClass.checkLightingAndReflectionFiles()
                     String stageName = 'Webgl'
                     String errorMassage = 'WebGL Build failed'
                     unityUtil.runUnityStage(stageName, errorMassage)

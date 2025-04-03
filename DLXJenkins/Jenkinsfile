@@ -3,7 +3,14 @@ def fail = 'Fail'
 def generalUtil
 def unityUtil
 def sharedLib
+
 def resultStatus
+
+def prepareWorkspaceService
+def buildProjectService
+
+def prepareWorkspaceServiceClass
+def buildProjectServiceClass
 
 pipeline {
     agent any
@@ -103,6 +110,12 @@ pipeline {
                             // Load the necessary packages
                             resultStatus = sharedLib.resource.ResultStatus
 
+                            prepareWorkspaceService = sharedLib.service.general.PrepareWorkspaceService
+                            prepareWorkspaceServiceClass = prepareWorkspaceService.new(this)
+
+                            buildProjectService = sharedLib.service.unity.BuildProjectService
+                            buildProjectServiceClass = buildProjectService.new(this)
+
                             generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
                             unityUtil = load("${env.WORKSPACE}/groovy/unityHelper.groovy")
 
@@ -119,6 +132,9 @@ pipeline {
                             generalUtil.cloneOrUpdateRepo(PROJECT_TYPE, env.WORKSPACE, PROJECT_DIR, REPO_SSH, PR_BRANCH)
 
                             generalUtil.mergeBranchIfNeeded()
+
+                            // Check for untracked LFS files and pull them if necessary
+                            prepareWorkspaceServiceClass.checkAndPullUntrackedLFSFiles()
                         } catch (Exception e) {
                             error "Failed for Prepare WORKSPACE: ${e.message}"
                         }
@@ -265,9 +281,10 @@ pipeline {
 
                     String stageName = 'Webgl'
                     String errorMassage = 'WebGL Build failed'
-                    unityUtil.runUnityStage(stageName, errorMassage)
 
-                    unityUtil.validateBuildLightingFiles()
+                    // Check for lighting and reflection files
+                    buildProjectServiceClass.checkLightingAndReflectionFiles()
+                    unityUtil.runUnityStage(stageName, errorMassage)
 
                     echo 'Sending Bitbucket WebGL build report'
                     String pythonArgs = " ${COMMIT_HASH}" +
