@@ -224,6 +224,7 @@ boolean tryMerge(String destinationBranch) {
  * @return string The long commit hash.
  */
 String getFullCommitHash(String workspace, String branch, String shortCommit) {
+    sh(script: "git fetch origin ${branch}", returnStatus: true)
     def fullHash = sh(script: "git rev-parse origin/${branch}", returnStdout: true).trim()
     if (fullHash) {
         echo 'Retrieved full hash via Git'

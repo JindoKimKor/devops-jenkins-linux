@@ -294,6 +294,7 @@ boolean createVersionJsonFile() {
                     return true
                 }
                 echo "[ERROR] Failed to create versions.json in ${env.WORKSPACE}/JsJenkins"
+                return false
             }
         }
     } catch (Exception e) {

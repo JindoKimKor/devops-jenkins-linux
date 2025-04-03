@@ -99,7 +99,9 @@ pipeline {
                     }
 
                     // Getting the full commit hash from git in order to send the build status to Bitbucket.
-                    COMMIT_HASH = generalUtil.getFullCommitHash(env.WORKSPACE, PR_BRANCH, PR_COMMIT)
+                    dir("${PROJECT_DIR}") {
+                        COMMIT_HASH = generalUtil.getFullCommitHash(env.WORKSPACE, DESTINATION_BRANCH, PR_COMMIT)
+                    }
 
                     // Clean up Jenkins PR directory
                     generalUtil.cleanUpPRBranch(PR_BRANCH)
