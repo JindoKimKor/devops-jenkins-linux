@@ -268,12 +268,22 @@ String getCodeCoverageArguments(String projectDirectory, String reportDirectory,
      * @return String The name of the first .asmdef file without the extension.
      */
     Closure<String> fetAsmdefFileName = { String projectDir ->
-        def targetDir = "${projectDir}/Assets/Scripts"
-        // Use the findFiles (Jenkins Method) to search for .asmdef files in the target directory
-        def files = findFiles(glob: "${targetDir}/*.asmdef") //glob is a pattern used for matching
-        if (files && files.size() > 0) {
-            // Return the name of the first file without the .asmdef extension
-            return files[0].name.replace('.asmdef', '')
+    // We use command shell execution here to remove the use of File() class type which is a security risk, because
+    // we cannot use findFiles from Jenkins without the pipeline context (passing 'this') as a parameter from the pipeline
+    // as this is chained through 3 calls in groovy and not called directly from the pipeline
+        try {
+            def result = sh(
+                script: """
+                    find ${projectDir}/Assets/Scripts -maxdepth 1 -name '*.asmdef' | head -n 1 | xargs basename
+                """,
+                returnStdout: true
+            ).trim()
+
+            if (result) {
+                return result.replace('.asmdef', '')
+            }
+        } catch (Exception e) {
+            echo "[WARN] Failed to retrieve .asmdef filename: ${e.message}"
         }
         return ''
     }
