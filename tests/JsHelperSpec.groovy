@@ -25,6 +25,13 @@ class JsHelperSpec extends Specification {
         def helper = new GroovyScriptEngine('./groovy').with {
             loadScriptByName('jsHelper.groovy').newInstance()
         }
+        helper.metaClass.sh = { Map args ->
+            def script = args.script
+            if (script.contains("find")) {
+                return "${new File(tempDir, 'subDir1').absolutePath}\n${new File(tempDir, 'subDir2').absolutePath}"
+            }
+            return ""
+        }
         println "Helper methods: ${helper.metaClass.methods*.name}"
 
         when:
@@ -48,6 +55,13 @@ class JsHelperSpec extends Specification {
 
         def helper = new GroovyScriptEngine('./groovy').with {
             loadScriptByName('jsHelper.groovy').newInstance()
+        }
+        helper.metaClass.sh = { Map args ->
+            def script = args.script
+            if (script.contains("find")) {
+                return "${new File(tempDir, 'subDir1').absolutePath}\n${new File(tempDir, 'subDir2').absolutePath}"
+            }
+            return ""
         }
         println "Helper methods: ${helper.metaClass.methods*.name}"
 
