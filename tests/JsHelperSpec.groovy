@@ -58,8 +58,8 @@ class JsHelperSpec extends Specification {
         }
         helper.metaClass.sh = { Map args ->
             def script = args.script
-            if (script.contains("find")) {
-                return "${new File(tempDir, 'subDir1').absolutePath}\n${new File(tempDir, 'subDir2').absolutePath}"
+            if (script.contains("find") && script.contains("tempEmptyDir")) {
+                return "" // Simulate no match for tempEmptyDir
             }
             return ""
         }
