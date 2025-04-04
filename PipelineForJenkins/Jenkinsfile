@@ -149,7 +149,7 @@ pipeline {
                             script: """
                                 echo "Linting Groovy scripts in ${PROJECT_DIR}/groovy ..."
                                 npm-groovy-lint \\
-                                    --failon error \\
+                                    --failon info \\
                                     --no-parse \\
                                     --output groovy-lint-report.json \\
                                     --config ${PROJECT_DIR}/.groovylintrc.groovy.json \\
@@ -185,7 +185,7 @@ pipeline {
                             script: """
                                 echo "Linting Jenkinsfiles in DLXJenkins, JsJenkins, PipelineForJenkins ..."
                                 npm-groovy-lint \\
-                                    --failon error \\
+                                    --failon info \\
                                     --no-parse \\
                                     --output jenkins-lint-report.json \\
                                     --config ${PROJECT_DIR}/.groovylintrc.jenkins.json \\
