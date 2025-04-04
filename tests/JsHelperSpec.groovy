@@ -25,13 +25,14 @@ class JsHelperSpec extends Specification {
         def helper = new GroovyScriptEngine('./groovy').with {
             loadScriptByName('jsHelper.groovy').newInstance()
         }
-        // helper.metaClass.sh = { Map args ->
-        //     def script = args.script
-        //     if (script.contains("find")) {
-        //         return "${new File(tempDir, 'subDir1').absolutePath}\n${new File(tempDir, 'subDir2').absolutePath}"
-        //     }
-        //     return ""
-        // }
+        //can't run sh from within groovy tests, so we are forced to mock it.
+        helper.metaClass.sh = { Map args ->
+            def script = args.script
+            if (script.contains("find")) {
+                return "${new File(tempDir, 'subDir1').absolutePath}\n${new File(tempDir, 'subDir2').absolutePath}"
+            }
+            return ""
+        }
         println "Helper methods: ${helper.metaClass.methods*.name}"
 
         when:
@@ -56,13 +57,14 @@ class JsHelperSpec extends Specification {
         def helper = new GroovyScriptEngine('./groovy').with {
             loadScriptByName('jsHelper.groovy').newInstance()
         }
-        // helper.metaClass.sh = { Map args ->
-        //     def script = args.script
-        //     if (script.contains("find") && script.contains("tempEmptyDir")) {
-        //         return "" // Simulate no match for tempEmptyDir
-        //     }
-        //     return ""
-        // }
+        // can't run sh from within groovy tests, instead we mock it
+        helper.metaClass.sh = { Map args ->
+            def script = args.script
+            if (script.contains("find") && script.contains("tempEmptyDir")) {
+                return "" // Simulate no match for tempEmptyDir
+            }
+            return ""
+        }
         println "Helper methods: ${helper.metaClass.methods*.name}"
 
         when:
