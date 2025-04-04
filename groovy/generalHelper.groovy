@@ -223,14 +223,23 @@ boolean tryMerge(String destinationBranch) {
  * @param shortCommit The short commit hash.
  * @return string The long commit hash.
  */
-String getFullCommitHash(String workspace, String shortCommit) {
-    def fullHash = sh(script: "python '${workspace}/python/get_bitbucket_commit_hash.py' ${shortCommit}",
-    returnStdout: true).trim()
-
-    if (!fullHash) {
-        error "Failed to retrieve the full commit hash for ${shortCommit}."
+String getFullCommitHash(String workspace, String branch, String shortCommit) {
+    sh(script: "git fetch origin ${branch}", returnStatus: true)
+    def fullHash = sh(script: "git rev-parse origin/${branch}", returnStdout: true).trim()
+    if (fullHash) {
+        echo 'Retrieved full hash via Git'
+        return fullHash
     }
-    return fullHash
+
+    fullHash = sh(script: "python '${workspace}/python/get_bitbucket_commit_hash.py' ${shortCommit}",
+                  returnStdout: true).trim()
+    if (fullHash) {
+        echo 'Retrieved full hash from Python script'
+        return fullHash
+    }
+
+    error "Failed to retrieve the full commit hash for branch '${branch}' or commit '${shortCommit}'"
+    return ''
 }
 
 /**
@@ -261,6 +270,26 @@ void sendBuildStatus(String workspace, String state, String commitHash, Boolean 
             pythonCommand += ' -d'
         }
         echo "Executing build status update: ${pythonCommand}"
+
+        def exitCode = sh(script: pythonCommand, returnStatus: true)
+
+        if (exitCode != 0) {
+            echo "Build status update script failed with exit code: ${exitCode}."
+        }
+    } catch (Exception e) {
+        echo "An error occurred while updating the build status: ${e.getMessage()}"
+    }
+}
+
+void sendBuildStatus(String workspace, String state, String description, String commitHash) {
+    try {
+        String pythonCommand = """
+            python '${workspace}/python/send_bitbucket_build_status.py' \\
+            '${commitHash}' '${state}' \\
+            --desc "${description}"
+        """.stripIndent().trim()
+
+        echo "Executing build status update with description: ${pythonCommand}"
 
         def exitCode = sh(script: pythonCommand, returnStatus: true)
 

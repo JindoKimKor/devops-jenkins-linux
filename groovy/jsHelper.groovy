@@ -1,3 +1,9 @@
+import groovy.json.JsonSlurper
+import groovy.json.JsonOutput
+
+VERSION_SEPERATOR = '.'
+VERSION_CONFIG_FILE_NAME = 'versions.json'
+
 /**
  * A helper method for logging messages. If the script is running in a Jenkins pipeline,
  * it will use the 'echo' step; otherwise, it falls back to println.
@@ -37,19 +43,6 @@ String findTestingDirs(String projectFolder) {
         logMessage('No directories with package.json found')
     }
     return directoriesToTest.join(',')
-}
-
-/**
- * Helper function to reduce code reuse, finds the version number of the associated package.json
- *
- * @return String the found value for the version number withing the ppackage.json
- */
-String getPackageJsonVersion() {
-    ret = sh(
-        script: "node -p \"require('./package.json').version\"",
-        returnStdout: true
-    ).trim()
-    return ret
 }
 
 /**
@@ -125,14 +118,14 @@ void installNpmInTestingDirs(String testingDirs) {
  */
 int runLintTest(String testDir) {
     // Check whether testDir exists
-    def dirExists = (sh( script: "[ -d '${testDir}' ]", returnStatus: true ) == 0)
+    def dirExists = (sh(script: "[ -d '${testDir}' ]", returnStatus: true) == 0)
     if (!dirExists) {
         echo "Directory ${testDir} does not exist."
         return -1
     }
 
     // Check whether package.json exists in testDir
-    def pkgExists = (sh( script: "[ -f '${testDir}/package.json' ]", returnStatus: true ) == 0)
+    def pkgExists = (sh(script: "[ -f '${testDir}/package.json' ]", returnStatus: true) == 0)
     if (!pkgExists) {
         echo "package.json not found in ${testDir}."
         return -1
@@ -163,14 +156,14 @@ int runLintTest(String testDir) {
  */
 int runUnitTest(String testDir) {
     // Check whether testDir exists
-    def dirExists = (sh( script: "[ -d '${testDir}' ]", returnStatus: true ) == 0)
+    def dirExists = (sh(script: "[ -d '${testDir}' ]", returnStatus: true) == 0)
     if (!dirExists) {
         echo "Directory ${testDir} does not exist."
         return -1
     }
 
     // Check whether package.json exists in testDir
-    def pkgExists = (sh( script: "[ -f '${testDir}/package.json' ]", returnStatus: true) == 0)
+    def pkgExists = (sh(script: "[ -f '${testDir}/package.json' ]", returnStatus: true) == 0)
     if (!pkgExists) {
         echo "package.json not found in ${testDir}."
         return -1
@@ -226,79 +219,6 @@ int runCommandReturnStatus(command, String workingDir = '.') {
 }
 
 /**
- * <strong>Overview</strong>
- * <br> Compares two version strings and determines if the current project version is up-to-date
- * with the deployed ACR (Azure Container Registry) version.
- * <br> This function is commonly used to verify version consistency between the deployment
- * pipeline and the project build process.
- *
- * <br><strong>Function Description</strong>
- * <br>- This function compares the deployed version (`azContainerVersion`) from ACR with
- * the current project version (`projectVersion`).
- * <br>- Versions are expected to follow the semantic versioning format (e.g., 1.0.0, 2.1.3).
- * <br>- Each version string is split into major, minor, and patch components and compared numerically.
- *
- * <br><strong>Comparison Logic</strong>
- * <br>- The version strings are tokenized using the dot (`.`) delimiter.
- * <br>- Each token is validated to ensure it represents a positive integer.
- * <br>- Missing version segments are treated as `0` for comparison purposes (e.g., `1.0` is treated as `1.0.0`).
- * <br>- If the current deployed version is newer, the function returns `true`.
- * <br>- If the project version is newer or versions are identical, it returns `false`.
- *
- * @param String azContainerVersion : The deployed container version from Azure Container Registry (ACR).
- * @param String projectVersion     : The current project version to be compared.
- *
- * @return boolean
- * <br>&nbsp;&nbsp;&nbsp;&nbsp; - <strong>true</strong>  : If the deployed ACR version is newer than the project version.
- * <br>&nbsp;&nbsp;&nbsp;&nbsp; - <strong>false</strong> : If the project version is up-to-date or newer than the deployed version.
- */
-boolean versionCompare(String azContainerVersion, String projectVersion) {
-    logMessage('versionCompare() executed')
-    // Closure Function
-    // : Check whether the string can be converted to an positive integer
-    Closure<Boolean> isInteger = { String value ->
-        value ==~ /^\d+$/  // Regex for integer validation (Only allow one or more positive int)
-    }
-
-    // Closure Function
-    // : Split the version string by '.' and convert to int array
-    Closure<int[]> parseVersion = { String version ->
-        // Split the version string based on .
-        def parts = version.tokenize('.')
-
-        // Check if all elements of a list are integers
-        if (parts.every { isInteger(it) }) {
-            // Transfer string to int and return as an int[]
-            return parts.collect { it as int } as int[]  // Convert to int[]
-    }
-        // with return in if throw error if get to end
-        error "Invalid version format: '${version}'. All parts must be integers."
-}
-
-    logMessage("Latest Version on ACR: ${azContainerVersion}")
-    logMessage("Project Version      : ${projectVersion}")
-
-    // Parse the version strings into int arrays
-    int[] currentParts = parseVersion(azContainerVersion)
-    int[] newParts = parseVersion(projectVersion)
-
-    // Compare Major.Minor.Patch versions
-    for (int i = 0; i < Math.max(currentParts.length, newParts.length); i++) {
-        // Handle missing version parts by treating them as 0
-        def v1 = (i < currentParts.length) ? currentParts[i] : 0
-        def v2 = (i < newParts.length) ? newParts[i] : 0
-
-        if (v1 < v2) {
-            return true  // Project version is newer
-        } else if (v1 > v2) {
-            return false // Project version is out-dated
-        }
-    // Compare the next index if the numbers are the same
-    }
-    return false  // Versions are identical
-}
-
-/**
  * **Overview**
  * This function searches for the file directories of `coverage-summary.json` and `test-results.json`.
  *
@@ -333,4 +253,541 @@ Map retrieveReportSummaryDirs(String projectDir, String coverageSummaryFileName,
            : [coverageSummaryDir: coverageSummaryDir, testSummaryDir: testSummaryDir]
 }
 
+/**
+*   Version Control Functions --------------------------------------------------------------------------------------------------------
+*   : Because these functions below can be declared as a class and used in a shared library, they are separated as a comment.
+**/
+enum VersionStatus {
+
+    MAJOR_VERSION_UPDATED('MAJOR'),
+    MINOR_VERSION_UPDATED('MINOR'),
+    PATCH_VERSION_UPDATED('PATCH'),
+    VERSION_OUTDATED('OUTDATED')
+
+    final String label
+
+    VersionStatus(String label) {
+        this.label = label
+    }
+
+    @Override String toString() {
+        return label
+    }
+
+}
+
+/**
+ * Creates a local versions.json file in the Jenkins workspace using the
+ * 'Config File Management' plugin and a predefined config file ID.
+ * Logs success or error depending on creation outcome.
+ */
+boolean createVersionJsonFile() {
+    try {
+        dir("${env.WORKSPACE}/JsJenkins") {
+            // Load and Save 'versions.json' configuration from 'Config File Management' by it's id
+            echo "[INFO] Creating ${VERSION_CONFIG_FILE_NAME} file..."
+            configFileProvider([configFile(fileId: 'd5fcf779-aec7-40c9-801c-dcb50b396b5d', targetLocation: VERSION_CONFIG_FILE_NAME)]) {
+                if (fileExists(VERSION_CONFIG_FILE_NAME)) {
+                    echo '[INFO] Successfully versions.json file is created.'
+                    return true
+                }
+                echo "[ERROR] Failed to create versions.json in ${env.WORKSPACE}/JsJenkins"
+                return false
+            }
+        }
+    } catch (Exception e) {
+        echo "[EXCEPTION] Error during createVersionJsonFile(): ${e.message}"
+    }
+}
+
+/**
+ * Creates a local versions.json file in the Jenkins workspace using the
+ * 'Config File Management' plugin and a predefined config file ID.
+ * Logs success or error depending on creation outcome.
+ */
+void initializeVersionJsonFile(String serverContainerName, String clientContainerName) {
+    try {
+        dir("${env.WORKSPACE}/JsJenkins") {
+            if (fileExists(VERSION_CONFIG_FILE_NAME)) {
+                echo "[INFO] Initializing ${VERSION_CONFIG_FILE_NAME} file..."
+
+                // Retreive the latest version of container images from ACR
+                String latestServerVersion = getLatestContainerVersion(serverContainerName)
+                String latestClientVersion = getLatestContainerVersion(clientContainerName)
+
+                List<String> serverParts = latestServerVersion.tokenize(VERSION_SEPERATOR)
+                List<String> clientParts = latestClientVersion.tokenize(VERSION_SEPERATOR)
+
+                // Check whether the retreived data following the right version format
+                if (serverParts.size() < 3 || clientParts.size() < 3) {
+                    error "[ERROR] Invalid version format. Must follow 'major.minor.patch'"
+                }
+
+                // Seperately store each patch number
+                int serverPatch = serverParts[2].toInteger()
+                int clientPatch = clientParts[2].toInteger()
+
+                Map versionJson = [
+                    server_patch_version   : serverPatch,
+                    client_patch_version   : clientPatch,
+                    latest_server_version  : latestServerVersion,
+                    latest_client_version  : latestClientVersion,
+                    latest_ticket_number   : ''
+                ]
+
+                // Serialize the map to JSON string with indentation
+                String jsonText = JsonOutput.prettyPrint(JsonOutput.toJson(versionJson))
+
+                // Save to file
+                writeFile file: "${VERSION_CONFIG_FILE_NAME}", text: jsonText
+
+                echo "${VERSION_CONFIG_FILE_NAME} initialized with:"
+                echo "  - Server patch version : ${serverPatch}"
+                echo "  - Client patch version : ${clientPatch}"
+                echo "  - Latest server version: ${latestServerVersion}"
+                echo "  - Latest client version: ${latestClientVersion}"
+            } else {
+                echo "[ERROR] ${VERSION_CONFIG_FILE_NAME} not found in ${env.WORKSPACE}/JsJenkins"
+            }
+        }
+    } catch (Exception e) {
+        echo "[EXCEPTION] Error during initialize ${VERSION_CONFIG_FILE_NAME} file: ${e.message}"
+    }
+}
+
+/**
+ * Updates an existing versions.json file with the provided version strings
+ * and ticket number. Also extracts and updates patch versions from the version strings.
+ *
+ * @param serverVersion the full server version (format: major.minor.patch)
+ * @param clientVersion the full client version (format: major.minor.patch)
+ * @param ticketNumber  the ticket number that initiated the version update
+ */
+void updateVersionsJson(String serverVersion, String clientVersion, String ticketNumber) {
+    try {
+        dir("${env.WORKSPACE}/JsJenkins") {
+            def fileExists = fileExists(VERSION_CONFIG_FILE_NAME)
+            if (!fileExists) {
+                echo "[ERROR] ${VERSION_CONFIG_FILE_NAME} not found. Cannot update."
+                return
+            }
+
+            echo "[INFO] Updating ${VERSION_CONFIG_FILE_NAME} file..."
+
+            // Parse patch numbers
+            List<String> serverParts = serverVersion.tokenize(VERSION_SEPERATOR)
+            List<String> clientParts = clientVersion.tokenize(VERSION_SEPERATOR)
+
+            if (serverParts.size() < 3 || clientParts.size() < 3) {
+                error '[ERROR] Invalid version format. Must follow \'Major.Minor.Patch\''
+            }
+
+            int serverPatch = serverParts[2].toInteger()
+            int clientPatch = clientParts[2].toInteger()
+
+            // Create new JSON object directly
+            Map versionJson = [
+                server_patch_version   : serverPatch,
+                client_patch_version   : clientPatch,
+                latest_server_version  : serverVersion,
+                latest_client_version  : clientVersion,
+                latest_ticket_number   : ticketNumber
+            ]
+
+            // Serialize map to JSON string
+            String jsonText = JsonOutput.prettyPrint(JsonOutput.toJson(versionJson))
+
+            // Save updated JSON
+            writeFile file: "${VERSION_CONFIG_FILE_NAME}", text: jsonText
+
+            echo "[INFO] ${VERSION_CONFIG_FILE_NAME} updated successfully:"
+            echo "  - Server patch version : ${serverPatch}"
+            echo "  - Client patch version : ${clientPatch}"
+            echo "  - Latest server version: ${serverVersion}"
+            echo "  - Latest client version: ${clientVersion}"
+            echo "  - Ticket number        : ${ticketNumber}"
+        }
+    } catch (Exception e) {
+        echo "[EXCEPTION] Failed to update versions.json: ${e.message}"
+    }
+}
+
+/**
+ * Reads and parses the versions.json file to extract stored patch numbers,
+ * latest version strings, and the latest ticket number. Returns this data as a map.
+ *
+ * @return a map containing:
+ *         - server_patch_version
+ *         - client_patch_version
+ *         - latest_server_version
+ *         - latest_client_version
+ *         - latest_ticket_number
+ */
+Map getVersionInfo() {
+    def filePath = "${env.WORKSPACE}/JsJenkins/${VERSION_CONFIG_FILE_NAME}"
+    def versionInfo = [:]
+
+    try {
+        if (fileExists(filePath)) {
+            // Load JSON file
+            def jsonText = readFile(filePath)
+            def versionJson = new JsonSlurper().parseText(jsonText)
+
+            // Store the imformation as a MAP
+            versionInfo.server_patch_version = versionJson.server_patch_version
+            versionInfo.client_patch_version = versionJson.client_patch_version
+            versionInfo.latest_server_version = versionJson.latest_server_version
+            versionInfo.latest_client_version = versionJson.latest_client_version
+            versionInfo.latest_ticket_number = versionJson.latest_ticket_number
+
+            // Display each component
+            echo "Server Patch Version: ${versionInfo.server_patch_version}"
+            echo "Client Patch Version: ${versionInfo.client_patch_version}"
+            echo "The Latest Client Version: ${versionInfo.latest_server_version}"
+            echo "The Latest Server Version: ${versionInfo.latest_client_version}"
+            echo "This information was updated by: ${versionInfo.latest_ticket_number} ticket"
+        } else {
+            echo "[ERROR] File not found: ${filePath}"
+        }
+    } catch (Exception e) {
+        echo "[ERROR] Failed to read or parse ${filePath}: ${e.message}"
+    }
+
+    return versionInfo
+}
+
+/**
+ * Combines major.minor from package.json with patch number,
+ * and returns full version and update status.
+ *
+ * @param projectDir     the directory containing the package.json
+ * @param containerName  the container name on Azure ACR
+ * @param patchNumber    the patch number to combine
+ * @return Map           fullVersion and versionStatus
+ */
+Map<String, String> getFullVersionAndStatus(String projectDir, String containerName, int patchNumber) {
+    Map<String, String> versionInfo = [:]
+
+    // Get major and minor version from package.json
+    String versionFromPackage = getPackageJsonVersion(projectDir)
+    List<String> versionParts = versionFromPackage.tokenize(VERSION_SEPERATOR)
+    String majorVersion = versionParts[0]
+    String minorVersion = versionParts[1]
+
+    // Build full version
+    String fullVersion = "${majorVersion}.${minorVersion}.${patchNumber}"
+
+    // Determine version change type
+    VersionStatus versionStatus = getVersionChangeType(fullVersion, containerName)
+    versionInfo.put('versionStatus', versionStatus.label)
+    echo "[INFO] Version Update Status: ${versionStatus.label}"
+
+    if (versionStatus == VersionStatus.MAJOR_VERSION_UPDATED) {
+        // Initialize Minor and Patch versions to 0 when Major version is updated
+        fullVersion = "${majorVersion}.0.0"
+    }
+    else if (versionStatus == VersionStatus.MINOR_VERSION_UPDATED) {
+        // Initialize Patch versions to 0 when Minor version is updated
+        fullVersion = "${majorVersion}.${minorVersion}.0"
+    }
+
+    // add file fullVersion to Map
+    versionInfo.put('fullVersion', fullVersion)
+    echo "[INFO] Full Container Version: ${fullVersion}"
+
+    return versionInfo
+}
+
+/**
+ * Helper function to reduce code reuse, finds the version number of the associated package.json
+ *
+ * @param projectDir  the path to the directory containing package.json
+ * @return String     version in format 'major.minor.patch'
+ */
+String getPackageJsonVersion(String projectDir) {
+    try {
+        def version = sh(
+            script: "cd ${projectDir} && node -p \"require('./package.json').version\"",
+            returnStdout: true
+        ).trim()
+
+        if (!version) {
+            error '[ERROR] Empty version string from package.json'
+        }
+        return version
+    } catch (Exception e) {
+        error "[EXCEPTION] Failed to read version from package.json: ${e.message}"
+    }
+}
+
+/**
+ * Compares a given version with the latest version on ACR and returns the change type.
+ *
+ * @param projectVersion the local version string (e.g., "1.0.5")
+ * @param containerName  the container name in ACR to query
+ * @return VersionStatus enum indicating which version part was updated
+ */
+VersionStatus getVersionChangeType(String projectVersion, String containerName) {
+    echo "[INFO] Comparing version with ACR container: ${containerName}"
+
+    try {
+        // Get latest version from ACR
+        String latestAcrVersion = getLatestContainerVersion(containerName)
+        echo "[INFO] Latest version from ACR: ${latestAcrVersion}"
+
+        List<String> acrVersionParts = latestAcrVersion.tokenize(VERSION_SEPERATOR)
+        List<String> projectVersionParts = projectVersion.tokenize(VERSION_SEPERATOR)
+
+        if (projectVersionParts.size() < 3 || acrVersionParts.size() < 3) {
+            error '[ERROR] Invalid version format.'
+        }
+
+        // Parse both versions
+        int acrMajor = acrVersionParts[0].toInteger()
+        int acrMinor = acrVersionParts[1].toInteger()
+        int acrPatch = acrVersionParts[2].toInteger()
+
+        int projectMajor = projectVersionParts[0].toInteger()
+        int projectMinor = projectVersionParts[1].toInteger()
+        int projectPatch = projectVersionParts[2].toInteger()
+
+        // Compare which version is updated
+        if (projectMajor > acrMajor) {
+            return VersionStatus.MAJOR_VERSION_UPDATED
+        } else if (projectMajor == acrMajor && projectMinor > acrMinor) {
+            return VersionStatus.MINOR_VERSION_UPDATED
+        } else if (projectMajor == acrMajor && projectMinor == acrMinor && projectPatch > acrPatch) {
+            return VersionStatus.PATCH_VERSION_UPDATED
+        }
+        return VersionStatus.VERSION_OUTDATED
+    } catch (Exception e) {
+        error "[EXCEPTION] Failed to compare ACR version: ${e.message}"
+    }
+}
+
+/**
+ * Retrieves the latest version tag of a container image from Azure Container Registry.
+ *
+ * @param containerName the name of the container repository in ACR
+ * @return the latest version string (e.g. "1.2.3")
+ */
+String getLatestContainerVersion(String containerName) {
+    try {
+        return sh(
+            script: """
+                sudo az acr repository show-tags --name webbuilds \
+                --repository ${containerName} \
+                --output tsv | sort -V | tail -n 1
+            """,
+            returnStdout: true
+        ).trim()
+    } catch (Exception e) {
+        echo "[ERROR] Failed to retrieve latest container version for ${containerName}: ${e.message}"
+        return ''
+    }
+}
+
+/**
+ * Builds a Docker image using the provided directory and tags it with the specified version.
+ *
+ * @param projectDir the project directory containing the Dockerfile
+ * @param acrName the Azure Container Registry address
+ * @param containerName the name of the container
+ * @param projectVersion the version tag to apply to the built image
+ */
+boolean buildContainer(String projectDir, String acrName, String containerName, String projectVersion) {
+    def status = sh(
+        script: """
+            sudo docker build -t \\
+            ${acrName}/${containerName}:${projectVersion} \\
+            ${projectDir}/.
+        """,
+        returnStatus: true
+    )
+
+    if (status != 0) {
+        echo "[ERROR] Failed to Build ${containerName} Container (exit code: ${status})"
+        return false
+    }
+    return true
+}
+
+/**
+ * Pushes a Docker image to the specified Azure Container Registry.
+ *
+ * @param acrName the Azure Container Registry address
+ * @param containerName the name of the container
+ * @param projectVersion the version tag of the image to push
+ */
+void deployContainerToACR(String acrName, String containerName, String projectVersion) {
+    try {
+        sh """
+            sudo docker push \\
+            ${acrName}/${containerName}:${projectVersion}
+        """
+    } catch (Exception e) {
+        error "[EXCEPTION] Failed to push ${containerName} Container to ACR with error message: ${e.message}"
+    }
+}
+
+/**
+ * Updates a deployed Azure Container App to use a new container image version.
+ *
+ * @param azResourceGroup the name of the Azure resource group
+ * @param acrName the Azure Container Registry address
+ * @param containerName the name of the container app
+ * @param projectVersion the new image version to deploy
+ */
+void updateContainerApp(String azResourceGroup, String acrName, String containerName, String projectVersion) {
+    try {
+        sh """
+            sudo az containerapp update \\
+            --name ${containerName} \\
+            --resource-group ${azResourceGroup} \\
+            --image ${acrName}/${containerName}:${projectVersion}
+        """
+    } catch (Exception e) {
+        error "[EXCEPTION] Failed to push ${containerName} Container to ACR with error message: ${e.message}"
+    }
+}
+
+/**
+ * Deletes outdated container images from ACR, retaining:
+ *  - One latest version per major version
+ *  - The latest major version’s most recent previous minor (if exists)
+ *  - The latest patch of the same minor version (if exists)
+ *
+ * @param latestVersion the latest version string in 'major.minor.patch' format
+ * @param containerName the name of the container repository
+ */
+void deleteOutdatedAcrImages(String latestVersion, String containerName) {
+    try {
+        List<String> versionList = sh(
+            script: """
+                az acr repository show-tags --name webbuilds \
+                --repository ${containerName} \
+                --output tsv | sort -Vr
+            """,
+            returnStdout: true
+        ).trim().readLines()
+
+        if (versionList.isEmpty()) {
+            echo "[INFO] No images found in ACR for ${containerName}"
+            return
+        }
+
+        // Split full version into Major, Minor, and Patch versions based on '.'
+        /* groovylint-disable-next-line UnnecessaryCollectCall */
+        List<Integer> latestParts = latestVersion.tokenize(VERSION_SEPERATOR).collect { it.toInteger() }
+        int latestMajor = latestParts[0]
+        int latestMinor = latestParts[1]
+        int latestPatch = latestParts[2]
+
+        // Prepare processing variables
+        Map<Integer, String> latestPerMajor = [:]
+        List<String> deleteCandidates = []
+
+        String previousMinorBackup = null
+        String previousPatchBackup = null
+
+        // Process by iterating through the version list retreieved from ACR
+        versionList.each { version ->
+            /* groovylint-disable-next-line UnnecessaryCollectCall */
+            List<Integer> parts = version.tokenize(VERSION_SEPERATOR).collect { it.toInteger() }
+            int major = parts[0]
+            int minor = parts[1]
+            int patch = parts[2]
+
+            // The most recent one of the previous minors for the latest major.
+            if ((major == latestMajor) &&
+                (minor < latestMinor) &&
+                (previousMinorBackup == null)) {
+                previousMinorBackup = version
+                return // In .each, 'return' keyword works like 'continue'
+            }
+
+            // Latest major + latest one of the previous patches for the same minor
+            if ((major == latestMajor) &&
+                (minor == latestMinor) &&
+                (patch < latestPatch)  &&
+                (previousPatchBackup == null)) {
+                previousPatchBackup = version
+                return
+            }
+
+            // Maintain one latest version of each major
+            if (latestPerMajor.containsKey(major)) {
+                deleteCandidates.add(version)
+            } else {
+                latestPerMajor[major] = version
+            }
+        }
+
+        // Remove backup candidates from the deletion list
+        if (previousMinorBackup) {
+            deleteCandidates.remove(previousMinorBackup)
+        }
+
+        if (previousPatchBackup) {
+            deleteCandidates.remove(previousPatchBackup)
+        }
+
+        if (deleteCandidates.isEmpty()) {
+            echo '[INFO] No outdated images to delete.'
+            return
+        }
+
+        // Delete the image
+        echo '[INFO] Deleting the following outdated images:'
+        deleteCandidates.each { version ->
+            echo "[INFO] ${version} will be deleted"
+            sh "az acr repository untag --name webbuilds --image ${containerName}:${version}"
+        }
+
+        echo '[INFO] Retaining backups:'
+        if (previousMinorBackup) {
+            echo "- Minor backup: ${previousMinorBackup}"
+        }
+
+        if (previousPatchBackup) {
+            echo "- Patch backup: ${previousPatchBackup}"
+        }
+    } catch (Exception e) {
+        error "[EXCEPTION] Failed to Delete Container images from ACR: ${e.message}"
+    }
+}
+
+/**
+ * Deletes local Docker images related to a container name by matching its repository name.
+ *
+ * @param containerName the name (or pattern) of the container to match against local Docker images
+ */
+void deleteLocalDockerImages(String containerName) {
+    try {
+        // Retreive all container images that includes 'containerName'
+        String imageIds = sh(
+            script: """
+                sudo docker images --format '{{.Repository}}:{{.Tag}} {{.ID}}' | \
+                grep '${containerName}' | \
+                awk '{print \$2}' | uniq
+            """,
+            returnStdout: true
+        ).trim()
+
+        if (!imageIds) {
+            echo "[INFO] No Docker images found matching: ${containerName}"
+            return
+        }
+
+        // Delete images one by one by its id
+        echo '[INFO] Deleting Generated Local Docker Images...'
+        imageIds.readLines().each { id ->
+            echo "[INFO] Deleting Docker image: ${id}"
+            sh "sudo docker rmi -f ${id}"
+        }
+    } catch (Exception e) {
+        error "[ERROR] Failed to delete Docker images for ${containerName}: ${e.message}"
+    }
+}
+/*--------------------------------------------------------------------------------------------------------------------------*/
 return this

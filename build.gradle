@@ -12,14 +12,22 @@ repositories {
 dependencies {
 // Use the Groovy BOM (Bill of Materials) for Groovy 4
     implementation platform('org.apache.groovy:groovy-bom:4.0.24') // Compatible BOM version for Groovy 4
-    implementation 'org.apache.groovy:groovy'
-    implementation 'org.apache.groovy:groovy-json' 
+    implementation 'org.apache.groovy:groovy' // Groovy language core library.
+    implementation 'org.apache.groovy:groovy-json' // JSON processing Groovy module.
+    implementation 'org.slf4j:slf4j-api:1.7.36'
 
-    implementation 'org.jenkins-ci.main:jenkins-core:2.498'
+    implementation 'org.jenkins-ci.main:jenkins-core:2.498' // Jenkins Core library, containing basic classes and methods used in Jenkins Pipeline.
     // Use the Spock BOM for Groovy 4 compatibility
     testImplementation platform("org.spockframework:spock-bom:2.3-groovy-4.0") // Spock BOM for Groovy 4
+
+    // https://repo.maven.apache.org/maven2/com/homeaway/devtools/jenkins/jenkins-spock/ To check latest version
+    testImplementation 'com.homeaway.devtools.jenkins:jenkins-spock:2.1.5'
+    testImplementation 'com.lesfurets:jenkins-pipeline-unit:1.9'
     testImplementation "org.spockframework:spock-core" // Core Spock framework
     testImplementation "org.spockframework:spock-junit4" // For JUnit 4 integration, if needed
+    testImplementation 'jakarta.servlet:jakarta.servlet-api:6.0.0'
+    testImplementation 'ch.qos.logback:logback-classic:1.2.11'
+    testImplementation 'org.jenkins-ci.plugins.workflow:workflow-step-api:2.24'
 }
 
 sourceSets {

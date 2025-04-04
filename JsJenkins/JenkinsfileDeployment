@@ -3,6 +3,9 @@ def jsUtil
 def mainBranches = ['main', 'master']
 def sharedLib // Use this variable to store the shared library, work as import statement
 def resultStatus // Use this variable to store the package of result status, work as import statement
+Map versionInfo
+Map<String, String> serverVersion
+Map<String, String> clientVersion
 
 pipeline {
     agent any
@@ -16,6 +19,18 @@ pipeline {
         string(name: 'PR_COMMIT', defaultValue: '', description: '')
         string(name: 'PR_PROJECT', defaultValue: '', description: '')
         string(name: 'PR_STATE', defaultValue: '', description: '')
+        string(name: 'CLIENT_SOURCE_FOLDER', defaultValue: 'client',
+            description: 'Folder name containing client-side resources')
+        string(name: 'SERVER_SOURCE_FOLDER', defaultValue: 'server',
+            description: 'Folder name containing client-side resources')
+        string(name: 'AZ_RESOURCE_GROUP', defaultValue: '',
+            description: 'Resource group to which the Azure container app belongs')
+        string(name: 'CLIENT_CONTAINER_NAME', defaultValue: '',
+            description: 'This is the name of client docker container image')
+        string(name: 'SERVER_CONTAINER_NAME', defaultValue: '',
+            description: 'This is the name of server docker container image')
+        string(name: 'DEBUG_MODE', defaultValue: '',
+            description: 'Display extra logs \nEnter Y or y for enabling a debug mode')
     }
 
     triggers {
@@ -126,11 +141,28 @@ pipeline {
                 script {
                     // Getting the full commit hash from git in order to send the build status to Bitbucket.
                     script {
-                        COMMIT_HASH = generalUtil.getFullCommitHash(env.WORKSPACE, PR_COMMIT)
+                        dir("${PROJECT_DIR}") {
+                            COMMIT_HASH = generalUtil.getFullCommitHash(env.WORKSPACE, DESTINATION_BRANCH, PR_COMMIT)
+                        }
+                        env.TICKET_NUMBER = generalUtil.parseTicketNumber(PR_BRANCH)
                     }
                     if (!fileExists("${PROJECT_DIR}")) {
                         echo 'First time running pipeline. Cloning main branch...'
                         sh "git clone ${REPO_SSH} \"${PROJECT_DIR}\""
+                    }
+                }
+
+                // Get client and server patch versions from versions.json
+                script {
+                    dir("${env.WORKSPACE}/JsJenkins") {
+                        if (fileExists('versions.json')) {
+                            versionInfo = jsUtil.getVersionInfo()
+                        } else {
+                            // Create and Load versions.json
+                            jsUtil.createVersionJsonFile()
+                            jsUtil.initializeVersionJsonFile(params.SERVER_CONTAINER_NAME, CLIENT_CONTAINER_NAME)
+                            versionInfo = jsUtil.getVersionInfo()
+                        }
                     }
                 }
 
@@ -292,6 +324,12 @@ pipeline {
                         echo 'Failed to login to Azure Container Registry.'
                         error('Pipeline terminated: Azure Container Registry login failed.')
                     }
+
+                    // increase path numbers
+                    echo '[Info] Ready to deploy'
+                    echo '[Info] Increase server and client patch number'
+                    versionInfo.server_patch_version += 1
+                    versionInfo.client_patch_version += 1
                 }
             }
         }
@@ -304,70 +342,44 @@ pipeline {
             steps {
                 script {
                     // Retreive versions of server container images from Azure container registry
-                    def server_latest_version = sh(
-                        script: """
-                            sudo az acr repository show-tags --name webbuilds \
-                            --repository ${params.SERVER_CONTAINER_NAME} \
-                            --output tsv \
-                            | grep -v "latest" \
-                            | sort -V \
-                            | tail -n 1
-                        """,
-                        returnStdout: true
-                    ).trim()
-                    echo "The latest server container version on ACR: ${server_latest_version}"
+                    final String serverProjectDir = "${PROJECT_DIR}/${params.SERVER_SOURCE_FOLDER}"
+                    serverVersion = jsUtil.getFullVersionAndStatus(
+                        serverProjectDir,
+                        params.SERVER_CONTAINER_NAME,
+                        versionInfo.server_patch_version
+                    )
 
-                    // Read container's version number from each server package.json
-                    echo 'Get the version of each container image'
-                    def project_server_version = ''
-                    dir("${PROJECT_DIR}/${params.SERVER_SOURCE_FOLDER}") {
-                        // Read the version value of package.json using Node.js.
-                        project_server_version = jsUtil.getPackageJsonVersion()
-
-                        if (project_server_version == '') {
-                            error('Failed to read Server version...')
-                        }
-                        echo "Server Project Version: ${project_server_version}"
-
-                        // Check whether the server version in up-to-date
-                        catchError(buildResult: resultStatus.BUILD_STATUS.UNSTABLE, stageResult: resultStatus.STAGE_STATUS.UNSTABLE) {
-                            if (!jsUtil.versionCompare(server_latest_version, project_server_version)) {
-                                error('Server version is not up to date. Skipping the deployment process.')
-                                return // Skip server deployment process
-                            }
-                            echo 'Server version is up-to-date. Proceeding with deployment.'
-                            String projectDir = env.PROJECT_DIR.replace('\\', '/')
-                            // Build server container image
-                            echo 'Build The Server Container Image'
-                            // Build the server container image
-                            sh """
-                                sudo docker build -t \\
-                                ${env.AZ_CONTAINER_REGISTRY_NAME}/${params.SERVER_CONTAINER_NAME}:${project_server_version} \\
-                                ${projectDir}/${params.SERVER_SOURCE_FOLDER}/.
-                            """
-
-                            // Push the server container image to Azure Container Registry
-                            echo 'Push The Server Container Image to Azure Container Registry'
-                            sh """
-                                sudo docker push \\
-                                ${env.AZ_CONTAINER_REGISTRY_NAME}/${params.SERVER_CONTAINER_NAME}:${project_server_version}
-                            """
-
-                            // Update the server container app to the latest version
-                            echo 'Update The Server Container App to the Latest Version'
-                            sh """
-                                sudo az containerapp update \\
-                                    --name ${params.SERVER_CONTAINER_NAME} \\
-                                    --resource-group ${params.AZ_RESOURCE_GROUP} \\
-                                    --image ${env.AZ_CONTAINER_REGISTRY_NAME}/${params.SERVER_CONTAINER_NAME}:${project_server_version}
-                            """
-
-                            // Clean up local images
-                            echo 'Delete The Server Container'
-                            sh "sudo docker rmi ${env.AZ_CONTAINER_REGISTRY_NAME}/${params.SERVER_CONTAINER_NAME}:${project_server_version}"
-                        /* groovylint-enable DuplicateStringLiteral */
+                    catchError(buildResult: resultStatus.BUILD_STATUS.UNSTABLE, stageResult: resultStatus.STAGE_STATUS.UNSTABLE) {
+                        if (serverVersion.versionStatus == "OUTDATED") {
+                            error('Server version is not up to date. Skipping the deployment process.')
+                            return // Skip server deployment process
                         }
                     }
+                    // Build the docker container image
+                    jsUtil.buildContainer(
+                        serverProjectDir,
+                        env.AZ_CONTAINER_REGISTRY_NAME,
+                        params.SERVER_CONTAINER_NAME,
+                        serverVersion.fullVersion
+                    )
+
+                    // Push docker image to Azure Container Registry
+                    jsUtil.deployContainerToACR(
+                        env.AZ_CONTAINER_REGISTRY_NAME,
+                        params.SERVER_CONTAINER_NAME,
+                        serverVersion.fullVersion
+                    )
+
+                    // Cleanup the images in ACR
+                    jsUtil.deleteOutdatedAcrImages(serverVersion.fullVersion, params.SERVER_CONTAINER_NAME)
+
+                    // Update the Azure Container App
+                    jsUtil.updateContainerApp(
+                        params.AZ_RESOURCE_GROUP,
+                        env.AZ_CONTAINER_REGISTRY_NAME,
+                        params.SERVER_CONTAINER_NAME,
+                        serverVersion.fullVersion
+                    )
                 }
             }
         }
@@ -380,67 +392,46 @@ pipeline {
             steps {
                 script {
                     /* groovylint-disable DuplicateStringLiteral */
-                    // Retreive versions of client container from Azure container registry
-                    def client_latest_version = sh(
-                        script: """
-                        sudo az acr repository show-tags --name webbuilds \\
-                         --repository ${params.CLIENT_CONTAINER_NAME} \\
-                         --output tsv | grep -v \"latest\" | sort -V | tail -n 1
-                         """,
-                        returnStdout: true
-                    ).trim()
-                    echo "The latest client container version on ACR: ${client_latest_version}"
+                    // Retreive versions of server container images from Azure container registry
+                    final String clientProjectDir = "${PROJECT_DIR}/${params.CLIENT_SOURCE_FOLDER}"
+                    clientVersion = jsUtil.getFullVersionAndStatus(
+                        clientProjectDir,
+                        params.CLIENT_CONTAINER_NAME,
+                        versionInfo.client_patch_version
+                    )
 
-                    // Read container's version number from client package.json
-                    echo 'Get the version of each container image'
-                    def project_client_version = ''
-                    dir("${PROJECT_DIR}/${params.CLIENT_SOURCE_FOLDER}") {
-                        // Read the version value of package.json using Node.js.
-                        project_client_version = jsUtil.getPackageJsonVersion()
-
-                        if (project_client_version == '') {
-                            error('Failed to read Client version...')
-                        }
-                        echo "Client Project Version: ${project_client_version}"
-
-                        // Check whether the client version in up-to-date
-                        catchError(buildResult: resultStatus.BUILD_STATUS.UNSTABLE, stageResult: resultStatus.STAGE_STATUS.UNSTABLE) {
-                            if (!jsUtil.versionCompare(client_latest_version, project_client_version)) {
-                                error('Client version is not up to date. Skipping the deployment process.')
-                                return // Skip client deployment process
-                            }
-                            echo 'Client version is up-to-date. Proceeding with deployment.'
-
-                            String projectDir = env.PROJECT_DIR.replace('\\', '/')
-                            // Build client container image
-                            echo 'Build The Client Container Image'
-                            sh  """
-                                sudo docker build -t \\
-                                ${env.AZ_CONTAINER_REGISTRY_NAME}/${params.CLIENT_CONTAINER_NAME}:${project_client_version} \\
-                                ${projectDir}/${params.CLIENT_SOURCE_FOLDER}/.
-                                """
-
-                            // Push client container to the Azure Container Registry
-                            echo 'Push The Client Container Image to Azure Container Registry'
-                            sh """
-                            sudo docker push \\
-                            ${env.AZ_CONTAINER_REGISTRY_NAME}/${params.CLIENT_CONTAINER_NAME}:${project_client_version}
-                            """
-
-                            // Update client instance from Azure Container App
-                            echo 'Update The Client Container App to the Latest Version'
-                            sh """
-                            sudo az containerapp update \\
-                            --name ${params.CLIENT_CONTAINER_NAME} \\
-                            --resource-group ${params.AZ_RESOURCE_GROUP} \\
-                            --image ${env.AZ_CONTAINER_REGISTRY_NAME}/${params.CLIENT_CONTAINER_NAME}:${project_client_version}
-                            """
-
-                            // Clean up local images
-                            echo 'Delete The Client Container Image'
-                            sh "sudo docker rmi ${env.AZ_CONTAINER_REGISTRY_NAME}/${params.CLIENT_CONTAINER_NAME}:${project_client_version}"
+                    catchError(buildResult: resultStatus.BUILD_STATUS.UNSTABLE, stageResult: resultStatus.STAGE_STATUS.UNSTABLE) {
+                        if (clientVersion.versionStatus == "OUTDATED") {
+                            error('Client version is not up to date. Skipping the deployment process.')
+                            return // Skip client deployment process
                         }
                     }
+                    
+                    // Build the docker container image
+                    jsUtil.buildContainer(
+                        clientProjectDir,
+                        env.AZ_CONTAINER_REGISTRY_NAME,
+                        params.CLIENT_CONTAINER_NAME,
+                        clientVersion.fullVersion
+                    )
+
+                    // Push docker image to Azure Container Registry
+                    jsUtil.deployContainerToACR(
+                        env.AZ_CONTAINER_REGISTRY_NAME,
+                        params.CLIENT_CONTAINER_NAME,
+                        clientVersion.fullVersion
+                    )
+
+                    // Cleanup the images in ACR
+                    jsUtil.deleteOutdatedAcrImages(clientVersion.fullVersion, params.CLIENT_CONTAINER_NAME)
+
+                    // Update the Azure Container App
+                    jsUtil.updateContainerApp(
+                        params.AZ_RESOURCE_GROUP,
+                        env.AZ_CONTAINER_REGISTRY_NAME,
+                        params.CLIENT_CONTAINER_NAME,
+                        clientVersion.fullVersion
+                    )
                     /* groovylint-enable DuplicateStringLiteral */
                 }
             }
@@ -458,7 +449,16 @@ pipeline {
         }
         success {
             script {
-                generalUtil.sendBuildStatus(env.WORKSPACE, 'SUCCESSFUL', COMMIT_HASH, true)
+                // Deleting Generated Local Docker Images
+                jsUtil.deleteLocalDockerImages(params.SERVER_CONTAINER_NAME)
+                jsUtil.deleteLocalDockerImages(params.CLIENT_CONTAINER_NAME)
+
+                // Updating versions.json file
+                jsUtil.updateVersionsJson(serverVersion.fullVersion, clientVersion.fullVersion, env.TICKET_NUMBER)
+
+                generalUtil.sendBuildStatus(env.WORKSPACE, 'SUCCESSFUL',
+                    "Server:${serverVersion.fullVersion} | Client:${clientVersion.fullVersion}",
+                    COMMIT_HASH)
             }
         }
         failure {

@@ -3,7 +3,14 @@ def fail = 'Fail'
 def generalUtil
 def unityUtil
 def sharedLib
+
 def resultStatus
+
+def prepareWorkspaceService
+def buildProjectService
+
+def prepareWorkspaceServiceClass
+def buildProjectServiceClass
 
 pipeline {
     agent any
@@ -103,6 +110,12 @@ pipeline {
                             // Load the necessary packages
                             resultStatus = sharedLib.resource.ResultStatus
 
+                            prepareWorkspaceService = sharedLib.service.general.PrepareWorkspaceService
+                            prepareWorkspaceServiceClass = prepareWorkspaceService.new(this)
+
+                            buildProjectService = sharedLib.service.unity.BuildProjectService
+                            buildProjectServiceClass = buildProjectService.new(this)
+
                             generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
                             unityUtil = load("${env.WORKSPACE}/groovy/unityHelper.groovy")
 
@@ -112,13 +125,16 @@ pipeline {
                                 error('Branch is up to date, no changes.')
                             }
 
-                            COMMIT_HASH = generalUtil.getFullCommitHash(env.WORKSPACE, PR_COMMIT)
+                            COMMIT_HASH = generalUtil.getFullCommitHash(env.WORKSPACE, PR_BRANCH, PR_COMMIT)
 
                             generalUtil.initializeEnvironment(env.WORKSPACE, COMMIT_HASH, PR_BRANCH)
 
                             generalUtil.cloneOrUpdateRepo(PROJECT_TYPE, env.WORKSPACE, PROJECT_DIR, REPO_SSH, PR_BRANCH)
 
                             generalUtil.mergeBranchIfNeeded()
+
+                            // Check for untracked LFS files and pull them if necessary
+                            prepareWorkspaceServiceClass.checkAndPullUntrackedLFSFiles()
                         } catch (Exception e) {
                             error "Failed for Prepare WORKSPACE: ${e.message}"
                         }
@@ -265,6 +281,9 @@ pipeline {
 
                     String stageName = 'Webgl'
                     String errorMassage = 'WebGL Build failed'
+
+                    // Check for lighting and reflection files
+                    buildProjectServiceClass.checkLightingAndReflectionFiles()
                     unityUtil.runUnityStage(stageName, errorMassage)
 
                     echo 'Sending Bitbucket WebGL build report'
