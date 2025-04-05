@@ -1,5 +1,4 @@
 import groovy.json.JsonSlurper
-import groovy.json.JsonOutput
 
 VERSION_SEPERATOR = '.'
 VERSION_CONFIG_FILE_NAME = 'versions.json'
