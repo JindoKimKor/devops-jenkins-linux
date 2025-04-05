@@ -108,7 +108,7 @@ pipeline {
                     resultStatus = sharedLib.resource.ResultStatus
 
                     generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
-                    generalUtil.pipelineHelper(this)
+                    generalUtil.pipelineHelper(steps)
                     jsUtil = load("${env.WORKSPACE}/groovy/jsHelper.groovy")
 
                     // Aborts the pipeline if it's not merging into the main.
