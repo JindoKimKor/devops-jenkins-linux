@@ -12,7 +12,7 @@ def pipeline
  *
  * @param pipeline       The pipeline object
  */
-void pipelineHelper(def pipeline){
+void pipelineHelper(def pipeline) {
     this.pipeline = pipeline
 }
 
