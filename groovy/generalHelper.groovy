@@ -2,6 +2,18 @@
 import groovy.json.JsonSlurperClassic
 import groovy.json.JsonOutput
 
+def pipeline
+
+/**
+ * A helper method for accessing the pipeline object from within the groovy script, should
+ * allow us to call Jenkins Utility methods such as findFile, writeJson etc.
+ *
+ * @param pipeline       The pipeline object
+ */
+void pipelineHelper(def pipeline){
+    this.pipeline = pipeline
+}
+
 /**
  * A helper method for logging messages. If the script is running in a Jenkins pipeline,
  * it will use the 'echo' step; otherwise, it falls back to println.
@@ -557,7 +569,7 @@ Map checkQualityGateStatus(String projectKey, String adminToken) {
         def buildStatus = new JsonSlurperClassic().parseText(buildStatusResponse)
 
         // Print the response in a pretty format
-        def prettyJson = JsonOutput.prettyPrint(JsonOutput.toJson(buildStatus))
+        def prettyJson = this.pipeline.writeJSON(json: buildStatus, pretty: true, returnText: true)
         logMessage(prettyJson)
 
         // Check whether the Quality Gate is still processing or not
@@ -596,7 +608,7 @@ Map checkQualityGateStatus(String projectKey, String adminToken) {
             def qualityGateResult = new JsonSlurperClassic().parseText(qualityGateResultResponse)
 
             // Print the response in a pretty format
-            prettyJson = JsonOutput.prettyPrint(JsonOutput.toJson(qualityGateResult))
+            prettyJson = this.pipeline.writeJSON(json: buildStatus, pretty: true, returnText: true)
             logMessage(prettyJson)
 
             // Check analysis status of new code

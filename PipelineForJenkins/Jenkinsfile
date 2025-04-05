@@ -105,6 +105,7 @@ pipeline {
 
                             echo 'Preparing the workspace...'
                             generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
+                            generalUtil.pipelineHelper(this)
 
                             if (generalUtil.isBranchUpToDateWithRemote(PR_BRANCH) && !TEST_RUN.equals('Y')) {
                                 echo 'Local branch commit is up to date with remote branch, no changes. Aborting pipeline.'
