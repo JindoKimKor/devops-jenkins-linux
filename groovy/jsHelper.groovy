@@ -41,18 +41,20 @@ void logMessage(String message) {
  */
 String findTestingDirs(String projectFolder) {
     def directoriesToTest = []
-    // Use a shell command to find+test to search for subdirectories containing a package.json file
-    def command = "find ${projectFolder} -mindepth 1 -maxdepth 1 -type d -exec test -f '{}/package.json' \\; -print"
-    def result = sh(script: command, returnStdout: true).trim()
+    // Use Jenkins' findFiles to search for package.json files in immediate subdirectories
+    def packageFiles = findFiles(glob: "${projectFolder}/*/package.json")
 
-    if (result) {
-        result.split('\n').each { dir ->
+    if (packageFiles && packageFiles.size() > 0) {
+        packageFiles.each { file ->
+            // Remove '/package.json' to get the parent directory
+            def dir = file.path.replace('/package.json', '')
             logMessage("Directory with package.json: ${dir}")
             directoriesToTest.add(dir)
         }
     } else {
         logMessage('No directories with package.json found')
     }
+
     return directoriesToTest.join(',')
 }
 

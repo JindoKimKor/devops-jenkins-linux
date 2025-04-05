@@ -22,25 +22,34 @@ class JsHelperSpec extends Specification {
         dir3.mkdirs()
         // No package.json in this directory
 
+        // Load the helper script (adjust the path as needed)
         def helper = new GroovyScriptEngine('./groovy').with {
             loadScriptByName('jsHelper.groovy').newInstance()
         }
-        //can't run sh from within groovy tests, so we are forced to mock it.
-        helper.metaClass.sh = { Map args ->
-            def script = args.script
-            if (script.contains("find")) {
-                return "${new File(tempDir, 'subDir1').absolutePath}\n${new File(tempDir, 'subDir2').absolutePath}"
+
+        // Create a mocked pipeline object that implements findFiles
+        def mockPipeline = [ findFiles: { Map args ->
+            // The glob is expected to be something like "${projectFolder}/*/package.json"
+            // Here we simulate a search within tempDir by returning file objects for subDir1 and subDir2
+            def glob = args.glob
+            if (glob.contains(tempDir.absolutePath)) {
+                return [
+                    [ path: new File(dir1, 'package.json').absolutePath ],
+                    [ path: new File(dir2, 'package.json').absolutePath ]
+                ]
             }
-            return ""
-        }
-        println "Helper methods: ${helper.metaClass.methods*.name}"
+            return []
+        }]
+
+        // Inject the mock pipeline context
+        helper.pipelineHelper(mockPipeline)
 
         when:
         // Call the method under test
         def result = helper.findTestingDirs(tempDir.absolutePath)
 
         then:
-        // Verify the result
+        // Verify the result returns the parent directories of the package.json files
         result.split(',') as Set == [dir1.absolutePath, dir2.absolutePath] as Set
 
         cleanup:
@@ -57,26 +66,21 @@ class JsHelperSpec extends Specification {
         def helper = new GroovyScriptEngine('./groovy').with {
             loadScriptByName('jsHelper.groovy').newInstance()
         }
-        // can't run sh from within groovy tests, instead we mock it
-        helper.metaClass.sh = { Map args ->
-            def script = args.script
-            if (script.contains("find") && script.contains("tempEmptyDir")) {
-                return "" // Simulate no match for tempEmptyDir
-            }
-            return ""
-        }
-        println "Helper methods: ${helper.metaClass.methods*.name}"
+
+        // Create a mock pipeline that returns an empty list for findFiles
+        def mockPipeline = [ findFiles: { Map args -> 
+            return [] 
+        }]
+
+        helper.pipelineHelper(mockPipeline)
 
         when:
-        // Call the method under test
         def result = helper.findTestingDirs(tempDir.absolutePath)
 
         then:
-        // Verify the result
         result == ""
 
         cleanup:
-        // Clean up temporary files and directories
         tempDir.deleteDir()
     }
 }
