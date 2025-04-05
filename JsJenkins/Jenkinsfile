@@ -105,9 +105,9 @@ pipeline {
                         resultStatus = sharedLib.resource.ResultStatus
 
                         generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
-                        generalUtil.pipelineHelper(this)
+                        generalUtil.pipelineHelper(steps)   // Pass 'steps' instead of 'this'
                         jsUtil = load("${env.WORKSPACE}/groovy/jsHelper.groovy")
-                        jsUtil.pipelineHelper(this)
+                        jsUtil.pipelineHelper(steps)
 
                         if (generalUtil.isBranchUpToDateWithRemote(PR_BRANCH)) {
                             echo 'Current branch is up-to-date with origin/${destinationBranch}. Aborting pipeline.'
