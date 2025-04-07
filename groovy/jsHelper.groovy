@@ -3,7 +3,9 @@ import groovy.json.JsonSlurper
 VERSION_SEPERATOR = '.'
 VERSION_CONFIG_FILE_NAME = 'versions.json'
 
+// groovylint-disable VariableName, UnusedVariable
 def pipeline
+// groovylint-disable VariableName, UnusedVariable
 
 /**
  * A helper method for accessing the pipeline object from within the groovy script, should

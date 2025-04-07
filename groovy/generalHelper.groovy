@@ -1,7 +1,9 @@
 #!groovy
 import groovy.json.JsonSlurperClassic
 
+// groovylint-disable VariableName, UnusedVariable
 def pipeline
+// groovylint-disable VariableName, UnusedVariable
 
 /**
  * A helper method for accessing the pipeline object from within the groovy script, should
@@ -559,7 +561,7 @@ Map checkQualityGateStatus(String projectKey, String adminToken) {
         try {
             // Execute the HTTP GET
             buildStatusResponse = sh(script: buildStatusAPIcall, returnStdout: true).trim()
-        } 
+        }
         catch (Exception e) {
             logMessage("HTTP request failed with error: ${e.getMessage()}")
             break
@@ -596,7 +598,7 @@ Map checkQualityGateStatus(String projectKey, String adminToken) {
             logMessage('---------------------------------------------------------------------------------------------------')
             logMessage("Send an HTTP GET request to SonarQube Server using ${qualityGateResultURL}")
 
-            String qualityGateResultResponse = ""
+            String qualityGateResultResponse = ''
             try {
                 qualityGateResultResponse = sh(script: qualityGateResultAPIcall, returnStdout: true).trim()
             } catch (Exception e) {
