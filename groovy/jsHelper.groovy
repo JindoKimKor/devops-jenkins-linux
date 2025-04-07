@@ -349,7 +349,8 @@ void initializeVersionJsonFile(String serverContainerName, String clientContaine
                 ]
 
                 // Serialize the map to JSON string with indentation
-                String jsonText = pipeline.writeJSON(json: versionJson, pretty: true, returnText: true)
+                // pretty: number of tabs
+                String jsonText = pipeline.writeJSON(json: versionJson, pretty: 1, returnText: true)
 
                 // Save to file
                 writeFile file: "${VERSION_CONFIG_FILE_NAME}", text: jsonText
