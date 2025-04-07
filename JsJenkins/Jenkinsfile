@@ -128,7 +128,6 @@ pipeline {
 
                         // Save directories pipeline is going to test. unique to JS pipeline
                         echo 'find Testing Dirs'
-                        sh 'ls -R' 
                         env.TEST_DIRECTORIES = jsUtil.findTestingDirs(PROJECT_TYPE)
                         echo "Testing directories: ${env.TEST_DIRECTORIES}"
                     }

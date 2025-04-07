@@ -41,19 +41,26 @@ void logMessage(String message) {
  */
 String findTestingDirs(String projectFolder) {
     def directoriesToTest = []
-    // Use Jenkins' findFiles to search for package.json files in immediate subdirectories
-    def packageFiles = this.pipeline.findFiles(glob: "${projectFolder}/*/package.json")
+    // Use Jenkins' findFiles to search for package.json files in immediate subdirectories /package.json
+    def subDirs = this.pipeline.findFiles(glob: "${projectFolder}/*").findAll { it.directory }
 
-    if (packageFiles && packageFiles.size() > 0) {
-        packageFiles.each { file ->
-            // Remove '/package.json' to get the parent directory
-            def dir = file.path.replace('/package.json', '')
-            logMessage("Directory with package.json: ${dir}")
-            directoriesToTest.add(dir)
+    if (subDirs && subDirs.size() > 0) {
+        subDirs.each { dir ->
+            logMessage("Subdirectory found: ${dir.path}")
         }
     } else {
-        logMessage('No directories with package.json found')
+        logMessage("No subdirectories found in ${projectFolder}")
     }
+    // if (packageFiles && packageFiles.size() > 0) {
+    //     packageFiles.each { file ->
+    //         // Remove '/package.json' to get the parent directory
+    //         def dir = file.path.replace('/package.json', '')
+    //         logMessage("Directory with package.json: ${dir}")
+    //         directoriesToTest.add(dir)
+    //     }
+    // } else {
+    //     logMessage('No directories with package.json found')
+    // }
 
     return directoriesToTest.join(',')
 }
