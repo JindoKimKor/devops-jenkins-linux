@@ -568,7 +568,7 @@ Map checkQualityGateStatus(String projectKey, String adminToken) {
         def buildStatus = new JsonSlurperClassic().parseText(buildStatusResponse)
 
         // Print the response in a pretty format
-        def prettyJson = this.pipeline.writeJSON(json: buildStatus, pretty: true, returnText: true)
+        def prettyJson = this.pipeline.writeJSON(json: buildStatus, pretty: 1, returnText: true)
         logMessage(prettyJson)
 
         // Check whether the Quality Gate is still processing or not
@@ -607,7 +607,7 @@ Map checkQualityGateStatus(String projectKey, String adminToken) {
             def qualityGateResult = new JsonSlurperClassic().parseText(qualityGateResultResponse)
 
             // Print the response in a pretty format
-            prettyJson = this.pipeline.writeJSON(json: buildStatus, pretty: true, returnText: true)
+            prettyJson = this.pipeline.writeJSON(json: buildStatus, pretty: 1, returnText: true)
             logMessage(prettyJson)
 
             // Check analysis status of new code
