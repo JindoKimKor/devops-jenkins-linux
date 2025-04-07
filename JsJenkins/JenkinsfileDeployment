@@ -375,12 +375,12 @@ pipeline {
                     jsUtil.deleteOutdatedAcrImages(serverVersion.fullVersion, params.SERVER_CONTAINER_NAME)
 
                     // Update the Azure Container App
-                    // jsUtil.updateContainerApp(
-                    //     params.AZ_RESOURCE_GROUP,
-                    //     env.AZ_CONTAINER_REGISTRY_NAME,
-                    //     params.SERVER_CONTAINER_NAME,
-                    //     serverVersion.fullVersion
-                    // )
+                    jsUtil.updateContainerApp(
+                        params.AZ_RESOURCE_GROUP,
+                        env.AZ_CONTAINER_REGISTRY_NAME,
+                        params.SERVER_CONTAINER_NAME,
+                        serverVersion.fullVersion
+                    )
                 }
             }
         }
@@ -427,12 +427,12 @@ pipeline {
                     jsUtil.deleteOutdatedAcrImages(clientVersion.fullVersion, params.CLIENT_CONTAINER_NAME)
 
                     // Update the Azure Container App
-                    // jsUtil.updateContainerApp(
-                    //     params.AZ_RESOURCE_GROUP,
-                    //     env.AZ_CONTAINER_REGISTRY_NAME,
-                    //     params.CLIENT_CONTAINER_NAME,
-                    //     clientVersion.fullVersion
-                    // )
+                    jsUtil.updateContainerApp(
+                        params.AZ_RESOURCE_GROUP,
+                        env.AZ_CONTAINER_REGISTRY_NAME,
+                        params.CLIENT_CONTAINER_NAME,
+                        clientVersion.fullVersion
+                    )
                     /* groovylint-enable DuplicateStringLiteral */
                 }
             }
