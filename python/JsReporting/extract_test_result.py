@@ -142,7 +142,7 @@ def remove_node_module_lines(message):
     Returns:
         list: A list of dictionaries containing failure details.
 """
-def extract_failure_details(file_path, project_type, debug=False):
+def extract_failure_details(file_path, project_folder_name, debug=False):
     # Extract the list of failed tests ("failed") from the given test-results.json file
     test_summary = extract_test_summary(file_path, debug, filter_status="failed")
 
@@ -151,44 +151,39 @@ def extract_failure_details(file_path, project_type, debug=False):
     with open(file_path, 'r', encoding='utf-8') as file:
         data = json.load(file)
 
-    # Retrieve failed test names from test_summary['details']
+    seen = set()
+
     for failed_test in test_summary['details']:
         test_name = failed_test['test_name']
 
-        # Retrieve details of failed tests from test-results.json
         for test_result in data.get("testResults", []):
             source_file = test_result.get("name", "Unknown File")
-
-            # Retrieve test case results (supports both assertionResults and testResults)
             test_cases = test_result.get("assertionResults") or test_result.get("testResults") or []
-            
+
             for assertion in test_cases:
-                # Process only failed tests by checking if they match failed 'test_name' 
                 if assertion.get("title") == test_name:
-                    # Retrieve the value of assertion["failureMessages"]
                     failure_messages = assertion.get("failureMessages", []) or assertion.get("failureDetails", [])
-
-                    # Remove unnecessary values from description data
+                    
                     for message in failure_messages:
-                        message = remove_node_module_lines(message)                             # Remove lines containing 'node_module' or 'node_modules'
-                        formatted_message = sanitize_description(message)                       # Remove unnecessary spaces, special characters, etc.
+                        message = remove_node_module_lines(message)
+                        formatted_message = sanitize_description(message)
 
-                        # Extract file name and line number
-                        match = re.search(r'at (.+):(\d+):(\d+)', message)  # Match file path and line number
-
-                        # Extract file name and line number if regular expression match result is found
+                        match = re.search(r'at (.+):(\d+):(\d+)', message)
                         line_number = "N/A"
                         if match:
-                            source_file = match.group(1)  # Absolute source file path
-                            line_number = int(match.group(2))  # Error occurred line number
+                            source_file = match.group(1)
+                            line_number = int(match.group(2))
 
-                        # Change absolute path to relative path so that Bitbucket properly points to the source code
-                        if project_type in source_file:                                          # Check if the source_file path contains the project_type (e.g., client or server)
-                            source_file = source_file.split(project_type, 1)[-1]                 # Get only the part after project_type
-                            source_file = os.path.join(project_type, source_file.lstrip('\\/'))  # Remove / or \(backslash) from the front of the path
-                            source_file = source_file.replace('\\', '/')                         # Replace backslashes with forward slashes
+                        if project_folder_name in source_file:
+                            source_file = source_file.split(project_folder_name, 1)[-1]
+                            source_file = os.path.join(project_folder_name, source_file.lstrip('\\/'))
+                            source_file = source_file.replace('\\', '/')
 
-                        # Store data
+                        key = (test_name, source_file, line_number)
+                        if key in seen:
+                            continue
+                        seen.add(key)
+
                         failed_tests_info.append({
                             "test_name": test_name,
                             "source_file": source_file,
