@@ -409,7 +409,7 @@ void updateVersionsJson(String serverVersion, String clientVersion, String ticke
             ]
 
             // Serialize map to JSON string
-            String jsonText = pipeline.writeJSON(json: versionJson, pretty: true, returnText: true)
+            String jsonText = pipeline.writeJSON(json: versionJson, pretty: 1, returnText: true)
 
             // Save updated JSON
             writeFile file: "${VERSION_CONFIG_FILE_NAME}", text: jsonText
