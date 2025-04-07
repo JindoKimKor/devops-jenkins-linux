@@ -15,12 +15,9 @@ from JsReporting.extract_test_result import extract_failure_details
 Command Line Arguments
  - Required Arguments  
     >> commit             : The target commit hash to submit the report
+    >> project_folder_name: Root folder name of project 
     >> coverage_file_path : Path to the JSON coverage result file (e.g. coverage-summary.json)
     >> test_file_path     : Path to the JSON test result file (e.g. test-results.json)
-
- - Mutually Exclusive Flags (only one can be selected)
-    >> --server       : Indicates the result comes from the server-side project
-    >> --client       : Indicates the result comes from the client-side project
 
  - Optional Argument 
     >> --debug        : Enable debug display
@@ -28,13 +25,9 @@ Command Line Arguments
 # Required Arguments  
 parser = argparse.ArgumentParser(description="Create and submit Bitbucket PR report form.")
 parser.add_argument("commit", help="The commit hash the report will be sent to.")
-parser.add_argument("coverage_file_path", help="Path to coverage-summary.json.")  
+parser.add_argument("project_folder_name", help="Root directory of project.")   
+parser.add_argument("coverage_file_path", help="Path to coverage-summary.json.")
 parser.add_argument("test_file_path", help="Path to test-results.json.") 
-
-# Mutually Exclusive Flags
-group = parser.add_mutually_exclusive_group(required=True)  # Only one option can be selected
-group.add_argument('--server', action='store_true', help='Indicates the result is from a server-side project')
-group.add_argument('--client', action='store_true', help='Indicates the result is from a client-side project')
 
 # Optional Argument 
 parser.add_argument("--debug", action="store_true", help="Enable debug mode")
@@ -76,12 +69,12 @@ headers = {
     Returns:
         dict: Response status and message from Bitbucket (success or failed).
 """
-def create_report(commit_hash, coverage_file_path, test_file_path, project_type, debug=False):
+def create_report(commit_hash, project_folder_name, coverage_file_path, test_file_path, debug=False):
     # Build the Bitbucket report url
     # Path parameters should be followed the format below
     # https://api.bitbucket.org/2.0/repositories/{workspace}/{repo_slug}/commit/{commit}/reports/{reportId}'
     # example of pr_repo: https://api.bitbucket.org/2.0/repositories/VARLab/varlab-asset-store
-    report_url = f'{pr_repo}/commit/{commit_hash}/reports/{project_type}-coverage-report'
+    report_url = f'{pr_repo}/commit/{commit_hash}/reports/{project_folder_name}-coverage-report'
 
     # Get coverage result
     # Code coverage summary will be returned as a dictionary
@@ -96,12 +89,12 @@ def create_report(commit_hash, coverage_file_path, test_file_path, project_type,
 
     # Create the Bitbucket coverage report form    
     report = json.dumps({ 
-        "title": f"{ticket_number}: {project_type.capitalize()} Test and Coverage Report",
+        "title": f"{ticket_number}: {project_folder_name.capitalize()} Test and Coverage Report",
         "details": f"Test-Results: {test_result['summary']['passed_tests']}/{test_result['summary']['total_tests']}",
         "report_type": "COVERAGE",
         "reporter": "Jenkins",
         "result": "PASSED" if is_tests_passed else "FAILED",
-        "link": f"https://webdlx.vconestoga.com/{folder_name}/Reports/{ticket_number}/{project_type}-report/index.html",
+        "link": f"https://webdlx.vconestoga.com/{folder_name}/Reports/{ticket_number}/{project_folder_name}-report/index.html",
         "data": [
             {
                 "type": "PERCENTAGE",
@@ -171,8 +164,8 @@ def create_report(commit_hash, coverage_file_path, test_file_path, project_type,
     Returns:
         dict: Response status and message from Bitbucket (success or failed).
 """
-def put_annotation(commit_hash, test_file_path, project_type, debug=False):    
-    failure_result = extract_failure_details(test_file_path, project_type, debug)
+def put_annotation(commit_hash, project_folder_name, test_file_path, debug=False):    
+    failure_result = extract_failure_details(test_file_path, project_folder_name, debug)
     annotation_results = []
 
     for index, failure in enumerate(failure_result, start=1):
@@ -180,7 +173,7 @@ def put_annotation(commit_hash, test_file_path, project_type, debug=False):
         # Path parameters should be followed the format below
         # https://api.bitbucket.org/2.0/repositories/{workspace}/{repo_slug}/commit/{commit}/reports/{reportId}/annotations/{annotationId}
         # example of pr_repo: https://api.bitbucket.org/2.0/repositories/VARLab/varlab-asset-store
-        annotation_url = f'{pr_repo}/commit/{commit_hash}/reports/{project_type}-coverage-report/annotations/{ticket_number}-{index}'
+        annotation_url = f'{pr_repo}/commit/{commit_hash}/reports/{project_folder_name}-coverage-report/annotations/{ticket_number}-{index}'
         annotation = json.dumps({
             "external_id": f"{ticket_number}-{index}",
             "annotation_type": "VULNERABILITY",
@@ -228,7 +221,7 @@ def put_annotation(commit_hash, test_file_path, project_type, debug=False):
 
 
 
-def main(commit_hash, coverage_file_path, test_file_path, project_type, debug=False):
+def main(commit_hash, project_folder_name, coverage_file_path, test_file_path, debug=False):
     """
     Main function of this file is to build the Bitbucket Code Coverage or Test Result Report form and
     create or update the PR report.
@@ -240,10 +233,10 @@ def main(commit_hash, coverage_file_path, test_file_path, project_type, debug=Fa
         print(f"   - Commit: {commit_hash}")
         print(f"   - Coverage File: {coverage_file_path}")
         print(f"   - Test File: {test_file_path}")
-        print(f"   - Report Type: {project_type}")
+        print(f"   - Project Folder: {project_folder_name}")
 
     # Create Bitbucket report API request
-    report_api_result = create_report(commit_hash, coverage_file_path, test_file_path, project_type, debug)
+    report_api_result = create_report(commit_hash, project_folder_name, coverage_file_path, test_file_path,  debug)
     if debug:
         print("\n\nReport API Request Response:")
         if report_api_result.get("status") == "success":
@@ -259,7 +252,7 @@ def main(commit_hash, coverage_file_path, test_file_path, project_type, debug=Fa
 
 
     # Put annotations at the Bitbucket report
-    annotation_api_results = put_annotation(commit_hash, test_file_path, project_type, debug)
+    annotation_api_results = put_annotation(commit_hash, project_folder_name, test_file_path, debug)
     if debug:
         print("\n\nBitbucket Annotation API Request Response:")
         if annotation_api_results:
@@ -280,10 +273,8 @@ if __name__ == "__main__":
 
     # Pass arguments to main() as parameters
     # Determine the type of report
-    if args.server:
-        main(args.commit, args.coverage_file_path, args.test_file_path, "server", args.debug)
-    elif args.client:
-        main(args.commit, args.coverage_file_path, args.test_file_path, "client", args.debug)
+    main(args.commit, args.project_folder_name, args.coverage_file_path, args.test_file_path, args.debug)
+
 
 
 

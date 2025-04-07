@@ -211,11 +211,11 @@ pipeline {
                     generalUtil.publishTestResultsHtmlToWebServer(
                         FOLDER_NAME, TICKET_NUMBER,
                         "${PROJECT_DIR}/${params.SERVER_SOURCE_FOLDER}/coverage/${params.SERVER_SOURCE_FOLDER}/lcov-report",
-                         'server')
+                        "${params.CLIENT_SOURCE_FOLDER}")
                     generalUtil.publishTestResultsHtmlToWebServer(
                         FOLDER_NAME, TICKET_NUMBER,
                         "${PROJECT_DIR}/${params.CLIENT_SOURCE_FOLDER}/coverage/${params.CLIENT_SOURCE_FOLDER}/lcov-report",
-                        'client')
+                        "${params.SERVER_SOURCE_FOLDER}")
 
                     echo 'Retrieve file paths of test summary JSON files'
                     final String COVERAGE_SUMMARY_FILE_NAME = 'coverage-summary.json'
@@ -240,10 +240,11 @@ pipeline {
                             echo "Test Summary Path: ${serverTestSummaryDirs['testSummaryDir']}"
 
                             echo 'Send the server-side coverage report to Bitbucket'
-                            String cmdArgs = " ${COMMIT_HASH}" +
-                                             " ${serverTestSummaryDirs['coverageSummaryDir']}" +
-                                             " ${serverTestSummaryDirs['testSummaryDir']}" +
-                                             ' --server'
+                            String cmdArgs =
+                                " ${COMMIT_HASH}" +
+                                " ${params.SERVER_SOURCE_FOLDER}" +
+                                " ${serverTestSummaryDirs['coverageSummaryDir']}" +
+                                " ${serverTestSummaryDirs['testSummaryDir']}"
 
                             // Pass '--debug' flag to create_bitbucket_coverage_report.py when a developer enable 'DEBUG_MODE'
                             if ((params.DEBUG_MODE ?: '').toUpperCase() == 'Y') {
@@ -283,9 +284,10 @@ pipeline {
 
                             String cmdArgs =
                                 " ${COMMIT_HASH}" +
+                                " ${params.CLIENT_SOURCE_FOLDER}" +
                                 " ${clientTestSummaryDirs['coverageSummaryDir']}" +
-                                " ${clientTestSummaryDirs['testSummaryDir']}" +
-                                ' --client'
+                                " ${clientTestSummaryDirs['testSummaryDir']}"
+
                             // Pass '--debug' flag to create_bitbucket_coverage_report.py when a developer enable 'DEBUG_MODE'
                             if ((params.DEBUG_MODE ?: '').toUpperCase() == 'Y') {
                                 cmdArgs += ' --debug'
