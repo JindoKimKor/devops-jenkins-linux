@@ -29,13 +29,10 @@ class JsHelperSpec extends Specification {
 
         // Create a mocked pipeline object that implements findFiles
         def mockPipeline = [ findFiles: { Map args ->
-            // The glob is expected to be something like "${projectFolder}/*/package.json"
-            // Here we simulate a search within tempDir by returning file objects for subDir1 and subDir2
-            def glob = args.glob
-            if (glob.contains(tempDir.absolutePath)) {
+            if (args.glob == '*/package.json') {
                 return [
-                    [ path: new File(dir1, 'package.json').absolutePath ],
-                    [ path: new File(dir2, 'package.json').absolutePath ]
+                    [ path: 'subDir1/package.json' ],
+                    [ path: 'subDir2/package.json' ]
                 ]
             }
             return []
