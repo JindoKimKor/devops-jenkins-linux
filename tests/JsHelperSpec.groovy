@@ -47,7 +47,7 @@ class JsHelperSpec extends Specification {
 
         then:
         // Verify the result returns the parent directories of the package.json files
-        result.split(',') as Set == [dir1.absolutePath, dir2.absolutePath] as Set
+        result.split(',') as Set == ['subDir1', 'subDir2'] as Set
 
         cleanup:
         // Clean up temporary files and directories
