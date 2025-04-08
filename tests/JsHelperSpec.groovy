@@ -22,45 +22,18 @@ class JsHelperSpec extends Specification {
         dir3.mkdirs()
         // No package.json in this directory
 
-        // Load the helper script (adjust the path as needed)
         def helper = new GroovyScriptEngine('./groovy').with {
             loadScriptByName('jsHelper.groovy').newInstance()
         }
-
-        // Create a mocked pipeline object that implements findFiles
-        def mockPipeline = [
-            findFiles: { Map args ->
-                def glob = args.glob
-                def baseDir = args.dir ?: '.'
-                if (glob == '*/package.json') {
-                    return [
-                        [ path: new File(new File(baseDir, 'subDir1'), 'package.json').absolutePath.replace('\\', '/') ],
-                        [ path: new File(new File(baseDir, 'subDir2'), 'package.json').absolutePath.replace('\\', '/') ]
-                    ]
-                }
-                return []
-            },
-            dir: { String path, Closure body ->
-                if (path == tempDir.absolutePath.replace('\\', '/')) {
-                    body.call()
-                }
-            }
-        ]
-
-            // Inject the mock pipeline context
-        helper.pipelineHelper(mockPipeline)
+        println "Helper methods: ${helper.metaClass.methods*.name}"
 
         when:
         // Call the method under test
-        def result = helper.findTestingDirs(tempDir.absolutePath.replace('\\', '/'))
+        def result = helper.findTestingDirs(tempDir.absolutePath)
 
         then:
-        // Verify the result returns the parent directories of the package.json files
-        def expectedDirectories = [
-            new File(tempDir, 'subDir1').absolutePath.replace('\\', '/'),
-            new File(tempDir, 'subDir2').absolutePath.replace('\\', '/')
-        ] as Set
-        result.split(',') as Set == expectedDirectories
+        // Verify the result
+        result.split(',') as Set == [dir1.absolutePath, dir2.absolutePath] as Set
 
         cleanup:
         // Clean up temporary files and directories
@@ -76,21 +49,18 @@ class JsHelperSpec extends Specification {
         def helper = new GroovyScriptEngine('./groovy').with {
             loadScriptByName('jsHelper.groovy').newInstance()
         }
-
-        // Create a mock pipeline that returns an empty list for findFiles
-        def mockPipeline = [ findFiles: { Map args -> 
-            return [] 
-        }]
-
-        helper.pipelineHelper(mockPipeline)
+        println "Helper methods: ${helper.metaClass.methods*.name}"
 
         when:
+        // Call the method under test
         def result = helper.findTestingDirs(tempDir.absolutePath)
 
         then:
+        // Verify the result
         result == ""
 
         cleanup:
+        // Clean up temporary files and directories
         tempDir.deleteDir()
     }
 }
