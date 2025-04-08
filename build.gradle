@@ -1,52 +1,126 @@
 plugins {
+    // Enables Groovy support for compiling and running code
+    // https://docs.gradle.org/current/userguide/groovy_plugin.html
     id 'groovy'
 }
 
 repositories {
+    // Standard repository for most open-source Java libraries
     mavenCentral()
     maven {
+        // Jenkins-specific libraries
         url "https://repo.jenkins-ci.org/releases"
     }
 }
 
 dependencies {
-// Use the Groovy BOM (Bill of Materials) for Groovy 4
-    implementation platform('org.apache.groovy:groovy-bom:4.0.24') // Compatible BOM version for Groovy 4
-    implementation 'org.apache.groovy:groovy' // Groovy language core library.
-    implementation 'org.apache.groovy:groovy-json' // JSON processing Groovy module.
+    /**
+     * ─────────────────────────────────────────
+     * Core Dependencies for Groovy and Jenkins
+     * ─────────────────────────────────────────
+     */
+    
+    // Ensures consistent Groovy 4 library versions across dependencies
+    // https://mvnrepository.com/artifact/org.apache.groovy/groovy-bom
+    implementation platform('org.apache.groovy:groovy-bom:4.0.24')
+
+    // Groovy core library
+    // https://mvnrepository.com/artifact/org.apache.groovy/groovy
+    implementation 'org.apache.groovy:groovy'
+    
+    // Groovy module for processing JSON data.
+    // https://mvnrepository.com/artifact/org.apache.groovy/groovy-json
+    implementation 'org.apache.groovy:groovy-json'
+
+    // API for the Simple Logging Facade for Java.	
+    // https://mvnrepository.com/artifact/org.slf4j/slf4j-api
     implementation 'org.slf4j:slf4j-api:1.7.36'
 
-    implementation 'org.jenkins-ci.main:jenkins-core:2.498' // Jenkins Core library, containing basic classes and methods used in Jenkins Pipeline.
-    // Use the Spock BOM for Groovy 4 compatibility
-    testImplementation platform("org.spockframework:spock-bom:2.3-groovy-4.0") // Spock BOM for Groovy 4
+    // Core Jenkins APIs – required for interacting with and mocking Jenkins internals
+    // https://mvnrepository.com/artifact/org.jenkins-ci.main/jenkins-core
+    implementation 'org.jenkins-ci.main:jenkins-core:2.498'
 
-    // https://repo.maven.apache.org/maven2/com/homeaway/devtools/jenkins/jenkins-spock/ To check latest version
+    /**
+     * ─────────────────────────────────────────
+     * Test Dependencies
+     * ─────────────────────────────────────────
+     * These are grouped based on the testing strategy:
+     *
+     * 1. Spock Framework – for BDD-style Groovy tests
+     * 2. Jenkins Pipeline testing – for mocking and verifying pipeline steps
+     * 3. JUnit support – for compatibility with legacy or JUnit-based tools
+     */
+
+    // ── Spock Framework ──
+
+    // Spock BOM aligned with Groovy 4 compatibility
+    // https://mvnrepository.com/artifact/org.spockframework/spock-bom
+    implementation 'org.spockframework:spock-bom:2.4-M5-groovy-4.0'
+
+    // Core Spock testing framework (extends Specification)
+    // https://mvnrepository.com/artifact/org.spockframework/spock-core
+    testImplementation 'org.spockframework:spock-core'
+
+    // Enables running Spock tests under JUnit 4 engines
+    // https://mvnrepository.com/artifact/org.spockframework/spock-junit4
+    testImplementation 'org.spockframework:spock-junit4:2.4-M4-groovy-4.0'
+
+    // ── Jenkins Pipeline Testing ──
+
+    // Jenkins Spock – built on Spock, provides JenkinsPipelineSpecification for clean DSL-style pipeline tests
+    // https://mvnrepository.com/artifact/com.homeaway.devtools.jenkins/jenkins-spock
     testImplementation 'com.homeaway.devtools.jenkins:jenkins-spock:2.1.5'
-    testImplementation 'com.lesfurets:jenkins-pipeline-unit:1.9'
-    testImplementation "org.spockframework:spock-core" // Core Spock framework
-    testImplementation "org.spockframework:spock-junit4" // For JUnit 4 integration, if needed
-    testImplementation 'jakarta.servlet:jakarta.servlet-api:6.0.0'
-    testImplementation 'ch.qos.logback:logback-classic:1.2.11'
+
+    // Jenkins Pipeline Unit – mock-based test support for Jenkins scripted/declarative pipelines
+    // Enables tests that extend BasePipelineTest (JUnit-based approach)
+    // https://mvnrepository.com/artifact/com.lesfurets/jenkins-pipeline-unit?repo=jenkins-releases
+    testImplementation 'com.lesfurets:jenkins-pipeline-unit:1.26'    
+
+    // ── Supporting Libraries ──
+
+    // API for defining and implementing steps in Jenkins pipelines.
+    // https://mvnrepository.com/artifact/org.jenkins-ci.plugins.workflow/workflow-step-api
     testImplementation 'org.jenkins-ci.plugins.workflow:workflow-step-api:2.24'
+
+    // JUnit Vintage Engine – enables execution of JUnit 4-based tests within the JUnit 5 platform.
+    // This is especially useful when using `BasePipelineTest`, which is based on JUnit,
+    // alongside Spock-based test classes such as `Specification` or `JenkinsPipelineSpecification`.
+    // With this setup, both testing styles can coexist in the same project.
+    // https://mvnrepository.com/artifact/org.junit.vintage/junit-vintage-engine
+    testImplementation 'org.junit.vintage:junit-vintage-engine:5.12.1'
+
+    // Servlet API – API for Jakarta Servlet, enabling web applications to handle HTTP requests and responses.
+    // https://mvnrepository.com/artifact/jakarta.servlet/jakarta.servlet-api
+    testImplementation 'jakarta.servlet:jakarta.servlet-api:6.1.0'
+
+    // Logging backend for tests (paired with slf4j)
+    // https://mvnrepository.com/artifact/ch.qos.logback/logback-classic
+    testImplementation 'ch.qos.logback:logback-classic:1.5.16'
 }
 
+// https://docs.gradle.org/current/userguide/groovy_plugin.html
 sourceSets {
+    // Defines the source directories for Groovy code that belongs to the main part of the project
     main {
         groovy {
             srcDirs = ['groovy', 'sharedLibraries/src']
         }
     }
+    // Defines the source directory for Groovy code that constitutes the project's tests.
     test {
         groovy {
             srcDirs = ['tests'] // Location for Spock test files
         }
     }
 }
-
 tasks.test {
+    // https://junit.org/junit5/docs/5.9.3/user-guide/index.html#running-tests-build
+    // Configures the test task in Gradle to utilize the JUnit Platform for executing tests
+    // Use JUnit Platform to enable Spock, JUnit 4, and JUnit 5 test engines
     useJUnitPlatform()
 }
 
+// Configure test logging to show detailed results
 test {
     testLogging {
         events "passed", "skipped", "failed"

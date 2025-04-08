@@ -11,8 +11,8 @@ class GeneralHelperSpec extends Specification {
 
         where:
         branchName         | expected
-        "feature/ABC-123"  | "ABC-123"
-        "hotfix/DEF-456"   | "DEF-456"
-        "release/no-match" | null
+        'feature/ABC-123'  | 'ABC-123'
+        'hotfix/DEF-456'   | 'DEF-456'
+        'release/no-match' | null
     }
 }
