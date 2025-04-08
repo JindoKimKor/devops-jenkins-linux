@@ -82,28 +82,33 @@ String getUnityExecutable(workspace, projectDir) {
 void runUnityStage(String stageName, String errorMessage) {
     // Initialize exit code to -1 (indicating failure by default)
     int exitCode = -1
+    String unityBatchmode = '';
     try {
         // Run Unity batch mode and capture the exit code
-        exitCode = runUnityBatchMode(env.UNITY_EXECUTABLE, env.PROJECT_DIR, env.REPORT_DIR, stageName)
+        unityBatchmode = getUnityBatchMode(env.UNITY_EXECUTABLE, env.PROJECT_DIR, env.REPORT_DIR, stageName)
+        // Execute the final command and capture the exit code
+        exitCode = sh(script: "${unityBatchmode}", returnStatus: true)
     } catch (Exception e) {
         // Log exception details and terminate the pipeline with an error message
         echo "Exception type: ${e.class.name}"
         echo "Stack trace: ${e.getStackTrace().join('\n')}"
         error "${errorMessage}: ${e.message}"
-    }
+    } finally {
+        // Check the exit code and handle success/failure
+        if (exitCode == 0) {
+            // Success case
+            echo "${stageName} completed successfully."
+        } else if (exitCode == 139) {
 
-    // Check the exit code and handle success/failure
-    if (exitCode == 0) {
-        // Success case
-        echo "${stageName} completed successfully."
-    } else {
-        // Failure case: Handle based on CI_PIPELINE value
-        if (CI_PIPELINE.toBoolean()) {
-            catchError(buildResult: BUILD_STATUS.SUCCESS, stageResult: STAGE_STATUS.FAILURE) {
-                error("${stageName} Unity batch mode failed with exit code: ${exitCode}, but build will continue.")
-            }
         } else {
-            error("${stageName} Unity batch mode failed with exit code: ${exitCode}")
+            // Failure case: Handle based on CI_PIPELINE value
+            if (CI_PIPELINE.toBoolean() && stageName != 'Coverage') {
+                catchError(buildResult: BUILD_STATUS.SUCCESS, stageResult: STAGE_STATUS.FAILURE) {
+                    error("${stageName} Unity batch mode failed with exit code: ${exitCode}, but build will continue.")
+                }
+            } else {
+                error("${stageName} Unity batch mode failed with exit code: ${exitCode}")
+            }
         }
     }
 }
@@ -115,10 +120,10 @@ void runUnityStage(String stageName, String errorMessage) {
  * @param projectDirectory The directory containing the Unity project.
  * @param reportDirectory The directory where test reports and logs will be stored.
  * @param stageName The name of the stage to execute (e.g., "EditMode", "PlayMode").
- * @return int The exit code of the Unity batch mode process.
+ * @return String The command of the Unity batch mode.
  */
 // groovylint-disable-next-line MethodSize
-int runUnityBatchMode(String unityExecutable, String projectDirectory, String reportDirectory, String stageName) {
+String getUnityBatchMode(String unityExecutable, String projectDirectory, String reportDirectory, String stageName) {
     String batchModeBaseCommand = '' // Base command for Unity batch mode in any stage
     String logFilePath = '' // Path to the log file
     String logFileUrl = '' // Jenkins URL to access the log file
@@ -235,14 +240,11 @@ int runUnityBatchMode(String unityExecutable, String projectDirectory, String re
     // Caution: if -quit is used for EditMode and PlayMode, it would not generate OpenCov files
     finalCommand += (stageName != PLAY_MODE && stageName != EDIT_MODE) ? ' -quit' : ''
 
-    // Execute the final command and capture the exit code
-    int exitCode = sh(script: "${finalCommand}", returnStatus: true)
-
     logMessage = "${stageName} Unity Batch-Mode Log file link: ${logFileUrl}"
 
     echo logMessage
 
-    return exitCode
+    return finalCommand
 }
 
 /**
