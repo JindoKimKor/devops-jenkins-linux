@@ -105,7 +105,7 @@ pipeline {
                         resultStatus = sharedLib.resource.ResultStatus
 
                         generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
-                        generalUtil.pipelineHelper(steps)   // Pass 'steps' instead of 'this'
+                        // generalUtil.pipelineHelper(steps)   // Pass 'steps' instead of 'this'
                         jsUtil = load("${env.WORKSPACE}/groovy/jsHelper.groovy")
                         // jsUtil.pipelineHelper(steps)
 
