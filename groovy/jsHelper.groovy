@@ -44,7 +44,7 @@ void logMessage(String message) {
 String findTestingDirs(String projectFolder) {
     def directoriesToTest = []
     // Use Jenkins' findFiles to search for package.json files in immediate subdirectories
-    this.pipeline.dir(projectFolder) {
+    dir(projectFolder) {
         def packageFiles = this.pipeline.findFiles(glob: '*/package.json')
 
         if (packageFiles && packageFiles.size() > 0) {
