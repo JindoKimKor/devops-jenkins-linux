@@ -22,39 +22,17 @@ class JsHelperSpec extends Specification {
         dir3.mkdirs()
         // No package.json in this directory
 
-        // Load the helper script (adjust the path as needed)
         def helper = new GroovyScriptEngine('./groovy').with {
             loadScriptByName('jsHelper.groovy').newInstance()
         }
-        
-        println helper.metaClass.methods*.name.findAll { it.contains('findTestingDirs') }
-
-        // Create a mocked pipeline object that implements findFiles
-        def mockPipeline = [
-            findFiles: { Map args ->
-                def glob = args.glob
-                if (glob == '*/package.json') {
-                    return [
-                        [ path: new File(dir1, 'package.json').absolutePath ],
-                        [ path: new File(dir2, 'package.json').absolutePath ]
-                    ]
-                }
-                return []
-            },
-            dir: { String path, Closure body ->
-                body.call()
-            }
-        ]
-
-        // Inject the mock pipeline context
-        helper.pipelineHelper(mockPipeline)
+        println "Helper methods: ${helper.metaClass.methods*.name}"
 
         when:
         // Call the method under test
         def result = helper.findTestingDirs(tempDir.absolutePath)
 
         then:
-        // Verify the result returns the parent directories of the package.json files
+        // Verify the result
         result.split(',') as Set == [dir1.absolutePath, dir2.absolutePath] as Set
 
         cleanup:
@@ -71,21 +49,18 @@ class JsHelperSpec extends Specification {
         def helper = new GroovyScriptEngine('./groovy').with {
             loadScriptByName('jsHelper.groovy').newInstance()
         }
-
-        // Create a mock pipeline that returns an empty list for findFiles
-        def mockPipeline = [ findFiles: { Map args ->
-            return []
-        }]
-
-        helper.pipelineHelper(mockPipeline)
+        println "Helper methods: ${helper.metaClass.methods*.name}"
 
         when:
+        // Call the method under test
         def result = helper.findTestingDirs(tempDir.absolutePath)
 
         then:
+        // Verify the result
         result == ""
 
         cleanup:
+        // Clean up temporary files and directories
         tempDir.deleteDir()
     }
 }
