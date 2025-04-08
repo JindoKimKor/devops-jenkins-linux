@@ -26,6 +26,8 @@ class JsHelperSpec extends Specification {
         def helper = new GroovyScriptEngine('./groovy').with {
             loadScriptByName('jsHelper.groovy').newInstance()
         }
+        
+        println helper.metaClass.methods*.name.findAll { it.contains('findTestingDirs') }
 
         // Create a mocked pipeline object that implements findFiles
         def mockPipeline = [
