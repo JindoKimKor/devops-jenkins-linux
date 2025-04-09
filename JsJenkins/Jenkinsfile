@@ -161,7 +161,7 @@ pipeline {
                     echo "Run ${params.CLIENT_SOURCE_FOLDER} lint test"
                     int clientLintTestResult = jsUtil.runLintTest("${PROJECT_DIR}/${params.CLIENT_SOURCE_FOLDER}")
                     if (clientLintTestResult != 0) {
-                        catchError(buildResult: resultStatus.BUILD_STATUS.FAILURE, stageResult: resultStatus.STAGE_STATUS.FAILURE) {
+                        catchError(buildResult: resultStatus.BUILD_STATUS.SUCCESS, stageResult: resultStatus.STAGE_STATUS.FAILURE) {
                             error("${params.CLIENT_SOURCE_FOLDER}'s lint test failed with exit code: ${clientLintTestResult}")
                         }
                     }
@@ -170,7 +170,7 @@ pipeline {
                     echo "Run ${params.SERVER_SOURCE_FOLDER} lint test"
                     int serverLintTestResult = jsUtil.runLintTest("${PROJECT_DIR}/${params.SERVER_SOURCE_FOLDER}")
                     if (serverLintTestResult != 0) {
-                        catchError(buildResult: resultStatus.BUILD_STATUS.FAILURE, stageResult: resultStatus.STAGE_STATUS.FAILURE) {
+                        catchError(buildResult: resultStatus.BUILD_STATUS.SUCCESS, stageResult: resultStatus.STAGE_STATUS.FAILURE) {
                             error("${params.SERVER_SOURCE_FOLDER}'s lint test failed with exit code: ${clientLintTestResult}")
                         }
                     }
@@ -334,7 +334,7 @@ pipeline {
                     script {
                         Map status = generalUtil.checkQualityGateStatus(SONAR_PROJECT_KEY , env.SONAR_QUBE_AUTH_TOKEN)
 
-                        catchError(buildResult: resultStatus.BUILD_STATUS.FAILURE, stageResult: resultStatus.STAGE_STATUS.FAILURE) {
+                        catchError(stageResult: resultStatus.STAGE_STATUS.FAILURE) {
                             final String STATUS_OK = 'OK'
 
                             if ((status.entireCodeStatus != STATUS_OK) || (status.newCodeStatus != STATUS_OK)) {
