@@ -81,12 +81,12 @@ String getUnityExecutable(workspace, projectDir) {
 void runUnityStage(String stageName, String errorMessage) {
     // Initialize exit code to -1 (indicating failure by default)
     int exitCode = -1
-    String unityBatchmode = '';
+    String unityBatchmodeCommand = ''
     try {
         // Run Unity batch mode and capture the exit code
-        unityBatchmode = getUnityBatchMode(env.UNITY_EXECUTABLE, env.PROJECT_DIR, env.REPORT_DIR, stageName)
+        unityBatchmodeCommand = getUnityBatchMode(env.UNITY_EXECUTABLE, env.PROJECT_DIR, env.REPORT_DIR, stageName)
         // Execute the final command and capture the exit code
-        exitCode = sh(script: "${unityBatchmode}", returnStatus: true)
+        exitCode = sh(script: "${unityBatchmodeCommand}", returnStatus: true, label: "${stageName} Unity Batch-Mode")
     } catch (Exception e) {
         // Log exception details and terminate the pipeline with an error message
         echo "Exception type: ${e.class.name}"
@@ -98,11 +98,10 @@ void runUnityStage(String stageName, String errorMessage) {
             // Success case
             echo "${stageName} completed successfully."
         } else if (exitCode == 139) {
-
         } else {
             // Failure case: Handle based on CI_PIPELINE value
             if (CI_PIPELINE.toBoolean() && stageName != 'Coverage') {
-                catchError(buildResult: BUILD_STATUS.SUCCESS, stageResult: STAGE_STATUS.FAILURE) {
+                catchError(buildResult: BUILD_STATUS.FAILURE, stageResult: STAGE_STATUS.FAILURE) {
                     error("${stageName} Unity batch mode failed with exit code: ${exitCode}, but build will continue.")
                 }
             } else {
@@ -269,9 +268,9 @@ String getCodeCoverageArguments(String projectDirectory, String reportDirectory,
      * @return String The name of the first .asmdef file without the extension.
      */
     Closure<String> fetAsmdefFileName = { String projectDir ->
-    // We use command shell execution here to remove the use of File() class type which is a security risk, because
-    // we cannot use findFiles from Jenkins without the pipeline context (passing 'this') as a parameter from the pipeline
-    // as this is chained through 3 calls in groovy and not called directly from the pipeline
+        // We use command shell execution here to remove the use of File() class type which is a security risk, because
+        // we cannot use findFiles from Jenkins without the pipeline context (passing 'this') as a parameter from the pipeline
+        // as this is chained through 3 calls in groovy and not called directly from the pipeline
         try {
             def result = sh(
                 script: """
