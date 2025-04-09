@@ -10,6 +10,7 @@ JsJenkins/versions.json
 node_modules/
 dist/
 bin/
+build/
 # Compiled Java class files
 *.class
 

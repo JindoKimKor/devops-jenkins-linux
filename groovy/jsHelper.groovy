@@ -1,5 +1,4 @@
 import groovy.json.JsonSlurper
-import groovy.json.JsonOutput
 
 VERSION_SEPERATOR = '.'
 VERSION_CONFIG_FILE_NAME = 'versions.json'
@@ -30,18 +29,20 @@ void logMessage(String message) {
  */
 String findTestingDirs(String projectFolder) {
     def directoriesToTest = []
-    def projectDir = new File(projectFolder)
+    // Use Jenkins' findFiles to search for package.json files in immediate subdirectories
+    dir(projectFolder) {
+        def packageFiles = findFiles(glob: '*/package.json')
 
-    // Check if the subdirectories have pacakge.json file
-    def subDirs = projectDir.listFiles().findAll { it.isDirectory() && new File(it, 'package.json').exists() }
-
-    if (subDirs) {
-        for (def dir:subDirs) {
-            logMessage("Directory with package.json: ${dir}")
-            directoriesToTest.add(dir.absolutePath)
+        if (packageFiles && packageFiles.size() > 0) {
+            packageFiles.each { file ->
+                // Remove '/package.json' to get the parent directory
+                def dir = file.path.replace('/package.json', '')
+                logMessage("Directory with package.json: ${dir}")
+                directoriesToTest.add(dir)
+            }
+        } else {
+            logMessage('No directories with package.json found')
         }
-    } else {
-        logMessage('No directories with package.json found')
     }
     return directoriesToTest.join(',')
 }
@@ -63,9 +64,9 @@ void installNpmInTestingDirs(String testingDirs) {
     List<String> testDirs = testingDirs.split(',') as List<String>
     for (String dirPath : testDirs) {
         // Check if directory exists
-        File dir = new File(dirPath)
-        if (!dir.exists() || !dir.isDirectory()) {
-            echo "Directory does not exist: ${dirPath}. Skipping..."
+        def isDir = sh(script: "test -d '${dirPath}'", returnStatus: true) == 0
+        if (!isDir) {
+            echo "Directory does not exist or is not a directory: ${dirPath}. Skipping..."
             continue
         }
 
@@ -78,10 +79,9 @@ void installNpmInTestingDirs(String testingDirs) {
         }
 
         // Check and read the audit report
-        File reportFile = new File("${dirPath}/audit-report.json")
-        if (reportFile.exists()) {
+        if (fileExists("${dirPath}/audit-report.json")) {
             echo 'Audit Report Content:'
-            echo reportFile.text
+            echo readFile("${dirPath}/audit-report.json")
 
             // Call the Python script to process the audit report
             String pythonCommand = """python '${WORKSPACE}/python/npm_audit.py'
@@ -338,7 +338,8 @@ void initializeVersionJsonFile(String serverContainerName, String clientContaine
                 ]
 
                 // Serialize the map to JSON string with indentation
-                String jsonText = JsonOutput.prettyPrint(JsonOutput.toJson(versionJson))
+                // pretty: number of tabs
+                String jsonText = writeJSON(json: versionJson, pretty: 1, returnText: true)
 
                 // Save to file
                 writeFile file: "${VERSION_CONFIG_FILE_NAME}", text: jsonText
@@ -397,7 +398,7 @@ void updateVersionsJson(String serverVersion, String clientVersion, String ticke
             ]
 
             // Serialize map to JSON string
-            String jsonText = JsonOutput.prettyPrint(JsonOutput.toJson(versionJson))
+            String jsonText = writeJSON(json: versionJson, pretty: 1, returnText: true)
 
             // Save updated JSON
             writeFile file: "${VERSION_CONFIG_FILE_NAME}", text: jsonText

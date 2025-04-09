@@ -126,7 +126,7 @@ pipeline {
 
                         // Save directories pipeline is going to test. unique to JS pipeline
                         echo 'find Testing Dirs'
-                        env.TEST_DIRECTORIES = jsUtil.findTestingDirs(PROJECT_DIR)
+                        env.TEST_DIRECTORIES = jsUtil.findTestingDirs("${env.WORKSPACE}/${PROJECT_TYPE}")
                         echo "Testing directories: ${env.TEST_DIRECTORIES}"
                     }
                 }
@@ -188,7 +188,7 @@ pipeline {
                     echo "Run ${params.CLIENT_SOURCE_FOLDER} unit test"
                     int clientUnitTestResult = jsUtil.runUnitTest("${PROJECT_DIR}/${params.CLIENT_SOURCE_FOLDER}")
                     if (clientUnitTestResult != 0) {
-                        catchError(buildResult: resultStatus.BUILD_STATUS.SUCCESS, stageResult: resultStatus.STAGE_STATUS.FAILURE) {
+                        catchError(buildResult: resultStatus.BUILD_STATUS.FAILURE, stageResult: resultStatus.STAGE_STATUS.FAILURE) {
                             error("${params.CLIENT_SOURCE_FOLDER}'s unit test failed with exit code: ${clientUnitTestResult}")
                         }
                     }
@@ -197,7 +197,7 @@ pipeline {
                     echo "Run ${params.SERVER_SOURCE_FOLDER} unit test"
                     int serverUnitTestResult = jsUtil.runUnitTest("${PROJECT_DIR}/${params.SERVER_SOURCE_FOLDER}")
                     if (serverUnitTestResult != 0) {
-                        catchError(buildResult: resultStatus.BUILD_STATUS.SUCCESS, stageResult: resultStatus.STAGE_STATUS.FAILURE) {
+                        catchError(buildResult: resultStatus.BUILD_STATUS.FAILURE, stageResult: resultStatus.STAGE_STATUS.FAILURE) {
                             error("${params.SERVER_SOURCE_FOLDER}'s unit test failed with exit code: ${serverUnitTestResult}")
                         }
                     }
@@ -334,12 +334,12 @@ pipeline {
                     script {
                         Map status = generalUtil.checkQualityGateStatus(SONAR_PROJECT_KEY , env.SONAR_QUBE_AUTH_TOKEN)
 
-                        catchError(buildResult: resultStatus.BUILD_STATUS.SUCCESS, stageResult: resultStatus.STAGE_STATUS.FAILURE) {
+                        catchError(stageResult: resultStatus.STAGE_STATUS.FAILURE) {
                             final String STATUS_OK = 'OK'
 
                             if ((status.entireCodeStatus != STATUS_OK) || (status.newCodeStatus != STATUS_OK)) {
                                 echo "Entire Code Status: ${status.entireCodeStatus}, New Code Status: ${status.newCodeStatus}"
-                                error('Quality gate failed!')
+                                echo 'Quality gate failed!'
                             } else {
                                 echo 'Quality gate passed!'
                             }

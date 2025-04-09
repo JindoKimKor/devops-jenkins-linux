@@ -1,7 +1,6 @@
 #!groovy
 import static resource.ResultStatus.STAGE_STATUS
 import static resource.ResultStatus.BUILD_STATUS
-import hudson.FilePath
 import groovy.json.JsonSlurper
 
 // groovylint-disable VariableName, UnusedVariable
@@ -270,18 +269,23 @@ String getCodeCoverageArguments(String projectDirectory, String reportDirectory,
      * @return String The name of the first .asmdef file without the extension.
      */
     Closure<String> fetAsmdefFileName = { String projectDir ->
-        // Define the target directory: ${projectDir}/Assets/Scripts
-        String targetDir = "${projectDir}/Assets/Scripts"
-        // Create a FilePath object for the target directory
-        FilePath scriptsDir = new FilePath(new File(targetDir))
-        // List only .asmdef files in the target directory (non-recursive)
-        FilePath[] files = scriptsDir.list('*.asmdef')
-        // Check if any .asmdef files were found
-        if (files.length > 0) {
-            // Return the name of the first .asmdef file without the extension
-            return files[0].getName().replace('.asmdef', '')
+    // We use command shell execution here to remove the use of File() class type which is a security risk, because
+    // we cannot use findFiles from Jenkins without the pipeline context (passing 'this') as a parameter from the pipeline
+    // as this is chained through 3 calls in groovy and not called directly from the pipeline
+        try {
+            def result = sh(
+                script: """
+                    find ${projectDir}/Assets/Scripts -maxdepth 1 -name '*.asmdef' | head -n 1 | xargs basename
+                """,
+                returnStdout: true
+            ).trim()
+
+            if (result) {
+                return result.replace('.asmdef', '')
+            }
+        } catch (Exception e) {
+            echo "[WARN] Failed to retrieve .asmdef filename: ${e.message}"
         }
-        // Return an empty string if no .asmdef files are found
         return ''
     }
 
@@ -324,12 +328,18 @@ String fetCoverageOptionsKeyAndValue(String assemblyName, String projectDir, Str
  */
 String loadPathsToExclude(String projectDir) {
     String codeCoverageSettingsFilePath = "${projectDir}/ProjectSettings/Packages/com.unity.testtools.codecoverage/Settings.json"
+
+    if (!fileExists(codeCoverageSettingsFilePath)) {
+        error "File not found: ${codeCoverageSettingsFilePath}"
+    }
+
     try {
-        JsonSlurper jsonSlurper = new JsonSlurper()
-        String codeCoverageSettingsContent = new File(codeCoverageSettingsFilePath).text
+        String codeCoverageSettingsContent = readFile(codeCoverageSettingsFilePath)
         echo "codeCoverageSettingsContent: ${codeCoverageSettingsContent}"
 
+        JsonSlurper jsonSlurper = new JsonSlurper()
         Map codeCoverageSettingsJsonObject = (Map) jsonSlurper.parseText(codeCoverageSettingsContent)
+
         List<Map> codeCoverageSettingItem = (List<Map>) (codeCoverageSettingsJsonObject.m_Dictionary?.m_DictionaryValues ?: [])
         Map pathsToExcludeItem = codeCoverageSettingItem.find { it.key == 'PathsToExclude' }
 

@@ -19,16 +19,6 @@ pipeline {
         string(name: 'PR_COMMIT', defaultValue: '', description: '')
         string(name: 'PR_PROJECT', defaultValue: '', description: '')
         string(name: 'PR_STATE', defaultValue: '', description: '')
-        string(name: 'CLIENT_SOURCE_FOLDER', defaultValue: 'client',
-            description: 'Folder name containing client-side resources')
-        string(name: 'SERVER_SOURCE_FOLDER', defaultValue: 'server',
-            description: 'Folder name containing client-side resources')
-        string(name: 'AZ_RESOURCE_GROUP', defaultValue: '',
-            description: 'Resource group to which the Azure container app belongs')
-        string(name: 'CLIENT_CONTAINER_NAME', defaultValue: '',
-            description: 'This is the name of client docker container image')
-        string(name: 'SERVER_CONTAINER_NAME', defaultValue: '',
-            description: 'This is the name of server docker container image')
         string(name: 'DEBUG_MODE', defaultValue: '',
             description: 'Display extra logs \nEnter Y or y for enabling a debug mode')
     }
@@ -108,6 +98,7 @@ pipeline {
                     resultStatus = sharedLib.resource.ResultStatus
 
                     generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
+                    generalUtil.pipelineHelper(steps)
                     jsUtil = load("${env.WORKSPACE}/groovy/jsHelper.groovy")
 
                     // Aborts the pipeline if it's not merging into the main.
