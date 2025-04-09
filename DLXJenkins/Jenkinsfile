@@ -192,7 +192,7 @@ pipeline {
                                 """
                             }
 
-                        catchError(buildResult: resultStatus.BUILD_STATUS.SUCCESS, stageResult: resultStatus.STAGE_STATUS.FAILURE) {
+                        catchError(buildResult: resultStatus.BUILD_STATUS.FAILURE, stageResult: resultStatus.STAGE_STATUS.FAILURE) {
                             error("Linting failed with exit code: ${exitCode}") //we exit no matter what on error code != 0
                         }
                     }
