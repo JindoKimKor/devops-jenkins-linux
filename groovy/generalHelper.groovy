@@ -1,6 +1,5 @@
 #!groovy
 import groovy.json.JsonSlurperClassic
-import groovy.json.JsonOutput
 
 /**
  * A helper method for logging messages. If the script is running in a Jenkins pipeline,
@@ -543,22 +542,21 @@ Map checkQualityGateStatus(String projectKey, String adminToken) {
         logMessage('--------------------------------------------------------------------------------------------------')
         logMessage("Send an HTTP GET request to SonarQube Server using ${buildStatusURL}")
 
-        // Execute the HTTP GET request
-        def process = buildStatusAPIcall.execute()
-        process.waitFor()
+        String buildStatusResponse = ''
 
-        // Check whether HTTP request was successfully executed or not
-        if (process.exitValue() != 0) {
-            logMessage("HTTP request failed with exit code: ${process.exitValue()}")
+        try {
+            // Execute the HTTP GET
+            buildStatusResponse = sh(script: buildStatusAPIcall, returnStdout: true).trim()
+        }
+        catch (Exception e) {
+            logMessage("HTTP request failed with error: ${e.getMessage()}")
             break
         }
 
-        // Store HTTP response as a String and transfer it to a Map
-        String buildStatusResponse = process.text
         def buildStatus = new JsonSlurperClassic().parseText(buildStatusResponse)
 
         // Print the response in a pretty format
-        def prettyJson = JsonOutput.prettyPrint(JsonOutput.toJson(buildStatus))
+        def prettyJson = writeJSON(json: buildStatus, pretty: 1, returnText: true)
         logMessage(prettyJson)
 
         // Check whether the Quality Gate is still processing or not
@@ -566,7 +564,6 @@ Map checkQualityGateStatus(String projectKey, String adminToken) {
             logMessage('Code Analysis is still in progress...')
 
             // Free the LazyMap and process object to avoid serialization issues
-            process = null
             buildStatus = null
 
             // Sleep for 10 seconds before retrying
@@ -587,22 +584,18 @@ Map checkQualityGateStatus(String projectKey, String adminToken) {
             logMessage('---------------------------------------------------------------------------------------------------')
             logMessage("Send an HTTP GET request to SonarQube Server using ${qualityGateResultURL}")
 
-            // Execute the HTTP GET request for Quality Gate results
-            def newProcess = qualityGateResultAPIcall.execute()
-            newProcess.waitFor()
-
-            // Check whether HTTP request was successfully executed or not
-            if (newProcess.exitValue() != 0) {
-                logMessage("HTTP request failed with exit code: ${newProcess.exitValue()}")
+            String qualityGateResultResponse = ''
+            try {
+                qualityGateResultResponse = sh(script: qualityGateResultAPIcall, returnStdout: true).trim()
+            } catch (Exception e) {
+                logMessage("HTTP request failed with error: ${e.getMessage()}")
                 break
             }
 
-            // Store HTTP response as a String and transfer it to a Map
-            String qualityGateResultResponse = newProcess.text
             def qualityGateResult = new JsonSlurperClassic().parseText(qualityGateResultResponse)
 
             // Print the response in a pretty format
-            prettyJson = JsonOutput.prettyPrint(JsonOutput.toJson(qualityGateResult))
+            prettyJson = writeJSON(json: buildStatus, pretty: 1, returnText: true)
             logMessage(prettyJson)
 
             // Check analysis status of new code
