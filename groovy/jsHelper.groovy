@@ -3,20 +3,6 @@ import groovy.json.JsonSlurper
 VERSION_SEPERATOR = '.'
 VERSION_CONFIG_FILE_NAME = 'versions.json'
 
-// groovylint-disable VariableName, UnusedVariable
-def pipeline
-// groovylint-disable VariableName, UnusedVariable
-
-/**
- * A helper method for accessing the pipeline object from within the groovy script, should
- * allow us to call Jenkins Utility methods such as findFile, writeJson etc.
- *
- * @param pipeline       The pipeline object
- */
-void pipelineHelper(def pipeline) {
-    this.pipeline = pipeline
-}
-
 /**
  * A helper method for logging messages. If the script is running in a Jenkins pipeline,
  * it will use the 'echo' step; otherwise, it falls back to println.
@@ -45,7 +31,7 @@ String findTestingDirs(String projectFolder) {
     def directoriesToTest = []
     // Use Jenkins' findFiles to search for package.json files in immediate subdirectories
     dir(projectFolder) {
-        def packageFiles = this.pipeline.findFiles(glob: '*/package.json')
+        def packageFiles = findFiles(glob: '*/package.json')
 
         if (packageFiles && packageFiles.size() > 0) {
             packageFiles.each { file ->
@@ -353,7 +339,7 @@ void initializeVersionJsonFile(String serverContainerName, String clientContaine
 
                 // Serialize the map to JSON string with indentation
                 // pretty: number of tabs
-                String jsonText = pipeline.writeJSON(json: versionJson, pretty: 1, returnText: true)
+                String jsonText = writeJSON(json: versionJson, pretty: 1, returnText: true)
 
                 // Save to file
                 writeFile file: "${VERSION_CONFIG_FILE_NAME}", text: jsonText
@@ -412,7 +398,7 @@ void updateVersionsJson(String serverVersion, String clientVersion, String ticke
             ]
 
             // Serialize map to JSON string
-            String jsonText = pipeline.writeJSON(json: versionJson, pretty: 1, returnText: true)
+            String jsonText = writeJSON(json: versionJson, pretty: 1, returnText: true)
 
             // Save updated JSON
             writeFile file: "${VERSION_CONFIG_FILE_NAME}", text: jsonText
