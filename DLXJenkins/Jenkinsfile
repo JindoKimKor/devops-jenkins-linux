@@ -247,25 +247,34 @@ pipeline {
         // Merges the two coverage reports from the EditMode and PlayMode (editor) reports into one.
         // Then sends a coverage report to Bitbucket.
         stage('Code Coverage\nSend Reports') {
+            when {
+                expression { 
+                    fileExists("${REPORT_DIR}/test_results/EditMode-results.xml") &&
+                    fileExists("${REPORT_DIR}//test_results/PlayMode-results.xml")
+                }
+            }
             steps {
-                dir("${PROJECT_DIR}") {
-                    echo 'Generating code coverage report...'
-                    script {
-                        String stageName = 'Coverage'
-                        String errorMassage = 'Code Coverage generation failed'
-                        unityUtil.runUnityStage(stageName, errorMassage)
-                    }
+                script {
+                    echo "Test result XML files found. Proceeding with Code Coverage Report."
+                    dir("${PROJECT_DIR}") {
+                        echo 'Generating code coverage report...'
+                        script {
+                            String stageName = 'Coverage'
+                            String errorMassage = 'Code Coverage generation failed'
+                            unityUtil.runUnityStage(stageName, errorMassage)
+                        }
 
-                    echo 'Sending test report to Bitbucket.'
-                    script {
-                        //publish results to web server
-                        generalUtil.publishTestResultsHtmlToWebServer(
-                            FOLDER_NAME,
-                            TICKET_NUMBER,
-                            "${REPORT_DIR}/coverage_results/Report",
-                            'CodeCoverage'
-                        )
-                        unityUtil.sendTestReport(env.WORKSPACE, REPORT_DIR, COMMIT_HASH)
+                        echo 'Sending test report to Bitbucket.'
+                        script {
+                            //publish results to web server
+                            generalUtil.publishTestResultsHtmlToWebServer(
+                                FOLDER_NAME,
+                                TICKET_NUMBER,
+                                "${REPORT_DIR}/coverage_results/Report",
+                                'CodeCoverage'
+                            )
+                            unityUtil.sendTestReport(env.WORKSPACE, REPORT_DIR, COMMIT_HASH)
+                        }
                     }
                 }
             }
