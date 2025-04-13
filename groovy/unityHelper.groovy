@@ -86,7 +86,7 @@ void runUnityStage(String stageName, String errorMessage) {
         // Run Unity batch mode and capture the exit code
         unityBatchmodeCommand = getUnityBatchMode(env.UNITY_EXECUTABLE, env.PROJECT_DIR, env.REPORT_DIR, stageName)
         // Execute the final command and capture the exit code
-        exitCode = sh(script: "${unityBatchmodeCommand}", returnStatus: true, label: "${stageName} Unity Batch-Mode")
+        exitCode = sh(script: "${unityBatchmodeCommand}", returnStatus: true, label: "Shell Script: ${stageName} Unity Batch-Mode")
     } catch (Exception e) {
         // Log exception details and terminate the pipeline with an error message
         echo "Exception type: ${e.class.name}"
@@ -94,10 +94,22 @@ void runUnityStage(String stageName, String errorMessage) {
         error "${errorMessage}: ${e.message}"
     } finally {
         // Check the exit code and handle success/failure
-        if (exitCode == 0) {
+        // int testFailedExitCode = 2
+        int successExitCode = 0
+        int memoryAccessViolationExitCode = 139
+        if (exitCode == successExitCode) {
             // Success case
             echo "${stageName} completed successfully."
-        } else if (exitCode == 139) {
+        } else if (exitCode == memoryAccessViolationExitCode) {
+            String stackTraceArgument = '-stackTraceLogType Full'
+            String memorylog = '-log-memory-performance-stats'
+            // Memory Access Violation case
+            sh(script: 'cat /proc/meminfo', returnStdout: true, label: 'Shell Script: VM Memory Info')
+            exitCode = sh(script: """
+                ${unityBatchmodeCommand} \
+                ${stackTraceArgument} \
+                ${memorylog}
+            """, returnStatus: true, label: "Shell Script: ${stageName} Unity Batch-Mode with Stack Trace")
         } else {
             // Failure case: Handle based on CI_PIPELINE value
             if (CI_PIPELINE.toBoolean() && stageName != 'Coverage') {
