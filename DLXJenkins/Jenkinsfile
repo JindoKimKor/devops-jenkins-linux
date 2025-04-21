@@ -245,7 +245,7 @@ pipeline {
         stage('Build Project') {
             steps {
                 script {
-                    BuildProjectService buildProjectService = BuildProjectService.new(this)
+                    BuildProjectService buildProjectService = new BuildProjectService(this)
 
                     echo 'Building Unity project...'
                     //The following line assumed this folder exists in every project, adding check to ensure it does.
