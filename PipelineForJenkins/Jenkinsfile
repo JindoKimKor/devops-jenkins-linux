@@ -1,6 +1,4 @@
 def generalUtil
-def sharedLib // Use this variable to store the shared library, work as import statement
-def resultStatus // Use this variable to store the package of result status, work as import statement
 @Library('my-simple-lib@main') _
 
 import resource.ResultStatus
@@ -67,72 +65,17 @@ pipeline {
     }
 
     stages {
-        stage('Load Shared Library') {
-            steps {
-                script {
-                    try {
-                        // 임포트된 클래스의 static 멤버 접근
-                        def successStatus = ResultStatus.STAGE_STATUS['SUCCESS']
-                        def failureStatus = ResultStatus.BUILD_STATUS['FAILURE']
-
-                        echo "Successfully accessed static members:"
-                        echo "SUCCESS Stage Status: ${successStatus}"
-                        echo "FAILURE Build Status: ${failureStatus}"
-
-                        // 전체 맵 출력
-                        echo "All Stage Statuses: ${ResultStatus.STAGE_STATUS}"
-
-                        // 테스트 성공 메시지
-                        echo "Test using 'src/resource/ResultStatus.groovy' was successful!"
-
-                    } catch (e) {
-                        // 에러 발생 시
-                        echo "Error accessing class from 'src': ${e}"
-                        error "Failed to test class from src directory"
-                    }
-                    
-                    try {
-                        def LIBRARY_PATH = 'sharedLibraries'
-                        echo "Loading local shared library from ${WORKSPACE}/${LIBRARY_PATH}"
-
-                        // Create temporary Git repository
-                        sh """
-                            cd ${WORKSPACE}/${LIBRARY_PATH} && \
-                            (rm -rf .git || true) && \
-                            git init && \
-                            git add --all && \
-                            git commit -m 'init'
-                        """
-
-                        // Get the path of the temporary Git repository
-                        def repoPath = sh(returnStdout: true, script: 'pwd').trim() + "/${LIBRARY_PATH}"
-
-                        // Shared Library Registration
-                        sharedLib = library identifier: 'local-lib@master',
-                                retriever: modernSCM([$class: 'GitSCMSource', remote: "${repoPath}"]),
-                                changelog: false
-                        echo 'Successfully loaded shared library'
-                    } catch (Exception e) {
-                        echo "Failed to load shared library: ${e.message}"
-                        error('Shared Library Loading Failed')
-                    }
-                }
-            }
-        }
         stage('Prepare Workspace') {
             steps {
                 script {
                     dir("${PROJECT_DIR}") {
                         try {
-                            // Load the necessary packages
-                            resultStatus = sharedLib.resource.ResultStatus
-
                             echo 'Preparing the workspace...'
                             generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
 
                             if (generalUtil.isBranchUpToDateWithRemote(PR_BRANCH) && !TEST_RUN.equals('Y')) {
                                 echo 'Local branch commit is up to date with remote branch, no changes. Aborting pipeline.'
-                                currentBuild.result = resultStatus.BUILD_STATUS.ABORTED
+                                currentBuild.result = ResultStatus.BUILD_STATUS.ABORTED
                                 error('Branch is up to date, no changes.')
                             }
 
@@ -150,7 +93,7 @@ pipeline {
                             }
                         } catch (Exception e) {
                             echo "Error in Prepare Workspace stage: ${e.getMessage()}"
-                            currentBuild.result = resultStatus.BUILD_STATUS.FAILURE
+                            currentBuild.result = ResultStatus.BUILD_STATUS.FAILURE
                             error("Workspace preparation failed: ${e.getMessage()}")
                         }
                     }
@@ -195,7 +138,7 @@ pipeline {
                         """.stripIndent()
 
                         // Mark the stage as failed but let the pipeline continue if desired
-                        catchError(buildResult: resultStatus.BUILD_STATUS.SUCCESS, stageResult: resultStatus.STAGE_STATUS.FAILURE) {
+                        catchError(buildResult: ResultStatus.BUILD_STATUS.SUCCESS, stageResult: ResultStatus.STAGE_STATUS.FAILURE) {
                             error("Groovy linting failed (exit code ${exitCodeGroovy})")
                         }
                     }
@@ -232,7 +175,7 @@ pipeline {
                             Fail '${PROJECT_DIR}'
                         """.stripIndent()
 
-                        catchError(buildResult: resultStatus.BUILD_STATUS.SUCCESS, stageResult: resultStatus.STAGE_STATUS.FAILURE) {
+                        catchError(buildResult: ResultStatus.BUILD_STATUS.SUCCESS, stageResult: ResultStatus.STAGE_STATUS.FAILURE) {
                             error("Jenkinsfile linting failed (exit code ${exitCodeJenkins})")
                         }
                     } else {
@@ -303,7 +246,7 @@ pipeline {
                 dir("${PROJECT_DIR}") {
                     pwd()
                     script {
-                        catchError(buildResult: resultStatus.BUILD_STATUS.SUCCESS, stageResult: resultStatus.STAGE_STATUS.FAILURE) {
+                        catchError(buildResult: ResultStatus.BUILD_STATUS.SUCCESS, stageResult: ResultStatus.STAGE_STATUS.FAILURE) {
                             String scannerHome = tool SONARQUBE_SCANNER
                             echo "SonarQube scanner located at: ${scannerHome}"
 
@@ -327,7 +270,7 @@ pipeline {
 
                 withCredentials([string(credentialsId: 'SonarQube', variable: 'SONAR_QUBE_AUTH_TOKEN')]) {
                     script {
-                        catchError(buildResult: resultStatus.BUILD_STATUS.SUCCESS, stageResult: resultStatus.STAGE_STATUS.FAILURE) {
+                        catchError(buildResult: ResultStatus.BUILD_STATUS.SUCCESS, stageResult: ResultStatus.STAGE_STATUS.FAILURE) {
                             Map status = generalUtil.checkQualityGateStatus(SONAR_PROJECT_KEY, env.SONAR_QUBE_AUTH_TOKEN)
 
                             final String STATUS_OK = 'OK'
