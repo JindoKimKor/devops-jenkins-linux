@@ -1,5 +1,5 @@
 def generalUtil
-@Library('my-simple-lib@main') _
+@Library('global-trusted-shared-library@main') _
 
 import resource.ResultStatus
 
