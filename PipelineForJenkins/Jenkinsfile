@@ -1,6 +1,7 @@
 def generalUtil
 def sharedLib // Use this variable to store the shared library, work as import statement
 def resultStatus // Use this variable to store the package of result status, work as import statement
+@Library('my-simple-lib')
 
 pipeline {
     agent any
@@ -68,6 +69,7 @@ pipeline {
             steps {
                 script {
                     try {
+                        sayHello()
                         def LIBRARY_PATH = 'sharedLibraries'
                         echo "Loading local shared library from ${WORKSPACE}/${LIBRARY_PATH}"
 
