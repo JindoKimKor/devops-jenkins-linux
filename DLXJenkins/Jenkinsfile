@@ -76,7 +76,7 @@ pipeline {
                         try {
                             // Load the necessary packages
 
-                            PrepareWorkspaceService prepareWorkspaceService = PrepareWorkspaceService.new(this)
+                            PrepareWorkspaceService prepareWorkspaceService = new PrepareWorkspaceService(this)
 
                             generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
                             unityUtil = load("${env.WORKSPACE}/groovy/unityHelper.groovy")
