@@ -1,7 +1,7 @@
 def generalUtil
 def sharedLib // Use this variable to store the shared library, work as import statement
 def resultStatus // Use this variable to store the package of result status, work as import statement
-@Library('my-simple-lib') _
+@Library('my-simple-lib@master') _
 
 pipeline {
     agent any
