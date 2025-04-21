@@ -69,7 +69,8 @@ pipeline {
             steps {
                 script {
                     try {
-                        library('my-simple-lib@main').sayHello.call()
+                        def sayHello = library('my-simple-lib@main').sayHello
+                        sayHello.call()
                         def LIBRARY_PATH = 'sharedLibraries'
                         echo "Loading local shared library from ${WORKSPACE}/${LIBRARY_PATH}"
 
