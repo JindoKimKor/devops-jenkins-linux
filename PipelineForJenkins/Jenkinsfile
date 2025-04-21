@@ -3,6 +3,8 @@ def sharedLib // Use this variable to store the shared library, work as import s
 def resultStatus // Use this variable to store the package of result status, work as import statement
 @Library('my-simple-lib@main') _
 
+import resource.ResultStatus
+
 pipeline {
     agent any
 
@@ -69,8 +71,27 @@ pipeline {
             steps {
                 script {
                     try {
-                        def sayHello = library('my-simple-lib@main').sayHello
-                        sayHello.call()
+                        // 임포트된 클래스의 static 멤버 접근
+                        def successStatus = ResultStatus.STAGE_STATUS['SUCCESS']
+                        def failureStatus = ResultStatus.BUILD_STATUS['FAILURE']
+
+                        echo "Successfully accessed static members:"
+                        echo "SUCCESS Stage Status: ${successStatus}"
+                        echo "FAILURE Build Status: ${failureStatus}"
+
+                        // 전체 맵 출력
+                        echo "All Stage Statuses: ${ResultStatus.STAGE_STATUS}"
+
+                        // 테스트 성공 메시지
+                        echo "Test using 'src/resource/ResultStatus.groovy' was successful!"
+
+                    } catch (e) {
+                        // 에러 발생 시
+                        echo "Error accessing class from 'src': ${e}"
+                        error "Failed to test class from src directory"
+                    }
+                    
+                    try {
                         def LIBRARY_PATH = 'sharedLibraries'
                         echo "Loading local shared library from ${WORKSPACE}/${LIBRARY_PATH}"
 
