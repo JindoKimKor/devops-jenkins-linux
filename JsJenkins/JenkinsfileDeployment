@@ -1,8 +1,11 @@
 def generalUtil
 def jsUtil
 def mainBranches = ['main', 'master']
-def sharedLib // Use this variable to store the shared library, work as import statement
-def resultStatus // Use this variable to store the package of result status, work as import statement
+
+@Library('global-trusted-shared-library@main') _
+
+import resource.ResultStatus
+
 Map versionInfo
 Map<String, String> serverVersion
 Map<String, String> clientVersion
@@ -58,52 +61,19 @@ pipeline {
     }
 
     stages {
-        stage('Load Shared Library') {
-            steps {
-                script {
-                    try {
-                        def LIBRARY_PATH = 'sharedLibraries'
-                        echo "Loading local shared library from ${WORKSPACE}/${LIBRARY_PATH}"
-
-                        // Create temporary Git repository
-                        sh """
-                            cd ${WORKSPACE}/${LIBRARY_PATH} && \
-                            (rm -rf .git || true) && \
-                            git init && \
-                            git add --all && \
-                            git commit -m 'init'
-                        """
-
-                        // Get the path of the temporary Git repository
-                        def repoPath = sh(returnStdout: true, script: 'pwd').trim() + "/${LIBRARY_PATH}"
-
-                        // Shared Library Registration
-                        sharedLib = library identifier: 'local-lib@master',
-                                retriever: modernSCM([$class: 'GitSCMSource', remote: "${repoPath}"]),
-                                changelog: false
-                        echo 'Successfully loaded shared library'
-                    } catch (Exception e) {
-                        echo "Failed to load shared library: ${e.message}"
-                        error('Shared Library Loading Failed')
-                    }
-                }
-            }
-        }
         // Deletes the cloned branch from the build machine after it has been merged into main.
         // This prevents the build machine's storage from capping out.
         stage('Delete Merged Branch') {
             steps {
                 script {
                     // Load the necessary packages
-                    resultStatus = sharedLib.resource.ResultStatus
-
                     generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
                     jsUtil = load("${env.WORKSPACE}/groovy/jsHelper.groovy")
 
                     // Aborts the pipeline if it's not merging into the main.
                     if (!mainBranches.contains(DESTINATION_BRANCH)) {
                         env.FAILURE_REASON = 'Not merging to the main branch. Exiting the pipeline...'
-                        currentBuild.result = resultStatus.BUILD_STATUS.ABORTED
+                        currentBuild.result = ResultStatus.BUILD_STATUS.ABORTED
                         error(env.FAILURE_REASON)
                     }
 
@@ -207,7 +177,7 @@ pipeline {
                     echo "Run ${params.CLIENT_SOURCE_FOLDER} lint test"
                     int clientLintTestResult = jsUtil.runLintTest("${PROJECT_DIR}/${params.CLIENT_SOURCE_FOLDER}")
                     if (clientLintTestResult != 0) {
-                        catchError(buildResult: resultStatus.BUILD_STATUS.SUCCESS, stageResult: resultStatus.STAGE_STATUS.FAILURE) {
+                        catchError(buildResult: ResultStatus.BUILD_STATUS.SUCCESS, stageResult: ResultStatus.STAGE_STATUS.FAILURE) {
                             error("${params.CLIENT_SOURCE_FOLDER}'s lint test failed with exit code: ${clientLintTestResult}")
                         }
                     }
@@ -216,7 +186,7 @@ pipeline {
                     echo "Run ${params.SERVER_SOURCE_FOLDER} lint test"
                     int serverLintTestResult = jsUtil.runLintTest("${PROJECT_DIR}/${params.SERVER_SOURCE_FOLDER}")
                     if (serverLintTestResult != 0) {
-                        catchError(buildResult: resultStatus.BUILD_STATUS.SUCCESS, stageResult: resultStatus.STAGE_STATUS.FAILURE) {
+                        catchError(buildResult: ResultStatus.BUILD_STATUS.SUCCESS, stageResult: ResultStatus.STAGE_STATUS.FAILURE) {
                             error("${params.SERVER_SOURCE_FOLDER}'s lint test failed with exit code: ${serverLintTestResult}")
                         }
                     }
@@ -275,7 +245,7 @@ pipeline {
                     script {
                         Map status = generalUtil.checkQualityGateStatus(SONAR_PROJECT_KEY , env.SONAR_QUBE_AUTH_TOKEN)
 
-                        catchError(buildResult: resultStatus.BUILD_STATUS.SUCCESS, stageResult: resultStatus.STAGE_STATUS.FAILURE) {
+                        catchError(buildResult: ResultStatus.BUILD_STATUS.SUCCESS, stageResult: ResultStatus.STAGE_STATUS.FAILURE) {
                             if ((status.entireCodeStatus != 'OK') || (status.newCodeStatus != 'OK')) {
                                 echo "Entire Code Status: ${status.entireCodeStatus}, New Code Status: ${status.newCodeStatus}"
                                 error('Quality gate failed!')
@@ -339,8 +309,8 @@ pipeline {
                         versionInfo.server_patch_version
                     )
 
-                    catchError(buildResult: resultStatus.BUILD_STATUS.UNSTABLE, stageResult: resultStatus.STAGE_STATUS.UNSTABLE) {
-                        if (serverVersion.versionStatus == "OUTDATED") {
+                    catchError(buildResult: ResultStatus.BUILD_STATUS.UNSTABLE, stageResult: ResultStatus.STAGE_STATUS.UNSTABLE) {
+                        if (serverVersion.versionStatus == 'OUTDATED') {
                             error('Server version is not up to date. Skipping the deployment process.')
                             return // Skip server deployment process
                         }
@@ -390,13 +360,13 @@ pipeline {
                         versionInfo.client_patch_version
                     )
 
-                    catchError(buildResult: resultStatus.BUILD_STATUS.UNSTABLE, stageResult: resultStatus.STAGE_STATUS.UNSTABLE) {
-                        if (clientVersion.versionStatus == "OUTDATED") {
+                    catchError(buildResult: ResultStatus.BUILD_STATUS.UNSTABLE, stageResult: ResultStatus.STAGE_STATUS.UNSTABLE) {
+                        if (clientVersion.versionStatus == 'OUTDATED') {
                             error('Client version is not up to date. Skipping the deployment process.')
                             return // Skip client deployment process
                         }
                     }
-                    
+
                     // Build the docker container image
                     jsUtil.buildContainer(
                         clientProjectDir,
