@@ -63,6 +63,11 @@ pipeline {
     }
 
     stages {
+        stage ('vars test') {
+            steps {
+                SayHello()
+            }
+        }
         stage('Prepare Workspace') {
             steps {
                 script {
