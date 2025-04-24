@@ -1,5 +1,5 @@
 def generalUtil
-@Library('global-trusted-shared-library@main') _
+@Library('global-trusted-shared-library@Refactor-with-TDD') _
 
 import resource.ResultStatus
 
