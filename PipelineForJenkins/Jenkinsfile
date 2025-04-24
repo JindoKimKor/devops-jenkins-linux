@@ -38,7 +38,9 @@ pipeline {
                 [key: 'PR_STATE', value: '$.pullrequest.state']
                 /* groovylint-enable DuplicateStringLiteral */
             ],
-            tokenCredentialId: 'trigger-token'
+            tokenCredentialId: 'trigger-token',
+            regexpFilterText: '$PR_STATE',
+            regexpFilterExpression: 'OPEN|MERGED'
         )
     }
 
