@@ -65,6 +65,11 @@ pipeline {
     }
 
     stages {
+        stage('Initialization') {
+            steps {
+                Initialization()
+            }
+        }
         stage('Prepare Workspace') {
             steps {
                 script {
