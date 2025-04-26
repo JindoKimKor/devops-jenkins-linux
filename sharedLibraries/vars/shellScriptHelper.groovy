@@ -9,7 +9,7 @@ private Map prepareShMap(ShellParams params) {
     // 1. Validate mutually exclusive return options
     def returnFlagsSet = [params.returnStatus, params.returnStdout, params.returnStderr].count { it == true }
     if (returnFlagsSet > 1) {
-        error "❌ sh options returnStatus, returnStdout, returnStderr are mutually exclusive. Only one can be true. Found ${returnFlagsSet} set to true in params for label: ${params.label}"
+        logger.stepError("❌ sh options returnStatus, returnStdout, returnStderr are mutually exclusive. Only one can be true. Found ${returnFlagsSet} set to true in params for label: ${params.label}")
     }
 
     // 2. Create Map to pass to sh
@@ -32,16 +32,16 @@ private Map prepareShMap(ShellParams params) {
 private int executeShellAndCheckStatus(Map shMap) {
     int status = -1
     try {
-        echo "➡️ Step '${shMap.label}' (Check Status)"
+        logger.stepStart("Step '${shMap.label}' (Check Status)")
         status = sh(shMap) // Use prepared Map directly
     } catch (Exception e) {
-        error "❌ Exception during execution: ${shMap.label}. Error: ${e.message}"
+        logger.stepError("Exception during execution: ${shMap.label}. Error: ${e.message}")
     }
     // Status check logic
     if (status != 0) {
-        error "❌ Command failed with status ${status}: ${shMap.label}"
+        logger.stepError("Command failed with status ${status}: ${shMap.label}")
     } else {
-        echo "✅ Command successful: ${shMap.label}"
+        logger.stepSuccess("Command: ${shMap.label}")
     }
     return status
 }
@@ -49,28 +49,28 @@ private int executeShellAndCheckStatus(Map shMap) {
 private String executeShellAndGetOutput(Map shMap) {
     String output = null
     try {
-        echo "➡️ Step '${shMap.label}' (Get Output)"
+        logger.stepStart("Step '${shMap.label}' (Get Output)")
         output = sh(shMap)?.trim() // Use prepared Map directly
     } catch (Exception e) {
-        error "❌ Failed to execute or command failed: ${shMap.label}. Error: ${e.message}"
+        logger.stepError("Failed to execute or command failed: ${shMap.label}. Error: ${e.message}")
     }
     // Output validation logic
     if (!output) {
-        echo "❌ Command succeeded but returned empty/null output: ${shMap.label}"
-        error '❌ Failed to retrieve valid output (empty/null).'
+        logger.stepFailed("Command succeeded but returned empty/null output: ${shMap.label}")
+        logger.stepError('Failed to retrieve valid output (empty/null).')
     } else {
-        echo "✅ Command successful, got output: ${shMap.label}"
+        logger.stepSuccess("Command successful, got output: ${shMap.label}")
     }
     return output
 }
 
 private void executeShellAndLog(Map shMap) {
     try {
-        echo "➡️ Step '${shMap.label ?: shMap.script}' (Log Output)"
+        logger.stepStart("Step '${shMap.label ?: shMap.script}' (Log Output)")
         sh(shMap) // Use prepared Map directly
-        echo "✅ Command successful: ${shMap.label ?: shMap.script}"
+        logger.stepSuccess("Command: ${shMap.label ?: shMap.script}")
     } catch (Exception e) {
-        error "❌ Failed to execute command: ${shMap.label ?: shMap.script}. Error: ${e.message}"
+        logger.stepError("Failed to execute command: ${shMap.label ?: shMap.script}. Error: ${e.message}")
     }
 }
 
@@ -79,7 +79,7 @@ private void executeShellAndLog(Map shMap) {
  */
 def call(ShellParams commandParams) {
     if (commandParams == null || !commandParams.script || !commandParams.label) {
-        error "❌ ShellParams object with a non-null 'script' and 'label' is required."
+        logger.stepError('ShellParams object with a non-null script and label is required.')
     }
 
     // === Here, convert ShellParams object to Map and validate it (only once) ===
@@ -93,7 +93,7 @@ def call(ShellParams commandParams) {
         return executeShellAndGetOutput(shMap) // Pass Map
     } else if (commandParams.returnStderr) {
         // TODO: Need to implement stderr handling helper
-        error '❌ [FATAL] returnStderr mode is not yet implemented in shellUtils.'
+        logger.stepError('returnStderr mode is not yet implemented in shellUtils.')
     } else {
         executeShellAndLog(shMap) // Pass Map
     }

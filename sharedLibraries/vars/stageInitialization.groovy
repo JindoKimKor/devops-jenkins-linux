@@ -4,17 +4,19 @@ def call() {
     script {
         logger.stageStart(env.STAGE_NAME)
 
-        echo '📦 STEPS Initialize environment'
+        // === STEPS Group: Set Up Environment Variables ===
+        String groupName = 'Set Up Environment Variables'
+        logger.stepsGroupStart(groupName)
         env.FULL_COMMIT_HASH = ''
         // Extract ticket number from PR branch name (e.g., "ABC-123"), or set to empty string if not found
-        echo "➡️ Extract ticket number from PR branch: ${PR_BRANCH}"
+        logger.stepStart("Extract ticket number from PR branch: ${PR_BRANCH}")
         env.TICKET_NUMBER = (PR_BRANCH.find(/[A-Za-z]+-[0-9]+/) ?: '')
-        echo "➡️✅ Extract ticket number: ${env.TICKET_NUMBER}"
+        logger.stepSuccess("Extract ticket number: ${env.TICKET_NUMBER}")
 
         // Get the first part of the job name before the first '/' as the folder name
-        echo "➡️ Get folder name: ${JOB_NAME}"
+        logger.stepStart("Get folder name: ${JOB_NAME}")
         env.FOLDER_NAME = "${JOB_NAME}".split('/').first()
-        echo "➡️✅ Get folder name: ${env.FOLDER_NAME}"
+        logger.stepSuccess("Get folder name: ${env.FOLDER_NAME}")
 
         ShellParams prBranchGitFetchParams = new ShellParams(
             script: "git fetch origin ${PR_BRANCH}",
@@ -34,11 +36,8 @@ def call() {
         helperShellScript(prBranchGitFetchParams)
         env.FULL_COMMIT_HASH = helperShellScript(getLatestGitCommitHashParams)
 
-        echo '📦✅ STEPS Initialize environment completed'
+        logger.stepsGroupEnd(groupName)
 
-        echo "▶️✅ STAGE '${env.STAGE_NAME}' Completed"
-        echo '--------------------------------------------------------------------------------'
-
-        echo "${varsTest.toUpper('hello')}"
+        logger.stageEnd(env.STAGE_NAME)
     }
 }
