@@ -9,7 +9,7 @@ private Map prepareShMap(ShellParams params) {
     // 1. Validate mutually exclusive return options
     def returnFlagsSet = [params.returnStatus, params.returnStdout, params.returnStderr].count { it == true }
     if (returnFlagsSet > 1) {
-        error "[FATAL] sh options returnStatus, returnStdout, returnStderr are mutually exclusive. Only one can be true. Found ${returnFlagsSet} set to true in params for label: ${params.label}"
+        error "❌ sh options returnStatus, returnStdout, returnStderr are mutually exclusive. Only one can be true. Found ${returnFlagsSet} set to true in params for label: ${params.label}"
     }
 
     // 2. Create Map to pass to sh
@@ -32,17 +32,16 @@ private Map prepareShMap(ShellParams params) {
 private int executeShellAndCheckStatus(Map shMap) { // Parameter type changed to Map
     int status = -1
     try {
-        echo '***************************************************************************'
         echo "➡️ Step '${shMap.label}' (Check Status)"
         status = sh(shMap) // Use prepared Map directly
     } catch (Exception e) {
-        error "[FATAL] Exception during execution: ${shMap.label}. Error: ${e.message}"
+        error "❌ Exception during execution: ${shMap.label}. Error: ${e.message}"
     }
     // Status check logic
     if (status != 0) {
-        error "❌ [FAIL] Command failed with status ${status}: ${shMap.label}"
+        error "❌ Command failed with status ${status}: ${shMap.label}"
     } else {
-        echo "✅ [INFO] Command successful: ${shMap.label}"
+        echo "✅ Command successful: ${shMap.label}"
     }
     return status
 }
@@ -50,30 +49,28 @@ private int executeShellAndCheckStatus(Map shMap) { // Parameter type changed to
 private String executeShellAndGetOutput(Map shMap) { // Parameter type changed to Map
     String output = null
     try {
-        echo '***************************************************************************'
         echo "➡️ Step '${shMap.label}' (Get Output)"
         output = sh(shMap)?.trim() // Use prepared Map directly
     } catch (Exception e) {
-        error "❌ [FATAL] Failed to execute or command failed: ${shMap.label}. Error: ${e.message}"
+        error "❌ Failed to execute or command failed: ${shMap.label}. Error: ${e.message}"
     }
     // Output validation logic
     if (!output) {
-        echo "❌ [ERROR] Command succeeded but returned empty/null output: ${shMap.label}"
-        error '❌ [FATAL] Failed to retrieve valid output (empty/null).'
+        echo "❌ Command succeeded but returned empty/null output: ${shMap.label}"
+        error '❌ Failed to retrieve valid output (empty/null).'
     } else {
-        echo "✅ [INFO] Command successful, got output: ${shMap.label}"
+        echo "✅ Command successful, got output: ${shMap.label}"
     }
     return output
 }
 
 private void executeShellAndLog(Map shMap) { // Parameter type changed to Map
     try {
-        echo '***************************************************************************'
         echo "➡️ Step '${shMap.label ?: shMap.script}' (Log Output)"
         sh(shMap) // Use prepared Map directly
-        echo "✅ [INFO] Command successful: ${shMap.label ?: shMap.script}"
+        echo "✅ Command successful: ${shMap.label ?: shMap.script}"
     } catch (Exception e) {
-        error "❌ [FATAL] Failed to execute command: ${shMap.label ?: shMap.script}. Error: ${e.message}"
+        error "❌ Failed to execute command: ${shMap.label ?: shMap.script}. Error: ${e.message}"
     }
 }
 
@@ -82,7 +79,7 @@ private void executeShellAndLog(Map shMap) { // Parameter type changed to Map
  */
 def call(ShellParams commandParams) { // Accepts a ShellParams object
     if (commandParams == null || !commandParams.script || !commandParams.label) {
-        error "❌ [FATAL] ShellParams object with a non-null 'script' and 'label' is required."
+        error "❌ ShellParams object with a non-null 'script' and 'label' is required."
     }
 
     // === Here, convert ShellParams object to Map and validate it (only once) ===
