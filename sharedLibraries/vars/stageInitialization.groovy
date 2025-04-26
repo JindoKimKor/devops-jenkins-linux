@@ -33,10 +33,12 @@ def call() {
         // This python script is currently unused.
         // String pythonBitbucketCommitLookupCmd = "python '${WORKSPACE}/python/get_bitbucket_commit_hash.py' ${PR_COMMIT}"
 
-        helperShellScript(prBranchGitFetchParams)
-        env.FULL_COMMIT_HASH = helperShellScript(getLatestGitCommitHashParams)
+        shellScriptHelper(prBranchGitFetchParams)
+        env.FULL_COMMIT_HASH = shellScriptHelper(getLatestGitCommitHashParams)
 
         logger.stepsGroupEnd(groupName)
+
+
 
         logger.stageEnd(env.STAGE_NAME)
     }
