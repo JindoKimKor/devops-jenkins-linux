@@ -1,5 +1,3 @@
-import src.utils.ShellParams
-
 def call() {
     script {
         env.FULL_COMMIT_HASH = ''
