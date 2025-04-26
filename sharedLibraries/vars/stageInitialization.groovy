@@ -2,8 +2,7 @@ import utils.ShellParams
 
 def call() {
     script {
-        echo '--------------------------------------------------------------------------------'
-        echo "▶️ STAGE '${env.STAGE_NAME}' Starting"
+        logger.stageStart(env.STAGE_NAME)
 
         echo '📦 STEPS Initialize environment'
         env.FULL_COMMIT_HASH = ''

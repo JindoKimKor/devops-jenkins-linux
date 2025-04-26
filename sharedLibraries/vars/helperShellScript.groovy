@@ -29,7 +29,7 @@ private Map prepareShMap(ShellParams params) {
 
 // --- Internal helper functions now take Map as a parameter ---
 
-private int executeShellAndCheckStatus(Map shMap) { // Parameter type changed to Map
+private int executeShellAndCheckStatus(Map shMap) {
     int status = -1
     try {
         echo "➡️ Step '${shMap.label}' (Check Status)"
@@ -46,7 +46,7 @@ private int executeShellAndCheckStatus(Map shMap) { // Parameter type changed to
     return status
 }
 
-private String executeShellAndGetOutput(Map shMap) { // Parameter type changed to Map
+private String executeShellAndGetOutput(Map shMap) {
     String output = null
     try {
         echo "➡️ Step '${shMap.label}' (Get Output)"
@@ -64,7 +64,7 @@ private String executeShellAndGetOutput(Map shMap) { // Parameter type changed t
     return output
 }
 
-private void executeShellAndLog(Map shMap) { // Parameter type changed to Map
+private void executeShellAndLog(Map shMap) {
     try {
         echo "➡️ Step '${shMap.label ?: shMap.script}' (Log Output)"
         sh(shMap) // Use prepared Map directly
@@ -77,7 +77,7 @@ private void executeShellAndLog(Map shMap) { // Parameter type changed to Map
 /**
  * Main entry point function for shellUtils. Accepts a ShellParams object.
  */
-def call(ShellParams commandParams) { // Accepts a ShellParams object
+def call(ShellParams commandParams) {
     if (commandParams == null || !commandParams.script || !commandParams.label) {
         error "❌ ShellParams object with a non-null 'script' and 'label' is required."
     }
