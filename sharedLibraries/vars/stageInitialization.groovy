@@ -38,7 +38,12 @@ def call() {
 
         logger.stepsGroupEnd(groupName)
 
-
+        try {
+            // Intentionally throw an exception to test error handling
+            throw new Exception('Deliberately causing an exception')
+        } catch (Exception e) {
+            logger.stepError('Deliberately causing an exception Description', e)
+        }
 
         logger.stageEnd(env.STAGE_NAME)
     }

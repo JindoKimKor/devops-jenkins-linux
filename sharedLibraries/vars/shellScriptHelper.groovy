@@ -35,13 +35,13 @@ private int executeShellAndCheckStatus(Map shMap) {
         logger.stepStart("Step '${shMap.label}' (Check Status)")
         status = sh(shMap) // Use prepared Map directly
     } catch (Exception e) {
-        logger.stepError("Exception during execution: ${shMap.label}. Error: ${e.message}")
+        logger.stepError("Failed to execute or command failed: ${shMap.label}", e)
     }
     // Status check logic
     if (status != 0) {
         logger.stepError("Command failed with status ${status}: ${shMap.label}")
     } else {
-        logger.stepSuccess("Command: ${shMap.label}")
+        logger.stepSuccess("Command successful: ${shMap.label}")
     }
     return status
 }
@@ -52,14 +52,14 @@ private String executeShellAndGetOutput(Map shMap) {
         logger.stepStart("Step '${shMap.label}' (Get Output)")
         output = sh(shMap)?.trim() // Use prepared Map directly
     } catch (Exception e) {
-        logger.stepError("Failed to execute or command failed: ${shMap.label}. Error: ${e.message}")
+        logger.stepError("Failed to execute or command failed: ${shMap.label}", e)
     }
     // Output validation logic
     if (!output) {
         logger.stepFailed("Command succeeded but returned empty/null output: ${shMap.label}")
         logger.stepError('Failed to retrieve valid output (empty/null).')
     } else {
-        logger.stepSuccess("Command successful, got output: ${shMap.label}")
+        logger.stepSuccess("Command successful, got output: ${output}")
     }
     return output
 }

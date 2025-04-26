@@ -26,7 +26,7 @@ void stepFailed(String description) {
     echo "❌ ${description} - Failed"
 }
 
-void stepError(String description) {
-    error("🔥 ${description} - Error: ${errorMessage}")
+void stepError(String description, Throwable err) {
+    error("🔥 ${description} - Error: ${err.getMessage()}")
 }
 
