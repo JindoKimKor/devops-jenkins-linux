@@ -67,7 +67,7 @@ pipeline {
     stages {
         stage('Initialization') {
             steps {
-                Initialization()
+                stageInitialization()
             }
         }
         stage('Prepare Workspace') {
