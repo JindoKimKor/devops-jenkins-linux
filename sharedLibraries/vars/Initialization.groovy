@@ -1,16 +1,18 @@
+import utils.ShellParams
+
 def call() {
     script {
         env.FULL_COMMIT_HASH = ''
         env.TICKET_NUMBER = ''
         env.FOLDER_NAME = ''
 
-        def fetchParams = new ShellParams(
+        ShellParams fetchParams = new ShellParams(
             script: "git fetch origin ${PR_BRANCH}",
             returnStatus: true,
             label: "[ShellScript] Fetch Origin ${PR_BRANCH}"
         )
 
-        def getLatestGitCommitHashParams = new ShellParams(
+        ShellParams getLatestGitCommitHashParams = new ShellParams(
             script: "git rev-parse origin/${PR_BRANCH}",
             returnStdout: true,
             label: "[ShellScript] Get Latest Git ${PR_BRANCH} Commit Hash"

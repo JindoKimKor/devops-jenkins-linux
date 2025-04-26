@@ -1,6 +1,6 @@
 // vars/shellScriptHelper.groovy
 
-import src.utils.ShellParams
+import utils.ShellParams
 
 /**
  * Helper function that converts a Shell Script Params object into the Map format required by the sh step and validates it.

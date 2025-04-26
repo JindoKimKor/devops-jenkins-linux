@@ -1,5 +1,5 @@
 // src/utils/ShellParams.groovy
-package src.utils
+package utils
 
 import groovy.transform.Canonical
 import java.io.Serializable
