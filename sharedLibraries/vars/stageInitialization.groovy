@@ -40,6 +40,6 @@ def call() {
         echo "▶️✅ STAGE '${env.STAGE_NAME}' Completed"
         echo '--------------------------------------------------------------------------------'
 
-        varsTest.toUpper('hello')
+        each "${varsTest.toUpper('hello')}"
     }
 }
