@@ -32,7 +32,7 @@ private Map prepareShMap(ShellParams params) {
 private int executeShellAndCheckStatus(Map shMap) {
     int status = -1
     try {
-        logger.stepStart("Step '${shMap.label}' (Check Status)")
+        logger.stepStart("'${shMap.label}' (Check Status)")
         status = sh(shMap) // Use prepared Map directly
     } catch (Exception e) {
         logger.stepError("Failed to execute or command failed: ${shMap.label}", e)
@@ -49,7 +49,7 @@ private int executeShellAndCheckStatus(Map shMap) {
 private String executeShellAndGetOutput(Map shMap) {
     String output = null
     try {
-        logger.stepStart("Step '${shMap.label}' (Get Output)")
+        logger.stepStart("'${shMap.label}' (Get Output)")
         output = sh(shMap)?.trim() // Use prepared Map directly
     } catch (Exception e) {
         logger.stepError("Failed to execute or command failed: ${shMap.label}", e)
@@ -66,7 +66,7 @@ private String executeShellAndGetOutput(Map shMap) {
 
 private void executeShellAndLog(Map shMap) {
     try {
-        logger.stepStart("Step '${shMap.label ?: shMap.script}' (Log Output)")
+        logger.stepStart("'${shMap.label ?: shMap.script}' (Log Output)")
         sh(shMap) // Use prepared Map directly
         logger.stepSuccess("Command: ${shMap.label ?: shMap.script}")
     } catch (Exception e) {

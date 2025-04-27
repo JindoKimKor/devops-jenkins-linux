@@ -4,7 +4,7 @@ def mainBranches = ['main', 'master']
 
 @Library('global-trusted-shared-library@main') _
 
-import resource.ResultStatus
+import resource.Status
 
 Map versionInfo
 Map<String, String> serverVersion
@@ -73,7 +73,7 @@ pipeline {
                     // Aborts the pipeline if it's not merging into the main.
                     if (!mainBranches.contains(DESTINATION_BRANCH)) {
                         env.FAILURE_REASON = 'Not merging to the main branch. Exiting the pipeline...'
-                        currentBuild.result = ResultStatus.BUILD_STATUS.ABORTED
+                        currentBuild.result = Status.BUILD_STATUS.ABORTED
                         error(env.FAILURE_REASON)
                     }
 
@@ -177,7 +177,7 @@ pipeline {
                     echo "Run ${params.CLIENT_SOURCE_FOLDER} lint test"
                     int clientLintTestResult = jsUtil.runLintTest("${PROJECT_DIR}/${params.CLIENT_SOURCE_FOLDER}")
                     if (clientLintTestResult != 0) {
-                        catchError(buildResult: ResultStatus.BUILD_STATUS.SUCCESS, stageResult: ResultStatus.STAGE_STATUS.FAILURE) {
+                        catchError(buildResult: Status.BUILD_STATUS.SUCCESS, stageResult: Status.STAGE_STATUS.FAILURE) {
                             error("${params.CLIENT_SOURCE_FOLDER}'s lint test failed with exit code: ${clientLintTestResult}")
                         }
                     }
@@ -186,7 +186,7 @@ pipeline {
                     echo "Run ${params.SERVER_SOURCE_FOLDER} lint test"
                     int serverLintTestResult = jsUtil.runLintTest("${PROJECT_DIR}/${params.SERVER_SOURCE_FOLDER}")
                     if (serverLintTestResult != 0) {
-                        catchError(buildResult: ResultStatus.BUILD_STATUS.SUCCESS, stageResult: ResultStatus.STAGE_STATUS.FAILURE) {
+                        catchError(buildResult: Status.BUILD_STATUS.SUCCESS, stageResult: Status.STAGE_STATUS.FAILURE) {
                             error("${params.SERVER_SOURCE_FOLDER}'s lint test failed with exit code: ${serverLintTestResult}")
                         }
                     }
@@ -245,7 +245,7 @@ pipeline {
                     script {
                         Map status = generalUtil.checkQualityGateStatus(SONAR_PROJECT_KEY , env.SONAR_QUBE_AUTH_TOKEN)
 
-                        catchError(buildResult: ResultStatus.BUILD_STATUS.SUCCESS, stageResult: ResultStatus.STAGE_STATUS.FAILURE) {
+                        catchError(buildResult: Status.BUILD_STATUS.SUCCESS, stageResult: Status.STAGE_STATUS.FAILURE) {
                             if ((status.entireCodeStatus != 'OK') || (status.newCodeStatus != 'OK')) {
                                 echo "Entire Code Status: ${status.entireCodeStatus}, New Code Status: ${status.newCodeStatus}"
                                 error('Quality gate failed!')
@@ -309,7 +309,7 @@ pipeline {
                         versionInfo.server_patch_version
                     )
 
-                    catchError(buildResult: ResultStatus.BUILD_STATUS.UNSTABLE, stageResult: ResultStatus.STAGE_STATUS.UNSTABLE) {
+                    catchError(buildResult: Status.BUILD_STATUS.UNSTABLE, stageResult: Status.STAGE_STATUS.UNSTABLE) {
                         if (serverVersion.versionStatus == 'OUTDATED') {
                             error('Server version is not up to date. Skipping the deployment process.')
                             return // Skip server deployment process
@@ -360,7 +360,7 @@ pipeline {
                         versionInfo.client_patch_version
                     )
 
-                    catchError(buildResult: ResultStatus.BUILD_STATUS.UNSTABLE, stageResult: ResultStatus.STAGE_STATUS.UNSTABLE) {
+                    catchError(buildResult: Status.BUILD_STATUS.UNSTABLE, stageResult: Status.STAGE_STATUS.UNSTABLE) {
                         if (clientVersion.versionStatus == 'OUTDATED') {
                             error('Client version is not up to date. Skipping the deployment process.')
                             return // Skip client deployment process

@@ -3,7 +3,7 @@ def jsUtil
 
 @Library('global-trusted-shared-library@main') _
 
-import resource.ResultStatus
+import resource.Status
 
 pipeline {
     agent any
@@ -78,7 +78,7 @@ pipeline {
 
                         if (generalUtil.isBranchUpToDateWithRemote(PR_BRANCH)) {
                             echo 'Current branch is up-to-date with origin/${destinationBranch}. Aborting pipeline.'
-                            currentBuild.result = ResultStatus.BUILD_STATUS.ABORTED
+                            currentBuild.result = Status.BUILD_STATUS.ABORTED
                             error('Branch is up to date, no changes.')
                         }
 
@@ -130,7 +130,7 @@ pipeline {
                     echo "Run ${params.CLIENT_SOURCE_FOLDER} lint test"
                     int clientLintTestResult = jsUtil.runLintTest("${PROJECT_DIR}/${params.CLIENT_SOURCE_FOLDER}")
                     if (clientLintTestResult != 0) {
-                        catchError(buildResult: ResultStatus.BUILD_STATUS.SUCCESS, stageResult: ResultStatus.STAGE_STATUS.FAILURE) {
+                        catchError(buildResult: Status.BUILD_STATUS.SUCCESS, stageResult: Status.STAGE_STATUS.FAILURE) {
                             error("${params.CLIENT_SOURCE_FOLDER}'s lint test failed with exit code: ${clientLintTestResult}")
                         }
                     }
@@ -139,7 +139,7 @@ pipeline {
                     echo "Run ${params.SERVER_SOURCE_FOLDER} lint test"
                     int serverLintTestResult = jsUtil.runLintTest("${PROJECT_DIR}/${params.SERVER_SOURCE_FOLDER}")
                     if (serverLintTestResult != 0) {
-                        catchError(buildResult: ResultStatus.BUILD_STATUS.SUCCESS, stageResult: ResultStatus.STAGE_STATUS.FAILURE) {
+                        catchError(buildResult: Status.BUILD_STATUS.SUCCESS, stageResult: Status.STAGE_STATUS.FAILURE) {
                             error("${params.SERVER_SOURCE_FOLDER}'s lint test failed with exit code: ${clientLintTestResult}")
                         }
                     }
@@ -157,7 +157,7 @@ pipeline {
                     echo "Run ${params.CLIENT_SOURCE_FOLDER} unit test"
                     int clientUnitTestResult = jsUtil.runUnitTest("${PROJECT_DIR}/${params.CLIENT_SOURCE_FOLDER}")
                     if (clientUnitTestResult != 0) {
-                        catchError(buildResult: ResultStatus.BUILD_STATUS.FAILURE, stageResult: ResultStatus.STAGE_STATUS.FAILURE) {
+                        catchError(buildResult: Status.BUILD_STATUS.FAILURE, stageResult: Status.STAGE_STATUS.FAILURE) {
                             error("${params.CLIENT_SOURCE_FOLDER}'s unit test failed with exit code: ${clientUnitTestResult}")
                         }
                     }
@@ -166,7 +166,7 @@ pipeline {
                     echo "Run ${params.SERVER_SOURCE_FOLDER} unit test"
                     int serverUnitTestResult = jsUtil.runUnitTest("${PROJECT_DIR}/${params.SERVER_SOURCE_FOLDER}")
                     if (serverUnitTestResult != 0) {
-                        catchError(buildResult: ResultStatus.BUILD_STATUS.FAILURE, stageResult: ResultStatus.STAGE_STATUS.FAILURE) {
+                        catchError(buildResult: Status.BUILD_STATUS.FAILURE, stageResult: Status.STAGE_STATUS.FAILURE) {
                             error("${params.SERVER_SOURCE_FOLDER}'s unit test failed with exit code: ${serverUnitTestResult}")
                         }
                     }
@@ -303,7 +303,7 @@ pipeline {
                     script {
                         Map status = generalUtil.checkQualityGateStatus(SONAR_PROJECT_KEY , env.SONAR_QUBE_AUTH_TOKEN)
 
-                        catchError(stageResult: ResultStatus.STAGE_STATUS.FAILURE) {
+                        catchError(stageResult: Status.STAGE_STATUS.FAILURE) {
                             final String STATUS_OK = 'OK'
 
                             if ((status.entireCodeStatus != STATUS_OK) || (status.newCodeStatus != STATUS_OK)) {

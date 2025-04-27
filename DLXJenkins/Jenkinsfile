@@ -5,7 +5,7 @@ def unityUtil
 
 @Library('global-trusted-shared-library@main') _
 
-import resource.ResultStatus
+import resource.Status
 
 import service.general.PrepareWorkspaceService
 import service.unity.BuildProjectService
@@ -82,7 +82,7 @@ pipeline {
 
                             if (generalUtil.isBranchUpToDateWithRemote(PR_BRANCH) && !TEST_RUN.equals('Y')) {
                                 echo 'Local branch commit is up to date with remote branch, no changes. Aborting pipeline.'
-                                currentBuild.result = ResultStatus.BUILD_STATUS.ABORTED
+                                currentBuild.result = Status.BUILD_STATUS.ABORTED
                                 error('Branch is up to date, no changes.')
                             }
 
@@ -153,10 +153,10 @@ pipeline {
                                 """
                             }
 
-                        catchError(buildResult: ResultStatus.BUILD_STATUS.SUCCESS, stageResult: ResultStatus.STAGE_STATUS.FAILURE) {
+                        catchError(buildResult: Status.BUILD_STATUS.SUCCESS, stageResult: Status.STAGE_STATUS.FAILURE) {
                             error("Linting failed with exit code: ${exitCode}") //we exit no matter what on error code != 0
                         }
-                    }
+                        }
                     else {
                         echo """ Parameters for Python Pass: \\
                             \'${env.WORKSPACE}/python/linting_error_report.py\' \\
@@ -209,14 +209,14 @@ pipeline {
         // Then sends a coverage report to Bitbucket.
         stage('Code Coverage\nSend Reports') {
             when {
-                expression { 
+                expression {
                     fileExists("${REPORT_DIR}/test_results/EditMode-results.xml") &&
                     fileExists("${REPORT_DIR}//test_results/PlayMode-results.xml")
                 }
             }
             steps {
                 script {
-                    echo "Test result XML files found. Proceeding with Code Coverage Report."
+                    echo 'Test result XML files found. Proceeding with Code Coverage Report.'
                     dir("${PROJECT_DIR}") {
                         echo 'Generating code coverage report...'
                         script {

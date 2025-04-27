@@ -4,7 +4,7 @@ def mainBranches = ['main', 'master']
 
 @Library('global-trusted-shared-library@main') _
 
-import resource.ResultStatus
+import resource.Status
 
 import service.general.PrepareWorkspaceService
 import service.unity.BuildProjectService
@@ -68,7 +68,7 @@ pipeline {
                     // Aborts the pipeline if it's not merging into the main.
                     if (!mainBranches.contains(DESTINATION_BRANCH)) {
                         env.FAILURE_REASON = 'Not merging to the main branch. Exiting the pipeline...'
-                        currentBuild.result = ResultStatus.BUILD_STATUS.ABORTED
+                        currentBuild.result = Status.BUILD_STATUS.ABORTED
                         error(env.FAILURE_REASON)
                     }
 
@@ -153,7 +153,7 @@ pipeline {
                     //handle exit code here no reports to be sent, since this for deployment and not PRs
                     if (exitCode != 0) {
                         //in this case we set build result to failure since we don't want to deploy bad code
-                        catchError(buildResult: ResultStatus.BUILD_STATUS.SUCCESS, stageResult: ResultStatus.STAGE_STATUS.FAILURE) {
+                        catchError(buildResult: Status.BUILD_STATUS.SUCCESS, stageResult: Status.STAGE_STATUS.FAILURE) {
                             error("Linting failed with exit code: ${exitCode}") //we exit no matter what on error code != 0
                         }
                     }

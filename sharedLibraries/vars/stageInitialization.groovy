@@ -2,11 +2,14 @@ import utils.ShellParams
 
 def call() {
     script {
+        String stepsGroupName = ''
+        
         logger.stageStart(env.STAGE_NAME)
 
         // === STEPS Group: Set Up Environment Variables ===
-        String groupName = 'Set Up Environment Variables'
-        logger.stepsGroupStart(groupName)
+        stepsGroupName = 'Set Up Environment Variables'
+        logger.stepsGroupStart(stepsGroupName)
+
         env.FULL_COMMIT_HASH = ''
         // Extract ticket number from PR branch name (e.g., "ABC-123"), or set to empty string if not found
         logger.stepStart("Extract ticket number from PR branch: ${PR_BRANCH}")
@@ -36,14 +39,15 @@ def call() {
         shellScriptHelper(prBranchGitFetchParams)
         env.FULL_COMMIT_HASH = shellScriptHelper(getLatestGitCommitHashParams)
 
-        logger.stepsGroupEnd(groupName)
+        logger.stepsGroupEnd(stepsGroupName)
 
-        try {
-            // Intentionally throw an exception to test error handling
-            throw new Exception('Deliberately causing an exception')
-        } catch (Exception e) {
-            logger.stepError('Deliberately causing an exception Description', e)
-        }
+        // === STEPS Group: Send Build Status to Bitbucket ===
+        stepsGroupName = 'Send Build Status to Bitbucket'
+        logger.stepsGroupStart(stepsGroupName)
+
+        
+
+        logger.stepsGroupEnd(stepsGroupName)
 
         logger.stageEnd(env.STAGE_NAME)
     }

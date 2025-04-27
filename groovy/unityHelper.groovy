@@ -1,6 +1,6 @@
 #!groovy
-import static resource.ResultStatus.STAGE_STATUS
-import static resource.ResultStatus.BUILD_STATUS
+import static resource.Status.STAGE_STATUS
+import static resource.Status.BUILD_STATUS
 import groovy.json.JsonSlurper
 
 // groovylint-disable VariableName, UnusedVariable
