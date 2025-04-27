@@ -1,4 +1,5 @@
 import resource.Status
+import groovy.json.JsonOutput
 
 /**
  * Creates a new build status against the specified commit.
