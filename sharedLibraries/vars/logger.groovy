@@ -18,6 +18,10 @@ void stepStart(String description) {
     echo "➡️ Step Starting: [${description}]..."
 }
 
+void stepProcessing(String description) {
+    echo "🔄 Step Processing: [${description}]"
+}
+
 void stepSuccess(String description) {
     echo "✅ Step Completed: [${description}] - Successful"
 }

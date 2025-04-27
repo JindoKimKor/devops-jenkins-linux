@@ -3,7 +3,8 @@ import utils.ShellParams
 def call() {
     script {
         String stepsGroupName = ''
-        
+        String commitStatus = 'INPROGRESS'
+
         logger.stageStart(env.STAGE_NAME)
 
         // === STEPS Group: Set Up Environment Variables ===
@@ -45,7 +46,7 @@ def call() {
         stepsGroupName = 'Send Build Status to Bitbucket'
         logger.stepsGroupStart(stepsGroupName)
 
-        
+        apiHelper.sendBuildStatusForCommit(commitStatus, "${env.TICKET_NUMBER}")
 
         logger.stepsGroupEnd(stepsGroupName)
 

@@ -84,10 +84,10 @@ pipeline {
                                 error('Branch is up to date, no changes.')
                             }
 
-                            COMMIT_HASH = generalUtil.getFullCommitHash(env.WORKSPACE, PR_BRANCH, PR_COMMIT)
+                            //COMMIT_HASH = generalUtil.getFullCommitHash(env.WORKSPACE, PR_BRANCH, PR_COMMIT)
 
                             // This sets environment variables for TICKET_NUMBER and FOLDER_NAME
-                            generalUtil.initializeEnvironment(env.WORKSPACE, COMMIT_HASH, PR_BRANCH)
+                            //generalUtil.initializeEnvironment(env.WORKSPACE, COMMIT_HASH, PR_BRANCH)
 
                             echo 'Cloning or updating repository...'
                             generalUtil.cloneOrUpdateRepo(PROJECT_TYPE, env.WORKSPACE, PROJECT_DIR, REPO_SSH, params.PR_BRANCH)
