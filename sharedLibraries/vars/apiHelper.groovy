@@ -60,7 +60,7 @@ void sendBuildStatusForCommit(String status, String description = '') {
             logger.stepProcessing('[sendBuildStatusForCommit] Sending build status to Bitbucket Cloud API...')
             def response = httpRequest(
                 url: url,
-                httpMode: 'POST',
+                method: 'POST',
                 customHeaders: headers,
                 requestBody: requestBody,
                 quiet: true
@@ -70,7 +70,7 @@ void sendBuildStatusForCommit(String status, String description = '') {
             if (response.status >= 200 && response.status < 300) {
                 logger.stepSuccess('[sendBuildStatusForCommit] Build status sent successfully.')
             } else {
-                def errorMessage = "[sendBuildStatusForCommit] Failed to send build status. Status code: ${response.status}"
+                String errorMessage = "[sendBuildStatusForCommit] Failed to send build status. Status code: ${response.status}"
                 if (response.content) {
                     errorMessage += "\nResponse: ${response.content}"
                 }

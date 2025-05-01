@@ -1,9 +1,17 @@
 import utils.ShellParams
+import resource.Status
 
 def call() {
     script {
+        ShellParams envParams = new ShellParams(
+            script: 'env',
+            returnStdout: true,
+            label: '[SHELL SCRIPT] Get Environment Variables'
+        )
+
+        shellScriptHelper(envParams)
+
         String stepsGroupName = ''
-        String commitStatus = 'INPROGRESS'
 
         logger.stageStart(env.STAGE_NAME)
 
@@ -46,7 +54,7 @@ def call() {
         stepsGroupName = 'Send Build Status to Bitbucket'
         logger.stepsGroupStart(stepsGroupName)
 
-        apiHelper.sendBuildStatusForCommit(commitStatus, "${env.TICKET_NUMBER}")
+        apiHelper.sendBuildStatusForCommit(Status.COMMIT_STATUS.INPROGRESS, "${env.TICKET_NUMBER}")
 
         logger.stepsGroupEnd(stepsGroupName)
 
