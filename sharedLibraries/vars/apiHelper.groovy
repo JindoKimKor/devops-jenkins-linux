@@ -138,7 +138,7 @@ void sendBuildStatusForCommit(String status, String description = '') {
             response = bufferedReader.lines().collect(Collectors.joining('\n'))
             logger.stepProcessing("[sendBuildStatusForCommit] Response: ${response}")
         } catch (Exception e) {
-            logger.stepError("Failed to send HTTPS request to Bitbucket Cloud API: ${e.message}")
+            logger.stepError("Failed to send HTTPS request to Bitbucket Cloud API: ${e}")
             e.printStackTrace()
         }
     } catch (UnknownHostException e) {
