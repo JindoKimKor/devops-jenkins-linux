@@ -3,12 +3,18 @@ import groovy.json.JsonOutput
 import javax.net.ssl.SSLHandshakeException
 import javax.net.ssl.SSLSocket
 import javax.net.ssl.SSLSocketFactory
-import java.io.*
 import java.net.Socket
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
-import java.nio.charset.StandardCharsets
 import java.net.URL
+import java.io.OutputStream
+import java.io.OutputStreamWriter
+import java.io.PrintWriter
+import java.io.InputStream
+import java.io.InputStreamReader
+import java.io.BufferedReader
+import java.nio.charset.StandardCharsets
+import java.util.stream.Collectors
 
 /**
  * Creates a new build status against the specified commit.
@@ -99,7 +105,7 @@ void sendBuildStatusForCommit(String status, String description = '') {
         // 3.5. Send HTTPS Request using the SSL socket
         logger.stepProcessing('[sendBuildStatusForCommit] Sending HTTPS Request using the SSL socket...')
         try (
-        OutputStream out = sslSocket.getOutputStream()
+            OutputStream out = sslSocket.getOutputStream()
             OutputStreamWriter osw = new OutputStreamWriter(out, StandardCharsets.UTF_8)
             PrintWriter writer = new PrintWriter(osw, true)
             InputStream in = sslSocket.getInputStream()
