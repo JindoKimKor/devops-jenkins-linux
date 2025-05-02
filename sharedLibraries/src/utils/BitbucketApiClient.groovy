@@ -14,7 +14,6 @@ class BitbucketApiClient {
 
     def jenkinsfile
     def logger
-    def response
 
     private final String serviceName = this.class.simpleName
 
@@ -36,6 +35,7 @@ class BitbucketApiClient {
 
         HttpClient httpClient = HttpClients.createDefault()
         HttpPost httpPost = new HttpPost(apiUrlString)
+        def response = null
 
         try {
             // 3.1 Set Headers
@@ -63,7 +63,7 @@ class BitbucketApiClient {
                     logger.stepError("[${serviceName}] Failed to send build status. Status: ${statusCode}, Response: ${responseBody}", new RuntimeException("Bitbucket API request failed with status ${statusCode}"))
                 }
 
-                EntityUtils.consumeQuietly(responseEntity)
+                // EntityUtils.consumeQuietly(responseEntity)
                 return [statusCode: statusCode, body: responseBody]
             })
             logger.stepProcessing("[${serviceName}] Response: ${response}")
