@@ -39,8 +39,8 @@ pipeline {
                 /* groovylint-enable DuplicateStringLiteral */
             ],
             tokenCredentialId: 'trigger-token',
-            regexpFilterText: '$PR_STATE',
-            regexpFilterExpression: 'OPEN|MERGED'
+            //regexpFilterText: '$PR_STATE',
+            //regexpFilterExpression: 'OPEN|MERGED'
         )
     }
 
