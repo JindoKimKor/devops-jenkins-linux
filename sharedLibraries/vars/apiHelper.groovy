@@ -85,6 +85,13 @@ void sendBuildStatusForCommit(String status, String description = '') {
     String host = ''
     String path = ''
 
+    OutputStream out = null
+    OutputStreamWriter osw = null
+    PrintWriter writer = null
+    InputStream in = null
+    InputStreamReader isr = null
+    BufferedReader reader = null
+
     try {
         host = apiUrl.getHost()
         path = apiUrl.getPath()
@@ -104,14 +111,13 @@ void sendBuildStatusForCommit(String status, String description = '') {
 
         // 3.5. Send HTTPS Request using the SSL socket
         logger.stepProcessing('[sendBuildStatusForCommit] Sending HTTPS Request using the SSL socket...')
-        try (
-            OutputStream out = sslSocket.getOutputStream()
-            OutputStreamWriter osw = new OutputStreamWriter(out, StandardCharsets.UTF_8)
-            PrintWriter writer = new PrintWriter(osw, true)
-            InputStream in = sslSocket.getInputStream()
-            InputStreamReader isr = new InputStreamReader(in, StandardCharsets.UTF_8)
-            BufferedReader reader = new BufferedReader(isr)
-        ) {
+        try {
+            out = sslSocket.getOutputStream()
+            osw = new OutputStreamWriter(out, StandardCharsets.UTF_8)
+            writer = new PrintWriter(osw, true)
+            in = sslSocket.getInputStream()
+            isr = new InputStreamReader(in, StandardCharsets.UTF_8)
+            reader = new BufferedReader(isr)
             withCredentials([string(credentialsId: credentialId, variable: 'BITBUCKET_ACCESS_TOKEN')]) {
                 httpRequest = "POST ${path} HTTP/1.1\r\n"
                 httpRequest += "Host: ${host}\r\n"
@@ -131,6 +137,8 @@ void sendBuildStatusForCommit(String status, String description = '') {
             logger.stepProcessing('[sendBuildStatusForCommit] Reading response...')
             response = reader.lines().collect(Collectors.joining('\n'))
             logger.stepProcessing("[sendBuildStatusForCommit] Response: ${response}")
+        } catch (Exception e) {
+            logger.stepError("General Exception: ${e.message}")
         }
     } catch (UnknownHostException e) {
         logger.stepError("DNS resolution failed: ${e.message}")
@@ -141,7 +149,63 @@ void sendBuildStatusForCommit(String status, String description = '') {
     } catch (Exception e) {
         logger.stepError("General Exception: ${e.message}")
     } finally {
-        // 3.7. Close the socket (plainSocket auto-closes when sslSocket is closed)
+        // 3.7.1. Close BufferedReader
+        if (reader != null) {
+            try {
+                reader.close()
+                logger.stepProcessing('[sendBuildStatusForCommit] BufferedReader closed.')
+            } catch (IOException e) {
+                logger.stepError("Failed to close BufferedReader: ${e.message}")
+            }
+        }
+        // 3.7.2. Close InputStreamReader if BufferedReader.close() fails
+        if (isr != null) {
+            try {
+                isr.close()
+                logger.stepProcessing('[sendBuildStatusForCommit] InputStreamReader closed.')
+            } catch (IOException e) {
+                logger.stepError("Failed to close InputStreamReader: ${e.message}")
+            }
+        }
+        // 3.7.3. Close InputStream if InputStreamReader.close() fails
+        if (in != null) {
+            try {
+                in.close()
+                logger.stepProcessing('[sendBuildStatusForCommit] InputStream closed.')
+            } catch (IOException e) {
+                logger.stepError("Failed to close InputStream: ${e.message}")
+            }
+        }
+
+        // 3.7.4. Close PrintWriter, including flush
+        if (writer != null) {
+            // PrintWriter is closed() does not throw an exception and can set internal state flags
+            writer.close()
+            logger.stepProcessing('[sendBuildStatusForCommit] PrintWriter closed.')
+            if (writer.checkError()) { // Check for error flag after closing
+                logger.stepError('Error flag set on PrintWriter after closing.')
+            }
+        }
+        // 3.7.5. Close OutputStreamWriter if PrintWriter.close() fails
+        if (osw != null) {
+            try {
+                osw.close()
+                logger.stepProcessing('[sendBuildStatusForCommit] OutputStreamWriter closed.')
+            } catch (IOException e) {
+                logger.stepError("Failed to close OutputStreamWriter: ${e.message}")
+            }
+        }
+        // 3.7.6. Close OutputStream if OutputStreamWriter.close() fails
+        if (out != null) {
+            try {
+                out.close()
+                logger.stepProcessing('[sendBuildStatusForCommit] OutputStream closed.')
+            } catch (IOException e) {
+                logger.stepError("Failed to close OutputStream: ${e.message}")
+            }
+        }
+
+        // 3.7.7. Close the socket (plainSocket auto-closes when sslSocket is closed)
         if (sslSocket != null && !sslSocket.isClosed()) {
             try {
                 logger.stepProcessing('[sendBuildStatusForCommit] Closing SSL socket...')
@@ -153,7 +217,7 @@ void sendBuildStatusForCommit(String status, String description = '') {
                 logger.stepError("General Exception: ${e.message}")
             }
         }
-        // Preparation closing plain socket if an error occurred before SSL socket creation
+        // 3.7.8. Preparation closing plain socket if an error occurred before SSL socket creation
         else if ((plainSocket != null && !plainSocket.isClosed())) {
             try {
                 logger.stepProcessing('[sendBuildStatusForCommit] Closing plain socket...')
