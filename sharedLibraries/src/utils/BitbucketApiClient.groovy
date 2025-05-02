@@ -9,6 +9,8 @@ import org.apache.http.client.HttpClient
 import org.apache.http.util.EntityUtils
 import java.nio.charset.StandardCharsets
 import java.io.IOException
+import org.apache.http.ConnectionClosedException
+import org.apache.http.client.methods.CloseableHttpResponse
 
 class BitbucketApiClient {
 
@@ -35,7 +37,7 @@ class BitbucketApiClient {
 
         HttpClient httpClient = HttpClients.createDefault()
         HttpPost httpPost = new HttpPost(apiUrlString)
-        def response = null
+        CloseableHttpResponse httpResponse = null
 
         try {
             // 3.1 Set Headers
@@ -48,37 +50,73 @@ class BitbucketApiClient {
 
             logger.stepProcessing("[${serviceName}] Executing POST request...")
 
-            // 3.3 Execute the request and get the response
-            response = httpClient.execute(httpPost, { httpResponse ->
-                int statusCode = httpResponse.getStatusLine().getStatusCode()
-                logger.stepProcessing("[${serviceName}] Response Status Code: ${statusCode}")
+            // 3.3 Execute the request manually
+            httpResponse = httpClient.execute(httpPost) // Get the response object
 
-                def responseEntity = httpResponse.getEntity()
-                String responseBody = responseEntity ? EntityUtils.toString(responseEntity, StandardCharsets.UTF_8) : null
+            int statusCode = httpResponse.getStatusLine().getStatusCode()
+            logger.stepProcessing("[${serviceName}] Response Status Code: ${statusCode}")
 
-                if (statusCode >= 200 && statusCode < 300) {
-                    logger.stepProcessing("[${serviceName}] Response Body: ${responseBody}")
-                    logger.stepSuccess("[${serviceName}] Build status sent successfully via HttpClient.")
-                } else {
-                    logger.stepError("[${serviceName}] Failed to send build status. Status: ${statusCode}, Response: ${responseBody}", new RuntimeException("Bitbucket API request failed with status ${statusCode}"))
+            def responseEntity = httpResponse.getEntity()
+            String responseBody = null
+
+            if (responseEntity != null) {
+                try {
+                    // Read the body. This should consume the entity content.
+                    responseBody = EntityUtils.toString(responseEntity, StandardCharsets.UTF_8)
+                } catch (ConnectionClosedException cce) {
+                    // CATCH THE EXCEPTION *HERE* if it happens during body reading
+                    logger.stepProcessing("[${serviceName}] Warning: Connection closed prematurely while reading response body (Status was ${statusCode}). Operation likely succeeded. Error: ${cce.getMessage()}")
+
+                // We already have the status code, proceed as success if 2xx
+                } catch (Exception e) {
+                    logger.stepError("[${serviceName}] Error reading response body", e)
+                // Depending on the status code, this might or might not be critical
+                } finally {
+                    // Ensure the entity content is consumed even if reading failed partially or was skipped
+                    // This helps release the connection properly.
+                    EntityUtils.consumeQuietly(responseEntity)
                 }
+            }
 
-                // EntityUtils.consumeQuietly(responseEntity)
-                return [statusCode: statusCode, body: responseBody]
-            })
-            logger.stepProcessing("[${serviceName}] Response: ${response}")
-            return response
+            result = [statusCode: statusCode, body: responseBody]
+            if (statusCode >= 200 && statusCode < 300) {
+                logger.stepProcessing("[${serviceName}] Response Body (if any): ${result}")
+                logger.stepSuccess("[${serviceName}] Build status sent successfully via HttpClient.")
+            } else {
+                logger.stepError("[${serviceName}] Failed to send build status. Status: ${statusCode}, Response: ${responseBody}")
+            }
+        } catch (ConnectionClosedException cce) {
+            // Catch the exception if it happens *outside* body reading (e.g., before getting status, unlikely here)
+            // Or if the specific catch block inside didn't handle it as intended.
+            // Check if we already have a result status code
+            if (result.statusCode != null && result.statusCode >= 200 && result.statusCode < 300) {
+                logger.stepProcessing("[${serviceName}] Warning: Connection closed prematurely after successful status (${result.statusCode}) detected elsewhere. Operation likely succeeded. Error: ${cce.getMessage()}")
+            } else {
+                logger.stepError("[${serviceName}] Connection closed prematurely during request execution", cce)
+            }
         } catch (Exception e) {
             logger.stepError("[${serviceName}] Exception during request execution", e)
         } finally {
-            try {
-                httpClient.close()
-                logger.stepProcessing("[${serviceName}] HttpClient closed.")
-            } catch (IOException ioe) {
-                logger.stepError("[${serviceName}] Failed to close HttpClient", ioe)
+            if (httpResponse != null) {
+                try {
+                    httpResponse.close()
+                    logger.stepProcessing("[${serviceName}] HttpResponse closed.")
+                } catch (IOException ioe) {
+                    logger.stepError("[${serviceName}] Failed to close HttpResponse", ioe)
+                }
+            }
+            if (httpClient != null) {
+                try {
+                    httpClient.close()
+                    logger.stepProcessing("[${serviceName}] HttpClient closed.")
+                } catch (IOException ioe) {
+                    logger.stepError("[${serviceName}] Failed to close HttpClient", ioe)
+                }
             }
         }
-        return response
+        logger.stepProcessing("[${serviceName}] Final Response Data: ${result}")
+
+        return result
     }
 
 }
