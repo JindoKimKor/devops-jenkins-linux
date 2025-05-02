@@ -129,9 +129,11 @@ void sendBuildStatusForCommit(String status, String description = '') {
 
                 logger.stepProcessing("[sendBuildStatusForCommit] HTTP Request: ${httpRequest}")
                 printWriter.print(httpRequest)
+                logger.stepProcessing('[sendBuildStatusForCommit] HTTP Request written to output stream')
                 printWriter.flush()
-                logger.stepProcessing('[sendBuildStatusForCommit] HTTP Request sent successfully.')
+                logger.stepProcessing('[sendBuildStatusForCommit] HTTP Request flushed to output stream')
             }
+            logger.stepProcessing('[sendBuildStatusForCommit] HTTP Request sent successfully.')
 
             // 3.6. Read the response
             logger.stepProcessing('[sendBuildStatusForCommit] Reading response...')
