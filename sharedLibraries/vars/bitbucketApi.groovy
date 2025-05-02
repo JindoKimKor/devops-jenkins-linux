@@ -9,7 +9,7 @@ import utils.BitbucketApiClient
  * @param description An optional description for the build status.
  */
 void sendBuildStatusForCommit(String status, String description = '') {
-    logger.stepStart('sendBuildStatusForCommit Sending build status to Bitbucket Cloud API using BitbucketApiClient')
+    logger.stepStart('sendBuildStatusForCommit: Sending build status to Bitbucket Cloud API using BitbucketApiClient')
 
     final String buildUrlPipelineGraph = 'pipeline-graph/'
     final String credentialId = 'bitbucket-access-token'
@@ -44,18 +44,18 @@ void sendBuildStatusForCommit(String status, String description = '') {
         ]
         requestBody = JsonOutput.toJson(payload)
     } catch (Exception e) {
-        logger.stepError('Failed to configure variables for sendBuildStatusForCommit', e)
+        logger.stepError('sendBuildStatusForCommit: Failed to configure variables for sendBuildStatusForCommit', e)
     }
 
     // 2. Validate request variables
     if (!jobRepo || !prCommit || !key || !buildPipelineGraphUrl || !prBranch || !apiUrlString) {
-        logger.stepError('Missing required environment variables: JOB_REPO, PR_COMMIT, BUILD_ID, BUILD_URL, PR_BRANCH',
-         new IllegalStateException('Missing required environment variables for Bitbucket status update.'))
+        logger.stepError('sendBuildStatusForCommit: Missing required environment variables: JOB_REPO, PR_COMMIT, BUILD_ID, BUILD_URL, PR_BRANCH',
+         new IllegalStateException('sendBuildStatusForCommit: Missing required environment variables for Bitbucket status update.'))
     }
 
     // 3. API Request Start using BitbucketApiClient
-    logger.stepProcessing("sendBuildStatusForCommit Target API URL: ${apiUrlString}")
-    logger.stepProcessing("sendBuildStatusForCommit Request Body: ${requestBody}")
+    logger.stepProcessing("sendBuildStatusForCommit: Target API URL: ${apiUrlString}")
+    logger.stepProcessing("sendBuildStatusForCommit: Request Body: ${requestBody}")
 
     try {
         BitbucketApiClient bitbucketApiClient = new BitbucketApiClient(this)
@@ -65,6 +65,6 @@ void sendBuildStatusForCommit(String status, String description = '') {
             logger.stepProcessing("sendBuildStatusForCommit Response: ${response}")
         }
     } catch (Exception e) {
-        logger.stepError('Exception occurred during HttpClient request', e)
+        logger.stepError('sendBuildStatusForCommit: Exception occurred during HttpClient request', e)
     }
 }

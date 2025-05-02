@@ -6,13 +6,13 @@ def call() {
         ShellParams envParams = new ShellParams(
             script: 'env',
             returnStdout: true,
-            label: '[SHELL SCRIPT] Get Jenkins Environment Variables'
+            label: 'SHELL SCRIPT: Get Jenkins Environment Variables'
         )
 
         ShellParams prBranchGitFetchParams = new ShellParams(
             script: "git fetch origin ${GIT_BRANCH}",
             returnStatus: true,
-            label: "[SHELL SCRIPT] Fetch Origin ${GIT_BRANCH}"
+            label: "SHELL SCRIPT: Fetch Origin ${GIT_BRANCH}"
         )
 
         String stepsGroupName = ''
