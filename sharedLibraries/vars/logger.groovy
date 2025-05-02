@@ -41,7 +41,7 @@ void stepError(String description, Throwable err) {
     PrintWriter pw = new PrintWriter(sw)
     err.printStackTrace(pw)
     String stackTrace = sw.toString()
-    println "🔥🔥🔥 Full Stack Trace for Error [<span class="math-inline">\{description\}\]\:\\n</span>{stackTrace}"
+    println "🔥🔥🔥 Full Stack Trace for Error [${description}]\\n${stackTrace}"
     error("🔥 Step Error: [ ${description} ] - Error: ${err.getMessage()} (See console log for full stack trace)")
 }
 
