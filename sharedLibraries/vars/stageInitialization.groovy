@@ -21,8 +21,8 @@ def call() {
 
         env.FULL_COMMIT_HASH = ''
         // Extract ticket number from PR branch name (e.g., "ABC-123"), or set to empty string if not found
-        logger.stepStart("Extract ticket number from PR branch: ${PR_BRANCH}")
-        env.TICKET_NUMBER = (PR_BRANCH.find(/[A-Za-z]+-[0-9]+/) ?: '')
+        logger.stepStart("Extract ticket number from PR branch: ${GIT_BRANCH}")
+        env.TICKET_NUMBER = (GIT_BRANCH.find(/[A-Za-z]+-[0-9]+/) ?: '')
         logger.stepSuccess("Extract ticket number: ${env.TICKET_NUMBER}")
 
         // Get the first part of the job name before the first '/' as the folder name
@@ -31,15 +31,15 @@ def call() {
         logger.stepSuccess("Get folder name: ${env.FOLDER_NAME}")
 
         ShellParams prBranchGitFetchParams = new ShellParams(
-            script: "git fetch origin ${PR_BRANCH}",
+            script: "git fetch origin ${GIT_BRANCH}",
             returnStatus: true,
-            label: "[SHELL SCRIPT] Fetch Origin ${PR_BRANCH}"
+            label: "[SHELL SCRIPT] Fetch Origin ${GIT_BRANCH}"
         )
 
         ShellParams getLatestGitCommitHashParams = new ShellParams(
-            script: "git rev-parse origin/${PR_BRANCH}",
+            script: "git rev-parse origin/${GIT_BRANCH}",
             returnStdout: true,
-            label: "[SHELL SCRIPT] Get Latest Git ${PR_BRANCH} Commit Hash"
+            label: "[SHELL SCRIPT] Get Latest Git ${GIT_BRANCH} Commit Hash"
         )
 
         // This python script is currently unused.
@@ -48,6 +48,7 @@ def call() {
         shellScriptHelper(prBranchGitFetchParams)
         env.FULL_COMMIT_HASH = shellScriptHelper(getLatestGitCommitHashParams)
 
+        echo "Full commit hash: ${env.FULL_COMMIT_HASH}, GIT_BRANCH: ${GIT_BRANCH}"
         logger.stepsGroupEnd(stepsGroupName)
 
         // === STEPS Group: Send Build Status to Bitbucket ===
