@@ -9,7 +9,7 @@ private Map prepareShMap(ShellParams params) {
     // 1. Validate mutually exclusive return options
     def returnFlagsSet = [params.returnStatus, params.returnStdout, params.returnStderr].count { it == true }
     if (returnFlagsSet > 1) {
-        logger.stepError("❌ sh options returnStatus, returnStdout, returnStderr are mutually exclusive. Only one can be true. Found ${returnFlagsSet} set to true in params for label: ${params.label}")
+        logger.stepError("sh options returnStatus, returnStdout, returnStderr are mutually exclusive. Only one can be true. Found ${returnFlagsSet} set to true in params for label: ${params.label}")
     }
 
     // 2. Create Map to pass to sh
@@ -70,7 +70,7 @@ private void executeShellAndLog(Map shMap) {
         sh(shMap) // Use prepared Map directly
         logger.stepSuccess("Command: ${shMap.label ?: shMap.script}")
     } catch (Exception e) {
-        logger.stepError("Failed to execute command: ${shMap.label ?: shMap.script}. Error: ${e.message}")
+        logger.stepError("Failed to execute command: ${shMap.label ?: shMap.script}", e)
     }
 }
 

@@ -9,7 +9,7 @@ import utils.BitbucketApiClient
  * @param description An optional description for the build status.
  */
 void sendBuildStatusForCommit(String status, String description = '') {
-    logger.stepStart('[sendBuildStatusForCommit] Sending build status to Bitbucket Cloud API using BitbucketApiClient')
+    logger.stepStart('sendBuildStatusForCommit Sending build status to Bitbucket Cloud API using BitbucketApiClient')
 
     final String buildUrlPipelineGraph = 'pipeline-graph/'
     final String credentialId = 'bitbucket-access-token'
@@ -54,15 +54,15 @@ void sendBuildStatusForCommit(String status, String description = '') {
     }
 
     // 3. API Request Start using BitbucketApiClient
-    logger.stepProcessing("[sendBuildStatusForCommit] Target API URL: ${apiUrlString}")
-    logger.stepProcessing("[sendBuildStatusForCommit] Request Body: ${requestBody}")
+    logger.stepProcessing("sendBuildStatusForCommit Target API URL: ${apiUrlString}")
+    logger.stepProcessing("sendBuildStatusForCommit Request Body: ${requestBody}")
 
     try {
         BitbucketApiClient bitbucketApiClient = new BitbucketApiClient(this)
         // Use Jenkins credentials binding
         withCredentials([string(credentialsId: credentialId, variable: 'bitbucketAccessToken')]) {
             def response = bitbucketApiClient.sendRequest(apiUrlString, requestBody, bitbucketAccessToken)
-            logger.stepProcessing("[sendBuildStatusForCommit] Response: ${response}")
+            logger.stepProcessing("sendBuildStatusForCommit Response: ${response}")
         }
     } catch (Exception e) {
         logger.stepError('Exception occurred during HttpClient request', e)
