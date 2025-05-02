@@ -45,10 +45,10 @@ void sendBuildStatusForCommit(String status, String description = '') {
         // 1. Configure request variables
         jobRepo = env.JOB_REPO
         prCommit = env.GIT_COMMIT
-        if (PR_STATE == 'OPEN') {
-            key = env.BUILD_ID + '-Pull-Request'
-        } else {
+        if (PR_STATE == 'MERGED') {
             key = env.BUILD_ID + '-Merge-Request'
+        } else {
+            key = env.BUILD_ID + '-Pull-Request'
         }
         buildPipelineGraphUrl = env.BUILD_URL + buildUrlPipelineGraph
         // To associate a commit status to a pull request, the refname field must be set to the source branch of the pull request.
@@ -118,17 +118,17 @@ void sendBuildStatusForCommit(String status, String description = '') {
             inputStream = sslSocket.getInputStream()
             inputStreamReader = new InputStreamReader(inputStream, StandardCharsets.UTF_8)
             bufferedReader = new BufferedReader(inputStreamReader)
-            withCredentials([string(credentialsId: credentialId, variable: 'BITBUCKET_ACCESS_TOKEN')]) {
+            withCredentials([string(credentialsId: credentialId, variable: 'bitbucketAccessToken')]) {
                 httpRequest = "POST ${path} HTTP/1.1\r\n"
                 httpRequest += "Host: ${host}\r\n"
                 httpRequest += 'Content-Type: application/json\r\n'
-                httpRequest += "Authorization: Bearer ${BITBUCKET_ACCESS_TOKEN}\r\n"
+                httpRequest += "Authorization: Bearer ${bitbucketAccessToken}\r\n"
                 httpRequest += "Content-Length: ${requestBodyBytes.length}\r\n"
                 httpRequest += '\r\n'
                 httpRequest += requestBody
 
                 logger.stepProcessing("[sendBuildStatusForCommit] HTTP Request: ${httpRequest}")
-                printWriter.println(httpRequest)
+                printWriter.print(httpRequest)
                 printWriter.flush()
                 logger.stepProcessing('[sendBuildStatusForCommit] HTTP Request sent successfully.')
             }
@@ -138,7 +138,8 @@ void sendBuildStatusForCommit(String status, String description = '') {
             response = bufferedReader.lines().collect(Collectors.joining('\n'))
             logger.stepProcessing("[sendBuildStatusForCommit] Response: ${response}")
         } catch (Exception e) {
-            logger.stepError("General Exception: ${e.message}")
+            logger.stepError("Failed to send HTTPS request to Bitbucket Cloud API: ${e.message}")
+            e.printStackTrace()
         }
     } catch (UnknownHostException e) {
         logger.stepError("DNS resolution failed: ${e.message}")
