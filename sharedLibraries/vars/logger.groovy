@@ -1,3 +1,6 @@
+import java.io.PrintWriter
+import java.io.StringWriter
+
 void stageStart(String stageName) {
     echo "===== STAGE Starting: [ ${stageName} ] ====="
 }
@@ -34,7 +37,12 @@ void stepFailed(String description) {
  * Logs an error message with details from a Throwable and stops the pipeline.
  */
 void stepError(String description, Throwable err) {
-    error("🔥 Step Error: [ ${description} ] - Error: ${err.getMessage()}")
+    StringWriter sw = new StringWriter()
+    PrintWriter pw = new PrintWriter(sw)
+    err.printStackTrace(pw)
+    String stackTrace = sw.toString()
+    println "🔥🔥🔥 Full Stack Trace for Error [<span class="math-inline">\{description\}\]\:\\n</span>{stackTrace}"
+    error("🔥 Step Error: [ ${description} ] - Error: ${err.getMessage()} (See console log for full stack trace)")
 }
 
 /**
