@@ -38,6 +38,7 @@ class BitbucketApiClient {
         HttpClient httpClient = HttpClients.createDefault()
         HttpPost httpPost = new HttpPost(apiUrlString)
         CloseableHttpResponse httpResponse = null
+        def result = null
 
         try {
             // 3.1 Set Headers
