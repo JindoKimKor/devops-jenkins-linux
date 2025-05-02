@@ -94,16 +94,21 @@ class BitbucketApiUtil implements Serializable {
                 httpRequest += "\r\n"
                 httpRequest += requestBodyJson
 
-                logger.stepProcessing("[BitbucketApiUtil] HTTP Request prepared. Sending...")
+                logger.stepProcessing('[BitbucketApiUtil] HTTP Request prepared. Sending...')
                 printWriter.print(httpRequest)
-                logger.stepProcessing("[BitbucketApiUtil] HTTP Request written.")
+                logger.stepProcessing('[BitbucketApiUtil] HTTP Request written.')
                 printWriter.flush()
-                logger.stepProcessing("[BitbucketApiUtil] HTTP Request flushed.")
+                logger.stepProcessing('[BitbucketApiUtil] HTTP Request flushed.')
 
                 // Read response
-                logger.stepProcessing("[BitbucketApiUtil] Reading response...")
-                response = bufferedReader.lines().collect(Collectors.joining('\n'))
-                logger.stepProcessing("[BitbucketApiUtil] Response received.")
+                logger.stepProcessing('[BitbucketApiUtil] Reading response...')
+                StringBuilder sb = new StringBuilder()
+                String line
+                while ((line = bufferedReader.readLine()) != null) {
+                    sb.append(line).append('\n')
+                }
+                response = sb.toString()
+                logger.stepProcessing('[BitbucketApiUtil] Response received.')
             } finally {
                 // Close resources from innermost to outermost
                 try {
@@ -114,7 +119,7 @@ class BitbucketApiUtil implements Serializable {
                 } catch (IOException e) {
                     logger.stepError("[BitbucketApiUtil] Failed closing BufferedReader: ${e.message}")
                 }
-                
+
                 try {
                     if (inputStreamReader != null) {
                         inputStreamReader.close()
