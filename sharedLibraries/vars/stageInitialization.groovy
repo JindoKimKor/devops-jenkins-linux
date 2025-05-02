@@ -48,7 +48,7 @@ def call() {
         shellScriptHelper(prBranchGitFetchParams)
         env.FULL_COMMIT_HASH = shellScriptHelper(getLatestGitCommitHashParams)
 
-        echo "Full commit hash: ${env.FULL_COMMIT_HASH}, GIT_BRANCH: ${GIT_BRANCH}"
+        echo "Full commit hash: ${env.FULL_COMMIT_HASH}, GIT_COMMIT: ${GIT_COMMIT}"
         logger.stepsGroupEnd(stepsGroupName)
 
         // === STEPS Group: Send Build Status to Bitbucket ===
