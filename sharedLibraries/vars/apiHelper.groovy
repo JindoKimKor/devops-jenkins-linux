@@ -1,5 +1,14 @@
 import resource.Status
 import groovy.json.JsonOutput
+import javax.net.ssl.SSLHandshakeException
+import javax.net.ssl.SSLSocket
+import javax.net.ssl.SSLSocketFactory
+import java.io.*
+import java.net.Socket
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
+import java.nio.charset.StandardCharsets
+import java.net.URL
 
 /**
  * Creates a new build status against the specified commit.
@@ -9,22 +18,41 @@ import groovy.json.JsonOutput
  * @param description An optional description for the build status.
  */
 void sendBuildStatusForCommit(String status, String description = '') {
-    // 1. Configure environment variables
-    String jobRepo = env.JOB_REPO
-    String prCommit = env.PR_COMMIT
-    String buildId = env.BUILD_ID
-    String buildUrl = env.BUILD_URL
-    // To associate a commit status to a pull request, the refname field must be set to the source branch of the pull request.
-    String prBranch = env.PR_BRANCH
-    String credentialId = 'bitbucket-access-token'
+    logger.stepStart('[sendBuildStatusForCommit] Sending build status to Bitbucket Cloud API...')
 
-    // 2 Validate Environment Variables
-    if (!jobRepo || !prCommit || !buildId || !buildUrl || !prBranch) {
-        logger.stepError('Missing required environment variables: JOB_REPO, PR_COMMIT, BUILD_ID, BUILD_URL, PR_BRANCH')
+    String jobRepo = ''
+    String prCommit = ''
+    String buildId = ''
+    String buildUrl = ''
+    String prBranch = ''
+    String credentialId = ''
+    String url = ''
+
+    try {
+        // 1. Configure environment variables
+        jobRepo = env.JOB_REPO
+        prCommit = env.PR_COMMIT
+        buildId = env.BUILD_ID
+        buildUrl = env.BUILD_URL
+        // To associate a commit status to a pull request, the refname field must be set to the source branch of the pull request.
+        prBranch = env.GIT_BRANCH
+        credentialId = 'bitbucket-access-token'
+
+    } catch (Exception e) {
+        logger.stepError("Failed to validate environment variables for sendBuildStatusForCommit: ${e.message}")
     }
 
-    String url = "${jobRepo}/commit/${prCommit}/statuses/build"
+    // 2 Validate Environment Variables
+    if (!jobRepo || !prCommit || !buildId || !buildUrl || !prBranch || !credentialId) {
+        logger.stepError('Missing required environment variables: JOB_REPO, PR_COMMIT, BUILD_ID, BUILD_URL, PR_BRANCH, CREDENTIAL_ID')
+    }
+
+    url = "${jobRepo}/commit/${prCommit}/statuses/build"
     logger.stepProcessing("[sendBuildStatusForCommit] Target API URL: ${url}")
+
+    URL jobRepoUrl = new URL(jobRepo)
+    Socket socket = new Socket(jobRepoUrl.getHost(), jobRepoUrl.getPort())
+    socket.close()
 
     String payload = ''
     try {
