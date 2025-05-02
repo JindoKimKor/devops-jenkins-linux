@@ -1,5 +1,5 @@
 import groovy.json.JsonOutput
-import java.io.IOException
+import utils.BitbucketApiClient
 
 /**
  * Creates a new build status against the specified commit using BitbucketApiClient.
@@ -58,9 +58,11 @@ void sendBuildStatusForCommit(String status, String description = '') {
     logger.stepProcessing("[sendBuildStatusForCommit] Request Body: ${requestBody}")
 
     try {
+        BitbucketApiClient bitbucketApiClient = new BitbucketApiClient(this)
         // Use Jenkins credentials binding
         withCredentials([string(credentialsId: credentialId, variable: 'bitbucketAccessToken')]) {
-            bitbucketApiClient.sendRequest(apiUrlString, requestBody, bitbucketAccessToken)
+            def response = bitbucketApiClient.sendRequest(apiUrlString, requestBody, bitbucketAccessToken)
+            logger.stepProcessing("[sendBuildStatusForCommit] Response: ${response}")
         }
     } catch (Exception e) {
         logger.stepError('Exception occurred during HttpClient request', e)
