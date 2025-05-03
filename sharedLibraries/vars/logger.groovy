@@ -30,11 +30,11 @@ void stepProcessing(String description) {
 }
 
 void stepSuccess(String description) {
-    echo "✅ Step Completed: [ ${description} ] - Successful"
+    echo "✅ Step Completed: [ ${description} ]"
 }
 
 void stepFailed(String description) {
-    echo "❌ Step Failed: [ ${description} ] - Failed"
+    echo "❌ Step Failed: [ ${description} ]"
 }
 
 /**
