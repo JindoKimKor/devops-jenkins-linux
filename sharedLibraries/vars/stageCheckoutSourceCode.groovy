@@ -18,11 +18,12 @@ def call() {
             dir(env.PROJECT_DIR) {
                 logger.stepInfo("Project directory: ${env.PROJECT_DIR}")
                 if (hasGitDirectory) {
-                    shellScriptHelper(ShellScripts.GIT_SHOW_CURRENT_BRANCH)
+                    String currentBranch = shellScriptHelper(ShellScripts.GIT_SHOW_CURRENT_BRANCH)
+                    logger.stepInfo("Current branch: ${currentBranch}")
                     shellScriptHelper(ShellScripts.GIT_FETCH_BRANCH, [env.GIT_BRANCH])
                     if (isGitIndexLockExists) { shellScriptHelper(ShellScripts.GIT_REMOVE_INDEX_LOCK) }
                 } else {
-                    
+
                 }
             }
         } else {

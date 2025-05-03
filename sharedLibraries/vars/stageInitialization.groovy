@@ -23,7 +23,7 @@ def call() {
         env.FOLDER_NAME = "${env.JOB_NAME}".split('/').first()
         logger.stepSuccess("Get folder name: ${env.FOLDER_NAME}")
 
-        shellScriptHelper(ShellScripts.GIT_FETCH_BRANCH, [env.GIT_BRANCH])
+        shellScriptHelper(ShellScripts.GIT_FETCH_ORIGIN)
 
         logger.stepsGroupEnd(stepsGroupName)
 

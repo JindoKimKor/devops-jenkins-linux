@@ -30,7 +30,7 @@ private Map validateShMap(Map paramsMap) {
     return paramsMap
 }
 
-private int executeReturnStatusShellScript(Map shMap) {
+private int executeReturnStatus(Map shMap) {
     int status = -1
     try {
         status = sh(shMap)
@@ -46,7 +46,7 @@ private int executeReturnStatusShellScript(Map shMap) {
     return status
 }
 
-private String executeReturnStdoutShellScript(Map shMap) {
+private String executeReturnStdout(Map shMap) {
     String output = null
     try {
         output = sh(shMap)?.trim()
@@ -63,7 +63,7 @@ private String executeReturnStdoutShellScript(Map shMap) {
     return output
 }
 
-private void executeReturnVoidShellScript(Map shMap) {
+private void executeReturnVoid(Map shMap) {
     try {
         sh(shMap)
         logger.stepSuccess("SHELL SCRIPT: Command: ${shMap.label ?: shMap.script}")
@@ -79,13 +79,13 @@ def call(Closure shellScriptClosure, List args = []) {
     Map validatedShMap = validateShMap(shMap)
 
     if (validatedShMap.returnStatus) {
-        return executeReturnStatusShellScript(validatedShMap)
+        return executeReturnStatus(validatedShMap)
     } else if (validatedShMap.returnStdout) {
-        return executeReturnStdoutShellScript(validatedShMap)
+        return executeReturnStdout(validatedShMap)
     } else if (validatedShMap.returnStderr) {
         // TODO: Need to implement stderr handling helper
         logger.stepError('SHELL SCRIPT: returnStderr mode is not yet implemented in shellUtils.')
     } else {
-        executeReturnVoidShellScript(validatedShMap)
+        executeReturnVoid(validatedShMap)
     }
 }
