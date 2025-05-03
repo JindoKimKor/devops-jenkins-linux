@@ -1,11 +1,51 @@
 package resource
 
+/**
+ * Defines reusable shell script execution parameters as static final Maps.
+ * Each Map represents the configuration for a specific shell command execution
+ * via the shellScriptHelper library.
+ *
+ * == Map Schema ==
+ *
+ * When defining a new script map, the following keys should be used:
+ *
+ * === Required Keys ===
+ * - script: (String) The shell command or script content to execute. Must not be null or empty.
+ * - label:  (String) A descriptive label shown in Jenkins build logs for this step. Must not be null or empty.
+ *
+ * === Optional Recognized Keys ===
+ * - returnStdout: (Boolean) If true, the standard output of the script is returned as a String.
+ * Defaults to false. Mutually exclusive with returnStatus and returnStderr.
+ * - returnStatus: (Boolean) If true, the exit status code of the script is returned as an Integer.
+ * Defaults to false. Mutually exclusive with returnStdout and returnStderr.
+ * - returnStderr: (Boolean) If true, the standard error output of the script is returned as a String.
+ * Defaults to false. Mutually exclusive with returnStdout and returnStatus. (Note: Currently requires implementation in shellScriptHelper)
+ * - encoding:     (String) The character encoding for the script execution (e.g., 'UTF-8').
+ * If null or omitted, Jenkins' default encoding is used.
+ * - pwd:          (String) The working directory (relative to the workspace root) where the script should run.
+ * If null or omitted, the workspace root is used.
+ *
+ * === Constraints ===
+ * - Only one of 'returnStdout', 'returnStatus', or 'returnStderr' can be set to true for a single execution.
+ * The helper library (`shellScriptHelper`) should enforce this.
+ */
+
 class ShellScripts {
 
-    static final Map<String, Object> PRINT_JENKINS_ENV = [
-        script: 'env',
-        label: 'Print Jenkins Environment Variables',
-        returnStdout: true
-    ]
+    static final Closure PRINT_JENKINS_ENV = {
+        [
+            script: 'env',
+            label: 'Print Jenkins Environment Variables',
+            returnStdout: true
+        ]
+    }
+
+    static final Closure BRANCH_GIT_FETCH = { String branchName ->
+        [
+            script: "git fetch origin ${branchName}",
+            label: "Fetch Origin ${branchName}",
+            returnStatus: true
+        ]
+    }
 
 }

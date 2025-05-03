@@ -1,15 +1,8 @@
-import utils.ShellParams
 import resource.Status
 import resource.ShellScripts
 
 def call() {
     script {
-        ShellParams prBranchGitFetchParams = new ShellParams(
-            script: "git fetch origin ${GIT_BRANCH}",
-            returnStatus: true,
-            label: "SHELL SCRIPT: Fetch Origin ${GIT_BRANCH}"
-        )
-
         String stepsGroupName = ''
 
         logger.stageStart(env.STAGE_NAME)
@@ -30,10 +23,7 @@ def call() {
         env.FOLDER_NAME = "${JOB_NAME}".split('/').first()
         logger.stepSuccess("Get folder name: ${env.FOLDER_NAME}")
 
-        // This python script is currently unused.
-        // String pythonBitbucketCommitLookupCmd = "python '${WORKSPACE}/python/get_bitbucket_commit_hash.py' ${PR_COMMIT}"
-
-        shellScriptHelper(prBranchGitFetchParams)
+        shellScriptHelper(ShellScripts.BRANCH_GIT_FETCH, [GIT_BRANCH])
 
         logger.stepsGroupEnd(stepsGroupName)
 

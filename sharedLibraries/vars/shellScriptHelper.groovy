@@ -1,22 +1,37 @@
 // vars/shellScriptHelper.groovy
-
-import utils.ShellParams
 import resource.ShellScripts
 
 /**
  * Helper function that converts a Shell Script Params object into the Map format required by the sh step and validates it.
  */
 private Map validateShMap(Map paramsMap) {
-    // 1. Validate required parameters
-    if (paramsMap == null || paramsMap.script == null || paramsMap.label == null) {
-        logger.stepError("SHELL SCRIPT: Input map must not be null and must contain non-null values for 'script' and 'label' keys.")
+    // 1. Basic null checks
+    if (paramsMap == null) { logger.stepError('SHELL SCRIPT: Input map cannot be null.') }
+    if (paramsMap.script == null) { logger.stepError('SHELL SCRIPT: Input map must contain a non-null script key.') }
+    if (paramsMap.label == null) { logger.stepError('SHELL SCRIPT: Input map must contain a non-null label key.') }
+    // Optional: Check for empty strings if desired
+    if (!(paramsMap.script is String) || paramsMap.script.trim().empty()) {
+        logger.stepError('SHELL SCRIPT: script cannot be empty.')
+    }
+    if (!(paramsMap.label is String) || paramsMap.label.trim().empty()) {
+        logger.stepError('SHELL SCRIPT: label cannot be empty.')
     }
 
-    // 2. Remove properties with null values
+    // 2. Check for mutually exclusive return flags
+    int returnFlagsSet = [
+        (paramsMap.returnStatus as Boolean),
+        (paramsMap.returnStdout as Boolean),
+        (paramsMap.returnStderr as Boolean)
+    ].count { flag -> flag == true }
+
+    if (returnFlagsSet > 1) {
+        logger.stepError("SHELL SCRIPT: Options returnStatus, returnStdout, returnStderr are mutually exclusive. Only one can be true. Found ${returnFlagsSet} set to true for label: ${paramsMap.label}")
+    }
+    // 3. Return the validated map
     return paramsMap
 }
 
-private int executeShellAndCheckStatus(Map shMap) {
+private int executeReturnStatusShellScript(Map shMap) {
     int status = -1
     try {
         logger.stepStart("SHELL SCRIPT: '${shMap.label}' (Check Status)")
@@ -33,7 +48,7 @@ private int executeShellAndCheckStatus(Map shMap) {
     return status
 }
 
-private String executeShellAndGetOutput(Map shMap) {
+private String executeReturnStdoutShellScript(Map shMap) {
     String output = null
     try {
         logger.stepStart("SHELL SCRIPT: '${shMap.label}' (Get Output)")
@@ -51,7 +66,7 @@ private String executeShellAndGetOutput(Map shMap) {
     return output
 }
 
-private void executeShellAndLog(Map shMap) {
+private void executeReturnVoidShellScript(Map shMap) {
     try {
         logger.stepStart("SHELL SCRIPT: '${shMap.label ?: shMap.script}' (Log Output)")
         sh(shMap) // Use prepared Map directly
@@ -61,21 +76,19 @@ private void executeShellAndLog(Map shMap) {
     }
 }
 
-private def dispatchExecuteShell(Map shMap) {
+def call(Closure shellScriptClosure, List args = []) {
+    // Pass the elements of the list as individual arguments to the closure by using the spread operator (*args)
+    Map shMap = shellScriptClosure(*args)
     Map validatedShMap = validateShMap(shMap)
 
     if (validatedShMap.returnStatus) {
-        return executeShellAndCheckStatus(validatedShMap)
+        return executeReturnStatusShellScript(validatedShMap)
     } else if (validatedShMap.returnStdout) {
-        return executeShellAndGetOutput(validatedShMap)
+        return executeReturnStdoutShellScript(validatedShMap)
     } else if (validatedShMap.returnStderr) {
         // TODO: Need to implement stderr handling helper
         logger.stepError('SHELL SCRIPT: returnStderr mode is not yet implemented in shellUtils.')
     } else {
-        executeShellAndLog(validatedShMap)
+        executeReturnVoidShellScript(validatedShMap)
     }
-}
-
-def call(Map shMap) {
-    return dispatchExecuteShell(shMap)
 }
