@@ -54,5 +54,10 @@ class ShellScripts {
             returnStatus: true
         ]
     }
-
+    static final Closure GIT_CLONE_REPOSITORY = { String gitUrl, String projectDir ->
+        [
+            script: "git clone ${gitUrl} ${projectDir}",
+            label: "Clone repository ${gitUrl} into ${projectDir}"
+        ]
+    }
 }
