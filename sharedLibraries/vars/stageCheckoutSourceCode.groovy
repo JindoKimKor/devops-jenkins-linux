@@ -20,7 +20,15 @@ def call() {
                 if (hasGitDirectory) {
                     shellScriptHelper(ShellScripts.GIT_SHOW_CURRENT_BRANCH)
                     shellScriptHelper(ShellScripts.GIT_FETCH_BRANCH, [env.GIT_BRANCH])
-                    if (isGitIndexLockExists) { shellScriptHelper(ShellScripts.GIT_REMOVE_INDEX_LOCK) }
+                    if (isGitIndexLockExists) {
+                        shellScriptHelper(ShellScripts.GIT_REMOVE_INDEX_LOCK)
+                    }
+                    shellScriptHelper(ShellScripts.GIT_RESET_HARD_HEAD)
+                    shellScriptHelper(ShellScripts.GIT_CLEAN_UNTRACKED)
+                    shellScriptHelper(ShellScripts.GIT_CHECKOUT_BRANCH, [env.GIT_BRANCH])
+                    shellScriptHelper(ShellScripts.GIT_RESET_HARD_ORIGIN_BRANCH, [env.GIT_BRANCH])
+                    shellScriptHelper(ShellScripts.GIT_SHOW_CURRENT_BRANCH)
+                    shellScriptHelper(ShellScripts.GIT_PULL)
                 } else {
                 }
             }

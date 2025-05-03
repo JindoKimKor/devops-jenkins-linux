@@ -88,4 +88,66 @@ class ShellScripts {
         ]
     }
 
+    /**
+     * Purpose: Discard all local changes (staged and unstaged) and reset to HEAD.
+     * Warning: This is a destructive operation for local modifications.
+     * Action:  Runs `git reset --hard`.
+     */
+    static final Closure GIT_RESET_HARD_HEAD = {
+        [
+            script: 'git reset --hard',
+            label: 'Discard local changes and reset to HEAD (git reset --hard)',
+            returnStdout: true
+        ]
+    }
+
+    /**
+     * Purpose: Remove all untracked files and directories.
+     * Warning: This is a destructive operation for non-Git tracked files.
+     * Action:  Runs `git clean -fd`.
+     */
+    static final Closure GIT_CLEAN_UNTRACKED = {
+        [
+            script: 'git clean -fd',
+            label: 'Remove untracked files and directories (git clean -fd)',
+            returnStdout: true
+        ]
+    }
+
+    /**
+     * Purpose: Checkout a specific branch.
+     * Action:  Runs `git checkout <branchName>`.
+     */
+    static final Closure GIT_CHECKOUT_BRANCH = { String branchName ->
+        [
+            script: "git checkout ${branchName}",
+            label: "Checkout branch '${branchName}'",
+            returnStdout: true
+        ]
+    }
+
+    /**
+     * Purpose: Reset the local branch to match the remote branch.
+     * Action:  Runs `git reset --hard origin/<branchName>`.
+     */
+    static final Closure GIT_RESET_HARD_ORIGIN_BRANCH = { String branchName ->
+        [
+            script: "git reset --hard origin/${branchName}",
+            label: "Reset local branch '${branchName}' to match remote (git reset --hard origin/${branchName})",
+            returnStdout: true
+        ]
+    }
+
+    /**
+     * Purpose: Pull the latest changes from the remote repository.
+     * Action:  Runs `git pull` to fetch and merge changes from the remote branch.
+     */
+    static final Closure GIT_PULL = {
+        [
+            script: 'git pull',
+            label: 'Pull latest changes from remote repository',
+            returnStdout: true
+        ]
+    }
+
 }
