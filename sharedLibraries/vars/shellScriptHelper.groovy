@@ -56,7 +56,7 @@ private String executeReturnStdout(Map shMap) {
     // Output validation logic
     if (!output) {
         logger.stepFailed("SHELL SCRIPT: Command succeeded but returned empty/null output: ${shMap.label}")
-        logger.stepError('SHELL SCRIPT: Failed to retrieve valid output (empty/null).')
+        // logger.stepError('SHELL SCRIPT: Failed to retrieve valid output (empty/null).')
     } else {
         logger.stepSuccess("SHELL SCRIPT: Command successful, got output: \n${output}")
     }
