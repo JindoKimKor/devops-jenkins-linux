@@ -19,15 +19,16 @@ package resource
  * - returnStatus: (Boolean) If true, the exit status code of the script is returned as an Integer.
  * Defaults to false. Mutually exclusive with returnStdout and returnStderr.
  * - returnStderr: (Boolean) If true, the standard error output of the script is returned as a String.
- * Defaults to false. Mutually exclusive with returnStdout and returnStatus. (Note: Currently requires implementation in shellScriptHelper)
+ * Defaults to false. Mutually exclusive with returnStdout and returnStatus.
  * - encoding:     (String) The character encoding for the script execution (e.g., 'UTF-8').
  * If null or omitted, Jenkins' default encoding is used.
- * - pwd:          (String) The working directory (relative to the workspace root) where the script should run.
- * If null or omitted, the workspace root is used.
  *
  * === Constraints ===
  * - Only one of 'returnStdout', 'returnStatus', or 'returnStderr' can be set to true for a single execution.
  * The helper library (`shellScriptHelper`) should enforce this.
+ * 
+ * If You'd like to see more details about the sh step, please visit:
+ * https://www.jenkins.io/doc/pipeline/steps/workflow-durable-task-step/#sh-shell-script
  */
 
 class ShellScripts {
@@ -61,11 +62,10 @@ class ShellScripts {
             label: "Clone repository ${gitUrl} into ${projectDir}"
         ]
     }
-    static final Closure GIT_SHOW_CURRENT_BRANCH = { String projectDir ->
+    static final Closure GIT_SHOW_CURRENT_BRANCH = {
         [
             script: 'git branch --show-current',
             label: 'Show current Git branch name',
-            pwd: projectDir,
             returnStdout: true
         ]
     }
