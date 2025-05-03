@@ -23,7 +23,7 @@ def call() {
         env.FOLDER_NAME = "${JOB_NAME}".split('/').first()
         logger.stepSuccess("Get folder name: ${env.FOLDER_NAME}")
 
-        shellScriptHelper(ShellScripts.BRANCH_GIT_FETCH, [GIT_BRANCH])
+        shellScriptHelper(ShellScripts.GIT_FETCH_BRANCH, [GIT_BRANCH])
 
         logger.stepsGroupEnd(stepsGroupName)
 
@@ -31,7 +31,7 @@ def call() {
         stepsGroupName = 'Send Build Status to Bitbucket'
         logger.stepsGroupStart(stepsGroupName)
 
-        bitbucketApi.sendBuildStatusForCommit(Status.COMMIT_STATUS.INPROGRESS, 'In Progress')
+        bitbucketApi.sendBuildStatusForCommit(Status.COMMIT_STATUS.INPROGRESS, '🏃 In Progress')
 
         logger.stepsGroupEnd(stepsGroupName)
 

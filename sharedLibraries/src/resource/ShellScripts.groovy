@@ -40,13 +40,13 @@ class ShellScripts {
         ]
     }
 
-    static final Closure BRANCH_GIT_FETCH = { String branchName ->
+    static final Closure GIT_FETCH_BRANCH = { String branchName ->
         [
             script: "git fetch origin ${branchName}",
             label: "Fetch Origin ${branchName}",
         ]
     }
-
+    // This ShellScript will be deprecated in the future, because of the Jenkins 'fileExists' function
     static final Closure FIND_PROJECT_DIRECTORY = { String workingDir, String projectType ->
         [
             script: "/usr/bin/find \"${workingDir}\" -type d -name ${projectType}",
@@ -54,10 +54,29 @@ class ShellScripts {
             returnStatus: true
         ]
     }
+
     static final Closure GIT_CLONE_REPOSITORY = { String gitUrl, String projectDir ->
         [
             script: "git clone ${gitUrl} ${projectDir}",
             label: "Clone repository ${gitUrl} into ${projectDir}"
         ]
     }
+    static final Closure GIT_SHOW_CURRENT_BRANCH = {
+        [
+            script: 'git branch --show-current',
+            label: 'Show current Git branch name'
+        ]
+    }
+    
+    /**
+     * Purpose: Cleanup potential stale `.git/index.lock` to prevent blocking subsequent Git commands.
+     * Action:  Runs `rm -f .git/index.lock`. Handles cleanup if a previous Git operation crashed or was interrupted.
+     */
+    static final Closure GIT_REMOVE_INDEX_LOCK = {
+        [
+            script: 'rm -f .git/index.lock',
+            label: 'Remove .git/index.lock if it exists'
+        ]
+    }
+
 }

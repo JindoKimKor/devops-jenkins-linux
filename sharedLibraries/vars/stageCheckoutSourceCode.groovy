@@ -7,19 +7,25 @@ def call() {
 
         logger.stepsGroupStart(stepsGroupName)
 
-        boolean projectDirectoryExists = fileExists(env.PROJECT_DIR)
-        boolean isGitRepo = fileExists("${env.PROJECT_DIR}/.git")
-        boolean test = fileExists("${env.PROJECT_DIR}/test")
+        boolean isProjectDirectoryExists = fileExists(env.PROJECT_DIR)
+        logger.stepInfo("Project directory exists: ${isProjectDirectoryExists}")
+        boolean hasGitDirectory = fileExists("${env.PROJECT_DIR}/.git")
+        logger.stepInfo("Has git directory: ${hasGitDirectory}")
+        boolean isGitIndexLockExists = fileExists("${env.PROJECT_DIR}/.git/index.lock")
+        logger.stepInfo("Has git index lock file: ${isGitIndexLockExists}")
 
-        echo "projectDirectoryExists: ${projectDirectoryExists}"
-        echo "isGitRepo: ${isGitRepo}"
-        echo "test: ${test}"
-
-        // if (projectDirectoryExists != 0) {
-        //     shellScriptHelper(ShellScripts.GIT_CLONE_REPOSITORY, [env.GIT_URL, env.PROJECT_DIR])
-        // } else {
-
-        // }
+        if (isProjectDirectoryExists) {
+            if (hasGitDirectory) {
+                shellScriptHelper(ShellScripts.GIT_SHOW_CURRENT_BRANCH)
+                shellScriptHelper(ShellScripts.GIT_FETCH_BRANCH, [env.GIT_BRANCH])
+                if (isGitIndexLockExists) { shellScriptHelper(ShellScripts.GIT_REMOVE_INDEX_LOCK) }
+                
+            } else {
+                shellScriptHelper(ShellScripts.GIT_CLONE_REPOSITORY, [env.GIT_URL, env.PROJECT_DIR])
+            }
+        } else {
+            shellScriptHelper(ShellScripts.GIT_CLONE_REPOSITORY, [env.GIT_URL, env.PROJECT_DIR])
+        }
 
         logger.stepsGroupEnd(stepsGroupName)
 

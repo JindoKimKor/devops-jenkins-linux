@@ -21,6 +21,10 @@ void stepStart(String description) {
     echo "➡️ Step Starting: [ ${description} ]..."
 }
 
+void stepInfo(String description) {
+    echo "✔️ Step Info: [ ${description} ]"
+}
+
 void stepProcessing(String description) {
     echo "🏃 Step Processing: [ ${description} ]"
 }
