@@ -1,14 +1,9 @@
 import utils.ShellParams
 import resource.Status
+import resource.ShellScripts
 
 def call() {
     script {
-        ShellParams envParams = new ShellParams(
-            script: 'env',
-            returnStdout: true,
-            label: 'SHELL SCRIPT: Get Jenkins Environment Variables'
-        )
-
         ShellParams prBranchGitFetchParams = new ShellParams(
             script: "git fetch origin ${GIT_BRANCH}",
             returnStatus: true,
@@ -19,7 +14,7 @@ def call() {
 
         logger.stageStart(env.STAGE_NAME)
 
-        shellScriptHelper(envParams)
+        shellScriptHelper(ShellScripts.PRINT_JENKINS_ENV)
 
         // === STEPS Group: Set Up Environment Variables ===
         stepsGroupName = 'Set Up Environment Variables'

@@ -1,47 +1,34 @@
 // vars/shellScriptHelper.groovy
 
 import utils.ShellParams
+import resource.ShellScripts
 
 /**
  * Helper function that converts a Shell Script Params object into the Map format required by the sh step and validates it.
  */
-private Map prepareShMap(ShellParams params) {
-    // 1. Validate mutually exclusive return options
-    def returnFlagsSet = [params.returnStatus, params.returnStdout, params.returnStderr].count { it == true }
-    if (returnFlagsSet > 1) {
-        logger.stepError("sh options returnStatus, returnStdout, returnStderr are mutually exclusive. Only one can be true. Found ${returnFlagsSet} set to true in params for label: ${params.label}")
+private Map validateShMap(Map paramsMap) {
+    // 1. Validate required parameters
+    if (paramsMap == null || paramsMap.script == null || paramsMap.label == null) {
+        logger.stepError("SHELL SCRIPT: Input map must not be null and must contain non-null values for 'script' and 'label' keys.")
     }
 
-    // 2. Create Map to pass to sh
-    def map = params.getProperties()
-    map.remove('class')
-    map.remove('serialVersionUID')
-
-    // 3. Remove return options that are false (to use sh defaults)
-    //    (Note: since boolean defaults to false, only keep those explicitly set to true)
-    if (!params.returnStatus) map.remove('returnStatus')
-    if (!params.returnStdout) map.remove('returnStdout')
-    if (!params.returnStderr) map.remove('returnStderr')
-
-    // 4. Remove properties with null values
-    return map.findAll { it.value != null }
+    // 2. Remove properties with null values
+    return paramsMap
 }
-
-// --- Internal helper functions now take Map as a parameter ---
 
 private int executeShellAndCheckStatus(Map shMap) {
     int status = -1
     try {
-        logger.stepStart("'${shMap.label}' (Check Status)")
+        logger.stepStart("SHELL SCRIPT: '${shMap.label}' (Check Status)")
         status = sh(shMap) // Use prepared Map directly
     } catch (Exception e) {
-        logger.stepError("Failed to execute or command failed: ${shMap.label}", e)
+        logger.stepError("SHELL SCRIPT: Failed to execute or command failed: ${shMap.label}", e)
     }
     // Status check logic
     if (status != 0) {
-        logger.stepError("Command failed with status ${status}: ${shMap.label}")
+        logger.stepError("SHELL SCRIPT: Command failed with status ${status}: ${shMap.label}")
     } else {
-        logger.stepSuccess("Command successful: ${shMap.label}")
+        logger.stepSuccess("SHELL SCRIPT: Command successful: ${shMap.label}")
     }
     return status
 }
@@ -49,52 +36,46 @@ private int executeShellAndCheckStatus(Map shMap) {
 private String executeShellAndGetOutput(Map shMap) {
     String output = null
     try {
-        logger.stepStart("'${shMap.label}' (Get Output)")
+        logger.stepStart("SHELL SCRIPT: '${shMap.label}' (Get Output)")
         output = sh(shMap)?.trim() // Use prepared Map directly
     } catch (Exception e) {
-        logger.stepError("Failed to execute or command failed: ${shMap.label}", e)
+        logger.stepError("SHELL SCRIPT: Failed to execute or command failed: ${shMap.label}", e)
     }
     // Output validation logic
     if (!output) {
-        logger.stepFailed("Command succeeded but returned empty/null output: ${shMap.label}")
-        logger.stepError('Failed to retrieve valid output (empty/null).')
+        logger.stepFailed("SHELL SCRIPT: Command succeeded but returned empty/null output: ${shMap.label}")
+        logger.stepError('SHELL SCRIPT: Failed to retrieve valid output (empty/null).')
     } else {
-        logger.stepSuccess("Command successful, got output: ${output}")
+        logger.stepSuccess("SHELL SCRIPT: Command successful, got output: ${output}")
     }
     return output
 }
 
 private void executeShellAndLog(Map shMap) {
     try {
-        logger.stepStart("'${shMap.label ?: shMap.script}' (Log Output)")
+        logger.stepStart("SHELL SCRIPT: '${shMap.label ?: shMap.script}' (Log Output)")
         sh(shMap) // Use prepared Map directly
-        logger.stepSuccess("Command: ${shMap.label ?: shMap.script}")
+        logger.stepSuccess("SHELL SCRIPT: Command: ${shMap.label ?: shMap.script}")
     } catch (Exception e) {
-        logger.stepError("Failed to execute command: ${shMap.label ?: shMap.script}", e)
+        logger.stepError("SHELL SCRIPT: Failed to execute command: ${shMap.label ?: shMap.script}", e)
     }
 }
 
-/**
- * Main entry point function for shellUtils. Accepts a ShellParams object.
- */
-def call(ShellParams commandParams) {
-    if (commandParams == null || !commandParams.script || !commandParams.label) {
-        logger.stepError('ShellParams object with a non-null script and label is required.')
-    }
+private def dispatchExecuteShell(Map shMap) {
+    Map validatedShMap = validateShMap(shMap)
 
-    // === Here, convert ShellParams object to Map and validate it (only once) ===
-    Map shMap = prepareShMap(commandParams)
-
-    // === Use the prepared Map to call the appropriate internal helper function ===
-    // Dispatch logic still checks properties of the ShellParams object
-    if (commandParams.returnStatus) {
-        return executeShellAndCheckStatus(shMap) // Pass Map
-    } else if (commandParams.returnStdout) {
-        return executeShellAndGetOutput(shMap) // Pass Map
-    } else if (commandParams.returnStderr) {
+    if (validatedShMap.returnStatus) {
+        return executeShellAndCheckStatus(validatedShMap)
+    } else if (validatedShMap.returnStdout) {
+        return executeShellAndGetOutput(validatedShMap)
+    } else if (validatedShMap.returnStderr) {
         // TODO: Need to implement stderr handling helper
-        logger.stepError('returnStderr mode is not yet implemented in shellUtils.')
+        logger.stepError('SHELL SCRIPT: returnStderr mode is not yet implemented in shellUtils.')
     } else {
-        executeShellAndLog(shMap) // Pass Map
+        executeShellAndLog(validatedShMap)
     }
+}
+
+def call(Map shMap) {
+    return dispatchExecuteShell(shMap)
 }
