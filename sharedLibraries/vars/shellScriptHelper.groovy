@@ -9,11 +9,11 @@ private Map validateShMap(Map paramsMap) {
     if (paramsMap == null) { logger.stepError('SHELL SCRIPT: Input map cannot be null.') }
     if (paramsMap.script == null) { logger.stepError('SHELL SCRIPT: Input map must contain a non-null script key.') }
     if (paramsMap.label == null) { logger.stepError('SHELL SCRIPT: Input map must contain a non-null label key.') }
-    if (!(paramsMap.script instanceof String) || paramsMap.script.trim().isEmpty()) {
-        logger.stepError('SHELL SCRIPT: script cannot be empty.')
+    if (!(paramsMap.script instanceof CharSequence) || paramsMap.script.toString().trim().isEmpty()) {
+        logger.stepError('SHELL SCRIPT: script must be a non-empty String or GString.')
     }
-    if (!(paramsMap.label instanceof String) || paramsMap.label.trim().isEmpty()) {
-        logger.stepError('SHELL SCRIPT: label cannot be empty.')
+    if (!(paramsMap.label instanceof CharSequence) || paramsMap.label.toString().trim().isEmpty()) {
+        logger.stepError('SHELL SCRIPT: label must be a non-empty String or GString.')
     }
 
     // 2. Check for mutually exclusive return flags
@@ -58,7 +58,7 @@ private String executeReturnStdoutShellScript(Map shMap) {
         logger.stepFailed("SHELL SCRIPT: Command succeeded but returned empty/null output: ${shMap.label}")
         logger.stepError('SHELL SCRIPT: Failed to retrieve valid output (empty/null).')
     } else {
-        logger.stepSuccess("SHELL SCRIPT: Command successful, got output: ${output}")
+        logger.stepSuccess("SHELL SCRIPT: Command successful, got output: \n${output}")
     }
     return output
 }
