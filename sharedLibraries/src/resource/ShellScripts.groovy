@@ -26,7 +26,7 @@ package resource
  * === Constraints ===
  * - Only one of 'returnStdout', 'returnStatus', or 'returnStderr' can be set to true for a single execution.
  * The helper library (`shellScriptHelper`) should enforce this.
- * 
+ *
  * If You'd like to see more details about the sh step, please visit:
  * https://www.jenkins.io/doc/pipeline/steps/workflow-durable-task-step/#sh-shell-script
  */
@@ -65,8 +65,7 @@ class ShellScripts {
     static final Closure GIT_SHOW_CURRENT_BRANCH = {
         [
             script: 'git branch --show-current',
-            label: 'Show current Git branch name',
-            returnStdout: true
+            label: 'Show current Git branch name'
         ]
     }
 
