@@ -12,6 +12,11 @@ pipeline {
         jdk 'JDK 17'
         gradle 'Gradle'
     }
+    // - During parameter refactoring (e.g., adding, updating, or removing),
+    // - it's useful to distinguish environment variables that:
+    //     • might be adjusted during pipeline testing via the Jenkins UI's Rebuild option
+    // - For values that are expected to remain stable,
+    // - defining them directly in the code can offer better clarity and control.
 
     parameters {
         string(name: 'PR_BRANCH', defaultValue: '', description: '')

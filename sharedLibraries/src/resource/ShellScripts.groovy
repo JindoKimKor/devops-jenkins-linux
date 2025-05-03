@@ -36,22 +36,28 @@ class ShellScripts {
     static final Closure PRINT_JENKINS_ENV = {
         [
             script: 'env',
-            label: 'Print Jenkins Environment Variables',
+            label: 'Print all Jenkins environment variables',
             returnStdout: true
         ]
     }
-
+    static final Closure GIT_FETCH_ORIGIN = {
+        [
+            script: 'git fetch origin',
+            label: 'Fetch all remote branches from origin',
+        ]
+    }
     static final Closure GIT_FETCH_BRANCH = { String branchName ->
         [
             script: "git fetch origin ${branchName}",
-            label: "Fetch Origin ${branchName}",
+            label: "Fetch remote branch '${branchName}' from origin",
         ]
     }
+
     // This ShellScript will be deprecated in the future, because of the Jenkins 'fileExists' function
     static final Closure FIND_PROJECT_DIRECTORY = { String workingDir, String projectType ->
         [
             script: "/usr/bin/find \"${workingDir}\" -type d -name ${projectType}",
-            label: "Check if project directory '${projectType}' exists in '${workingDir}'",
+            label: "Search for '${projectType}' directory in '${workingDir}'",
             returnStatus: true
         ]
     }
@@ -59,13 +65,15 @@ class ShellScripts {
     static final Closure GIT_CLONE_REPOSITORY = { String gitUrl, String projectDir ->
         [
             script: "git clone ${gitUrl} ${projectDir}",
-            label: "Clone repository ${gitUrl} into ${projectDir}"
+            label: "Clone Git repository from ${gitUrl} into ${projectDir}"
         ]
     }
+
     static final Closure GIT_SHOW_CURRENT_BRANCH = {
         [
             script: 'git branch --show-current',
-            label: 'Show current Git branch name'
+            label: 'Display name of the currently checked-out Git branch',
+            returnStdout: true
         ]
     }
 
@@ -76,7 +84,7 @@ class ShellScripts {
     static final Closure GIT_REMOVE_INDEX_LOCK = {
         [
             script: 'rm -f .git/index.lock',
-            label: 'Remove .git/index.lock if it exists'
+            label: 'Clean up stale .git/index.lock file if present'
         ]
     }
 
