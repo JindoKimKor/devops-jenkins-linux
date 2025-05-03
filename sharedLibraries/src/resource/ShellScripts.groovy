@@ -61,10 +61,12 @@ class ShellScripts {
             label: "Clone repository ${gitUrl} into ${projectDir}"
         ]
     }
-    static final Closure GIT_SHOW_CURRENT_BRANCH = {
+    static final Closure GIT_SHOW_CURRENT_BRANCH = { String projectDir ->
         [
             script: 'git branch --show-current',
-            label: 'Show current Git branch name'
+            label: 'Show current Git branch name',
+            pwd: projectDir,
+            returnStdout: true
         ]
     }
 

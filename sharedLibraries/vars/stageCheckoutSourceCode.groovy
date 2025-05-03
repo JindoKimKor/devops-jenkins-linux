@@ -16,7 +16,7 @@ def call() {
 
         if (isProjectDirectoryExists) {
             if (hasGitDirectory) {
-                shellScriptHelper(ShellScripts.GIT_SHOW_CURRENT_BRANCH)
+                shellScriptHelper(ShellScripts.GIT_SHOW_CURRENT_BRANCH, [env.PROJECT_DIR])
                 shellScriptHelper(ShellScripts.GIT_FETCH_BRANCH, [env.GIT_BRANCH])
                 if (isGitIndexLockExists) { shellScriptHelper(ShellScripts.GIT_REMOVE_INDEX_LOCK) }
             } else {
