@@ -9,10 +9,10 @@ private Map validateShMap(Map paramsMap) {
     if (paramsMap == null) { logger.stepError('SHELL SCRIPT: Input map cannot be null.') }
     if (paramsMap.script == null) { logger.stepError('SHELL SCRIPT: Input map must contain a non-null script key.') }
     if (paramsMap.label == null) { logger.stepError('SHELL SCRIPT: Input map must contain a non-null label key.') }
-    if ((paramsMap.script is String) == false || paramsMap.script.trim().empty()) {
+    if (!(paramsMap.script instanceof String) || paramsMap.script.trim().empty()) {
         logger.stepError('SHELL SCRIPT: script cannot be empty.')
     }
-    if ((paramsMap.label is String) == false || paramsMap.label.trim().empty()) {
+    if (!(paramsMap.label instanceof String) || paramsMap.label.trim().empty()) {
         logger.stepError('SHELL SCRIPT: label cannot be empty.')
     }
 
