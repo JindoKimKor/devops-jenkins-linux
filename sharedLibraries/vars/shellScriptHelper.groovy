@@ -33,8 +33,7 @@ private Map validateShMap(Map paramsMap) {
 private int executeReturnStatusShellScript(Map shMap) {
     int status = -1
     try {
-        logger.stepStart("SHELL SCRIPT: '${shMap.label}' (Check Status)")
-        status = sh(shMap) // Use prepared Map directly
+        status = sh(shMap)
     } catch (Exception e) {
         logger.stepError("SHELL SCRIPT: Failed to execute or command failed: ${shMap.label}", e)
     }
@@ -50,8 +49,7 @@ private int executeReturnStatusShellScript(Map shMap) {
 private String executeReturnStdoutShellScript(Map shMap) {
     String output = null
     try {
-        logger.stepStart("SHELL SCRIPT: '${shMap.label}' (Get Output)")
-        output = sh(shMap)?.trim() // Use prepared Map directly
+        output = sh(shMap)?.trim()
     } catch (Exception e) {
         logger.stepError("SHELL SCRIPT: Failed to execute or command failed: ${shMap.label}", e)
     }
@@ -67,8 +65,7 @@ private String executeReturnStdoutShellScript(Map shMap) {
 
 private void executeReturnVoidShellScript(Map shMap) {
     try {
-        logger.stepStart("SHELL SCRIPT: '${shMap.label ?: shMap.script}' (Log Output)")
-        sh(shMap) // Use prepared Map directly
+        sh(shMap)
         logger.stepSuccess("SHELL SCRIPT: Command: ${shMap.label ?: shMap.script}")
     } catch (Exception e) {
         logger.stepError("SHELL SCRIPT: Failed to execute command: ${shMap.label ?: shMap.script}", e)
@@ -78,6 +75,7 @@ private void executeReturnVoidShellScript(Map shMap) {
 def call(Closure shellScriptClosure, List args = []) {
     // Pass the elements of the list as individual arguments to the closure by using the spread operator (*args)
     Map shMap = shellScriptClosure(*args)
+    logger.stepStart("SHELL SCRIPT: '${shMap}' (Execute)")
     Map validatedShMap = validateShMap(shMap)
 
     if (validatedShMap.returnStatus) {
