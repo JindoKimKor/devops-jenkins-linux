@@ -64,7 +64,8 @@ class ShellScripts {
     static final Closure GIT_SHOW_CURRENT_BRANCH = {
         [
             script: 'git branch --show-current',
-            label: 'Show current Git branch name',            returnStdout: true
+            label: 'Show current Git branch name',
+            returnStdout: true
         ]
     }
 
