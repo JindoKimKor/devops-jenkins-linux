@@ -7,9 +7,9 @@ def call() {
 
         logger.stepsGroupStart(stepsGroupName)
 
-        int projectDirectoryExists = isDirectory(env.PROJECT_DIR)
-        int isGitRepo = isDirectory("${env.PROJECT_DIR}/.git")
-        int test = isDirectory("${env.PROJECT_DIR}/test")
+        int projectDirectoryExists = fileExists(env.PROJECT_DIR)
+        int isGitRepo = fileExists("${env.PROJECT_DIR}/.git")
+        int test = fileExists("${env.PROJECT_DIR}/test")
 
         echo "projectDirectoryExists: ${projectDirectoryExists}"
         echo "isGitRepo: ${isGitRepo}"
