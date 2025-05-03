@@ -45,18 +45,18 @@ pipeline {
     }
 
     environment {
-        CI_PIPELINE = 'true'
-        REPO_SSH = "git@bitbucket.org:${params.PR_PROJECT}.git"
+        CI_PIPELINE = 'true' // No need : by using OPEN State == Merged
+        REPO_SSH = "git@bitbucket.org:${params.PR_PROJECT}.git" // no need: GIT_URL
         PROJECT_TYPE = 'Jenkins_Project'
         PROJECT_DIR = "${env.WORKSPACE}/${params.PR_REPO_NAME}"
         REPORT_DIR = "${env.WORKSPACE}/docs"
-        BITBUCKET_ACCESS_TOKEN = credentials('bitbucket-access-token')
+        BITBUCKET_ACCESS_TOKEN = credentials('bitbucket-access-token') // no need: by using withCredentials function
         /* groovylint-disable DuplicateStringLiteral */
         JAVA_HOME = tool 'JDK 17'
         GROOVY_HOME = tool 'Groovy'
         /* groovylint-enable DuplicateStringLiteral */
         PATH = "${JAVA_HOME}/bin:${GROOVY_HOME}/bin:${PATH}"
-        JOB_REPO = "${PR_REPO_HTML}"
+        JOB_REPO = "${PR_REPO_HTML}" // Redundant
 
         // Environmental variables for static analysis
         SONARQUBE_SERVER = 'SonarServer'
@@ -68,6 +68,11 @@ pipeline {
         stage('Initialization') {
             steps {
                 stageInitialization()
+            }
+        }
+        stage('Checkout Source Code') {
+            steps {
+                stageCheckoutSourceCode()
             }
         }
         stage('Prepare Workspace') {

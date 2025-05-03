@@ -44,6 +44,13 @@ class ShellScripts {
         [
             script: "git fetch origin ${branchName}",
             label: "Fetch Origin ${branchName}",
+        ]
+    }
+
+    static final Closure FIND_PROJECT_DIRECTORY = { String workingDir, String projectType ->
+        [
+            script: "/usr/bin/find \"${workingDir}\" -type d -name ${projectType}",
+            label: "Check if project directory '${projectType}' exists in '${workingDir}'",
             returnStatus: true
         ]
     }
