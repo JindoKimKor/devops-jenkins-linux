@@ -61,13 +61,14 @@ class ShellScripts {
             label: "Clone repository ${gitUrl} into ${projectDir}"
         ]
     }
-    static final Closure GIT_SHOW_CURRENT_BRANCH = {
+    static final Closure GIT_SHOW_CURRENT_BRANCH = { String branchName ->
         [
-            script: 'git branch --show-current',
-            label: 'Show current Git branch name'
+            script: "git branch --show-current ${branchName}",
+            label: "Show current Git branch name ${branchName}",
+            returnStdout: true
         ]
     }
-    
+
     /**
      * Purpose: Cleanup potential stale `.git/index.lock` to prevent blocking subsequent Git commands.
      * Action:  Runs `rm -f .git/index.lock`. Handles cleanup if a previous Git operation crashed or was interrupted.
