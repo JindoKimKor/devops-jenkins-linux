@@ -70,14 +70,14 @@ pipeline {
     }
 
     stages {
-        stage('Initialization') {
+        stage('Jenkins Initialization') {
             steps {
                 stageInitialization()
             }
         }
-        stage('Checkout Source Code') {
+        stage('Project Preparation') {
             steps {
-                stageCheckoutSourceCode()
+                stageProjectPrepare()
             }
         }
         stage('Prepare Workspace') {
