@@ -226,4 +226,49 @@ class ShellScripts {
             returnStatus: true
         ]
     }
+
+    /**
+     * Purpose: Prepares arguments for the 'sh' step to merge the specified remote branch (origin/<branchToMerge>)
+     * into the current HEAD.
+     * Action:  Defines the script to execute the `git merge origin/<branchToMerge>` command.
+     * Usage:   The returned Map must be passed to the 'sh' step. The caller must check the
+     * **exit status code** to determine merge success (0) or failure/conflict (non-zero).
+     */
+    static final Closure GIT_MERGE_ORIGIN_BRANCH = { String branchToMerge ->
+        [
+            script: "git merge origin/${branchToMerge}",
+            label: "Merge remote branch 'origin/${branchToMerge}' into current HEAD",
+            returnStatus: true
+        ]
+    }
+
+    /**
+    * Purpose: Prepare arguments to list LFS files that are present locally but not yet tracked by Git (status '-').
+    * This helps identify files potentially missed by `git add`, often due to case-insensitivity discrepancies
+    * between filenames and `.gitattributes` patterns (e.g., 'File.ABC' on Windows vs. '*.abc' pattern/Linux).
+    * Particularly useful in mixed Windows/Linux environments.
+    * Action:  Prepare arguments for the 'sh' step to retrieve a list of files managed by Git LFS
+    * but not yet tracked by Git (untracked).
+    */
+    static final Closure GIT_LFS_LIST_UNTRACKED_FILES = {
+        [
+            script: '''git lfs ls-files | awk '$2 == "-" {print $3}' ''',
+            label: 'List untracked Git LFS files',
+            returnStdout: true
+        ]
+    }
+
+    /**
+    * Purpose: Ensure Git LFS file content is downloaded from the remote LFS store and
+    * correctly populated (checked out) into the local working directory, replacing any pointer files.
+    * Action:  Defines the script to run `git lfs fetch && git lfs checkout`. The `&&` ensures checkout
+    * only runs if the fetch is successful.
+    */
+    static final Closure GIT_LFS_FETCH_AND_CHECKOUT = {
+        [
+            script: '''git lfs fetch && git lfs checkout''',
+            label: 'Fetch and checkout Git LFS content',
+            returnStatus: true
+        ]
+    }
 }

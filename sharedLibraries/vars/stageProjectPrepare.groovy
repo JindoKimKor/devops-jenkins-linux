@@ -53,16 +53,28 @@ def call() {
         stepsGroupName = 'Synchronize with Default Branch'
         logger.stepsGroupStart(stepsGroupName)
 
-        String defaultBranch = shellScriptHelper(ShellScripts.GIT_GET_ORIGIN_DEFAULT_BRANCH)
-        shellScriptHelper(ShellScripts.GIT_FETCH_ORIGIN)
-        int defaultBranchExists = shellScriptHelper(ShellScripts.GIT_CHECK_ORIGIN_BRANCH_EXISTS, [defaultBranch])
-        if (defaultBranchExists != 0) {
-            logger.stepError("Branch ${defaultBranch} does not exist in the remote repository.")
-        }
+        dir(env.PROJECT_DIR) {
+            String defaultBranch = shellScriptHelper(ShellScripts.GIT_GET_ORIGIN_DEFAULT_BRANCH)
+            shellScriptHelper(ShellScripts.GIT_FETCH_ORIGIN)
+            int defaultBranchExists = shellScriptHelper(ShellScripts.GIT_CHECK_ORIGIN_BRANCH_EXISTS, [defaultBranch])
+            if (defaultBranchExists != 0) {
+                logger.stepError("Branch ${defaultBranch} does not exist in the remote repository.")
+            }
 
-        int isRemoteBranchAncestorOfHead = shellScriptHelper(ShellScripts.GIT_CHECK_IS_REMOTE_BRANCH_ANCESTOR, [defaultBranch])
-        if (isRemoteBranchAncestorOfHead != 0) {
-            logger.stepError("The ${env.GIT_BRANCH} branch is not up-to-date with the ${defaultBranch} branch.")
+            int isRemoteBranchAncestorOfHead = shellScriptHelper(ShellScripts.GIT_CHECK_IS_REMOTE_BRANCH_ANCESTOR, [defaultBranch])
+            if (isRemoteBranchAncestorOfHead != 0) {
+                logger.stepError("The ${env.GIT_BRANCH} branch is not up-to-date with the ${defaultBranch} branch.")
+            }
+
+            int mergeStatus = shellScriptHelper(ShellScripts.GIT_MERGE_ORIGIN_BRANCH, [defaultBranch])
+            if (mergeStatus != 0) {
+                logger.stepError("Failed to merge ${defaultBranch} into ${env.GIT_BRANCH}.")
+            }
+
+            String untrackedFiles = shellScriptHelper(ShellScripts.GIT_LFS_LIST_UNTRACKED_FILES)
+            if (!untrackedFiles.trim().isEmpty()) {
+                shellScriptHelper(ShellScripts.GIT_LFS_FETCH_AND_CHECKOUT)
+            }
         }
 
         logger.stepsGroupEnd(stepsGroupName)
