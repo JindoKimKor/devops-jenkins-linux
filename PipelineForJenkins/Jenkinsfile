@@ -148,7 +148,7 @@ pipeline {
                             python '${env.WORKSPACE}/python/Lint_groovy_report.py' \
                             '${env.WORKSPACE}/groovy-lint-report.json' \
                             '${env.WORKSPACE}/jenkins-lint-report.json' \
-                            ${COMMIT_HASH} \
+                            ${GIT_COMMIT} \
                             Fail '${PROJECT_DIR}'
                         """.stripIndent()
 
@@ -186,7 +186,7 @@ pipeline {
                             python '${env.WORKSPACE}/python/Lint_groovy_report.py' \
                             '${env.WORKSPACE}/groovy-lint-report.json' \
                             '${env.WORKSPACE}/jenkins-lint-report.json' \
-                            ${COMMIT_HASH} \
+                            ${GIT_COMMIT} \
                             Fail '${PROJECT_DIR}'
                         """.stripIndent()
 
@@ -199,7 +199,7 @@ pipeline {
                             python '${env.WORKSPACE}/python/Lint_groovy_report.py' \
                             '${env.WORKSPACE}/groovy-lint-report.json' \
                             '${env.WORKSPACE}/jenkins-lint-report.json' \
-                            ${COMMIT_HASH} \
+                            ${GIT_COMMIT} \
                             Pass '${PROJECT_DIR}'
                         """.stripIndent()
                     }
@@ -314,18 +314,18 @@ pipeline {
         success {
             script {
                 echo 'Groovydoc generation completed successfully.'
-                generalUtil.sendBuildStatus(env.WORKSPACE, 'SUCCESSFUL', COMMIT_HASH)
+                generalUtil.sendBuildStatus(env.WORKSPACE, 'SUCCESSFUL', GIT_COMMIT)
             }
         }
         failure {
             script {
                 echo 'Groovydoc generation failed.'
-                generalUtil.sendBuildStatus(env.WORKSPACE, 'FAILED', COMMIT_HASH)
+                generalUtil.sendBuildStatus(env.WORKSPACE, 'FAILED', GIT_COMMIT)
             }
         }
         aborted {
             script {
-                generalUtil.sendBuildStatus(env.WORKSPACE, 'STOPPED', COMMIT_HASH)
+                generalUtil.sendBuildStatus(env.WORKSPACE, 'STOPPED', GIT_COMMIT)
             }
         }
     }
