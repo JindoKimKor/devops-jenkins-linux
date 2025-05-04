@@ -33,6 +33,8 @@ def call() {
         stepsGroupName = 'Send Build Status to Bitbucket'
         logger.stepsGroupStart(stepsGroupName)
 
+        BitbucketApiLibrary bitbucketApiLibrary = new BitbucketApiLibrary(this)
+
         bitbucketApiHelper(
             bitbucketApiLibrary.createBuildStatusForCommit,
             [
