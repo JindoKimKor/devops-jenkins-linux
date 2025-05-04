@@ -80,41 +80,6 @@ pipeline {
                 stageProjectPrepare()
             }
         }
-        // stage('Prepare Workspace') {
-        //     steps {
-        //         script {
-        //             dir("${PROJECT_DIR}") {
-        //                 try {
-        //                     echo 'Preparing the workspace...'
-        //                     generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
-
-        //                     if (generalUtil.isBranchUpToDateWithRemote(PR_BRANCH) && !TEST_RUN.equals('Y')) {
-        //                         echo 'Local branch commit is up to date with remote branch, no changes. Aborting pipeline.'
-        //                         currentBuild.result = Status.BUILD_STATUS.ABORTED
-        //                         error('Branch is up to date, no changes.')
-        //                     }
-
-        //                     //COMMIT_HASH = generalUtil.getFullCommitHash(env.WORKSPACE, PR_BRANCH, PR_COMMIT)
-
-        //                     // This sets environment variables for TICKET_NUMBER and FOLDER_NAME
-        //                     //generalUtil.initializeEnvironment(env.WORKSPACE, COMMIT_HASH, PR_BRANCH)
-
-        //                     echo 'Cloning or updating repository...'
-        //                     generalUtil.cloneOrUpdateRepo(PROJECT_TYPE, env.WORKSPACE, PROJECT_DIR, REPO_SSH, params.PR_BRANCH)
-
-        //                     echo "Checking out branch ${params.PR_BRANCH}..."
-        //                     dir(PROJECT_DIR) {
-        //                         generalUtil.checkoutBranch(PROJECT_DIR, params.PR_BRANCH)
-        //                     }
-        //                 } catch (Exception e) {
-        //                     echo "Error in Prepare Workspace stage: ${e.getMessage()}"
-        //                     currentBuild.result = Status.BUILD_STATUS.FAILURE
-        //                     error("Workspace preparation failed: ${e.getMessage()}")
-        //                 }
-        //             }
-        //         }
-        //     }
-        // }
         stage('Lint Groovy Code') {
             steps {
                 script {
