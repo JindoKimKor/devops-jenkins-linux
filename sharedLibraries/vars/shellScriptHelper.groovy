@@ -84,7 +84,7 @@ def call(Closure shellScriptClosure, List args = []) {
         return executeReturnStdout(validatedShMap)
     } else if (validatedShMap.returnStderr) {
         // TODO: Need to implement stderr handling helper
-        logger.stepError('returnStderr mode is not yet implemented in shellUtils.')
+        logger.stepError('returnStderr mode is not yet implemented.')
     } else {
         executeReturnVoid(validatedShMap)
     }

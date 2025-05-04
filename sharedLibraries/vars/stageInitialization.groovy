@@ -1,4 +1,5 @@
 import resource.Status
+import utils.BitbucketApiLibrary
 import utils.GitLibrary
 import utils.ShellLibrary
 
@@ -32,7 +33,13 @@ def call() {
         stepsGroupName = 'Send Build Status to Bitbucket'
         logger.stepsGroupStart(stepsGroupName)
 
-        bitbucketApi.sendBuildStatusForCommit(Status.COMMIT_STATUS.INPROGRESS, '🏃 In Progress')
+        bitbucketApiHelper(
+            bitbucketApiLibrary.createBuildStatusForCommit,
+            [
+                Status.COMMIT_STATUS.INPROGRESS,
+                '🏃 In Progress'
+            ]
+        )
 
         logger.stepsGroupEnd(stepsGroupName)
 
