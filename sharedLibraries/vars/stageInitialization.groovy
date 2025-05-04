@@ -32,7 +32,7 @@ def call() {
         stepsGroupName = 'Send Build Status to Bitbucket'
         logger.stepsGroupStart(stepsGroupName)
 
-        bitbucketApiHelper.sendBuildStatusForCommit(Status.COMMIT_STATUS.INPROGRESS, '🏃 In Progress')
+        bitbucketApi.sendBuildStatusForCommit(Status.COMMIT_STATUS.INPROGRESS, '🏃 In Progress')
 
         logger.stepsGroupEnd(stepsGroupName)
 
