@@ -54,9 +54,14 @@ def call() {
         logger.stepsGroupStart(stepsGroupName)
 
         String defaultBranch = shellScriptHelper(ShellScripts.GIT_GET_ORIGIN_DEFAULT_BRANCH)
+        shellScriptHelper(ShellScripts.GIT_FETCH_ORIGIN)
         int defaultBranchExists = shellScriptHelper(ShellScripts.GIT_CHECK_ORIGIN_BRANCH_EXISTS, [defaultBranch])
         if (defaultBranchExists != 0) {
             logger.stepError("Branch ${defaultBranch} does not exist in the remote repository.")
+        }
+        int isUpToDate = shellScriptHelper(ShellScripts.GIT_CHECK_UP_TO_DATE_WITH_REMOTE, [defaultBranch])
+        if (isUpToDate != 0) {
+            logger.stepError("Branch ${defaultBranch} is not up to date with the remote repository.")
         }
 
         logger.stepsGroupEnd(stepsGroupName)

@@ -196,4 +196,23 @@ class ShellScripts {
         ]
     }
 
+    /**
+     * Purpose: Verify if the currently checked-out commit (HEAD) is identical to the tip
+     * of the specified remote branch on 'origin', after fetching updates for that branch.
+     * Action:  Executes `git fetch origin <branchName>` then compares the SHA-1 hash of `HEAD` and
+     * `origin/<branchName>`. Succeeds (exit status 0) only if they point to the same commit.
+     * Returns: Exit status (0 if fetch succeeded AND commits match, non-zero otherwise).
+     * @param branchName The name of the branch to compare against its counterpart on the 'origin' remote.
+     */
+    static final Closure GIT_CHECK_UP_TO_DATE_WITH_REMOTE = { String branchName ->
+        [
+            script: '''\
+                git fetch origin ${branchName} && \
+                [ \$(git rev-parse HEAD) = \$(git rev-parse origin/${branchName}) ]
+            '''.stripIndent().trim(),
+            label: "Verify local HEAD commit matches origin/${branchName}",
+            returnStatus: true
+        ]
+    }
+
 }
