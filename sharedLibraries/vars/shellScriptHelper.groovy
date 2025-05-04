@@ -6,14 +6,14 @@ import resource.ShellScripts
  */
 private Map validateShMap(Map paramsMap) {
     // 1. Basic null checks
-    if (paramsMap == null) { logger.stepError('SHELL SCRIPT: Input map cannot be null.') }
-    if (paramsMap.script == null) { logger.stepError('SHELL SCRIPT: Input map must contain a non-null script key.') }
-    if (paramsMap.label == null) { logger.stepError('SHELL SCRIPT: Input map must contain a non-null label key.') }
+    if (paramsMap == null) { logger.stepError('Input map cannot be null.') }
+    if (paramsMap.script == null) { logger.stepError('Input map must contain a non-null script key.') }
+    if (paramsMap.label == null) { logger.stepError('Input map must contain a non-null label key.') }
     if (!(paramsMap.script instanceof CharSequence) || paramsMap.script.toString().trim().isEmpty()) {
-        logger.stepError('SHELL SCRIPT: script must be a non-empty String or GString.')
+        logger.stepError('script must be a non-empty String or GString.')
     }
     if (!(paramsMap.label instanceof CharSequence) || paramsMap.label.toString().trim().isEmpty()) {
-        logger.stepError('SHELL SCRIPT: label must be a non-empty String or GString.')
+        logger.stepError('label must be a non-empty String or GString.')
     }
 
     // 2. Check for mutually exclusive return flags
@@ -24,8 +24,10 @@ private Map validateShMap(Map paramsMap) {
     ].count { flag -> flag == true }
 
     if (returnFlagsSet > 1) {
-        logger.stepError("SHELL SCRIPT: Options returnStatus, returnStdout, returnStderr are mutually exclusive. Only one can be true. Found ${returnFlagsSet} set to true for ${paramsMap}")
+        logger.stepError("Options returnStatus, returnStdout, returnStderr are mutually exclusive. Only one can be true. Found ${returnFlagsSet} set to true for ${paramsMap}")
     }
+
+    paramsMap.label = "[Shell] ${paramsMap.label}"
     // 3. Return the validated map
     return paramsMap
 }
@@ -35,13 +37,13 @@ private int executeReturnStatus(Map shMap) {
     try {
         status = sh(shMap)
     } catch (Exception e) {
-        logger.stepError("SHELL SCRIPT: error during execution: ${shMap.script}", e)
+        logger.stepError("error during execution: ${shMap.script}", e)
     }
     // Status check logic
     if (status != 0) {
-        logger.stepFailed("SHELL SCRIPT: failed with status ${status}: ${shMap.script}")
+        logger.stepWarning("failed with status ${status}: ${shMap.script}")
     } else {
-        logger.stepSuccess("SHELL SCRIPT: successful: ${shMap.script}")
+        logger.stepSuccess("successful: ${shMap.script}")
     }
     return status
 }
@@ -51,13 +53,13 @@ private String executeReturnStdout(Map shMap) {
     try {
         output = sh(shMap)?.trim()
     } catch (Exception e) {
-        logger.stepError("SHELL SCRIPT: error during execution: ${shMap.script}", e)
+        logger.stepError("error during execution: ${shMap.script}", e)
     }
     // Output validation logic
     if (!output) {
-        logger.stepFailed("SHELL SCRIPT: failed to retrieve valid output (empty/null): ${shMap.script}")
+        logger.stepWarning("failed to retrieve valid output (empty/null): ${shMap.script}")
     } else {
-        logger.stepSuccess("SHELL SCRIPT: successful, got output: \n${output}")
+        logger.stepSuccess("successful, got output: \n${output}")
     }
     return output
 }
@@ -65,17 +67,17 @@ private String executeReturnStdout(Map shMap) {
 private void executeReturnVoid(Map shMap) {
     try {
         sh(shMap)
-        logger.stepSuccess("SHELL SCRIPT: successful: ${shMap.script}")
+        logger.stepSuccess("successful: ${shMap.script}")
     } catch (Exception e) {
-        logger.stepError("SHELL SCRIPT: error during execution: ${shMap.script}", e)
+        logger.stepError("error during execution: ${shMap.script}", e)
     }
 }
 
 def call(Closure shellScriptClosure, List args = []) {
     // Pass the elements of the list as individual arguments to the closure by using the spread operator (*args)
     Map shMap = shellScriptClosure(*args)
-    logger.stepStart("SHELL SCRIPT: '${shMap}' (Execute)")
     Map validatedShMap = validateShMap(shMap)
+    logger.stepStart("'${validatedShMap.label}' (Execute)")
 
     if (validatedShMap.returnStatus) {
         return executeReturnStatus(validatedShMap)
@@ -83,7 +85,7 @@ def call(Closure shellScriptClosure, List args = []) {
         return executeReturnStdout(validatedShMap)
     } else if (validatedShMap.returnStderr) {
         // TODO: Need to implement stderr handling helper
-        logger.stepError('SHELL SCRIPT: returnStderr mode is not yet implemented in shellUtils.')
+        logger.stepError('returnStderr mode is not yet implemented in shellUtils.')
     } else {
         executeReturnVoid(validatedShMap)
     }

@@ -33,6 +33,10 @@ void stepSuccess(String description) {
     echo "✅ Step Completed: [ ${description} ]"
 }
 
+void stepWarning(String description) {
+    echo "⚠️ Step Warning: [ ${description} ]"
+}
+
 void stepFailed(String description) {
     echo "❌ Step Failed: [ ${description} ]"
 }
