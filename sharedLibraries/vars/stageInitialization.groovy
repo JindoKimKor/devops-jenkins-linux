@@ -1,5 +1,6 @@
 import resource.Status
-import resource.ShellScripts
+import utils.GitLibrary
+import utils.ShellLibrary
 
 def call() {
     script {
@@ -7,7 +8,7 @@ def call() {
 
         logger.stageStart(env.STAGE_NAME)
 
-        shellScriptHelper(ShellScripts.PRINT_JENKINS_ENV)
+        shellScriptHelper(ShellLibrary.PRINT_JENKINS_ENV)
 
         // === STEPS Group: Set Up Environment Variables ===
         stepsGroupName = 'Set Up Environment Variables'
@@ -23,7 +24,7 @@ def call() {
         env.FOLDER_NAME = "${env.JOB_NAME}".split('/').first()
         logger.stepSuccess("Get folder name: ${env.FOLDER_NAME}")
 
-        shellScriptHelper(ShellScripts.GIT_FETCH_ORIGIN)
+        shellScriptHelper(GitLibrary.FETCH_ORIGIN)
 
         logger.stepsGroupEnd(stepsGroupName)
 
@@ -31,7 +32,7 @@ def call() {
         stepsGroupName = 'Send Build Status to Bitbucket'
         logger.stepsGroupStart(stepsGroupName)
 
-        bitbucketApi.sendBuildStatusForCommit(Status.COMMIT_STATUS.INPROGRESS, '🏃 In Progress')
+        bitbucketApiHelper.sendBuildStatusForCommit(Status.COMMIT_STATUS.INPROGRESS, '🏃 In Progress')
 
         logger.stepsGroupEnd(stepsGroupName)
 

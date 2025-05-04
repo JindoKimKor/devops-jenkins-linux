@@ -1,4 +1,4 @@
-package resource
+package utils
 
 /**
  * Defines reusable shell script execution parameters as static final Maps.
@@ -31,45 +31,29 @@ package resource
  * https://www.jenkins.io/doc/pipeline/steps/workflow-durable-task-step/#sh-shell-script
  */
 
-class ShellScripts {
+class GitLibrary {
 
-    static final Closure PRINT_JENKINS_ENV = {
-        [
-            script: 'env',
-            label: 'Print all Jenkins environment variables',
-            returnStdout: true
-        ]
-    }
-    static final Closure GIT_FETCH_ORIGIN = {
+    static final Closure FETCH_ORIGIN = {
         [
             script: 'git fetch origin',
             label: 'Fetch all remote branches from origin',
         ]
     }
-    static final Closure GIT_FETCH_BRANCH = { String branchName ->
+    static final Closure FETCH_BRANCH = { String branchName ->
         [
             script: "git fetch origin ${branchName}",
             label: "Fetch remote branch '${branchName}' from origin",
         ]
     }
 
-    // This ShellScript will be deprecated in the future, because of the Jenkins 'fileExists' function
-    static final Closure FIND_PROJECT_DIRECTORY = { String workingDir, String projectType ->
-        [
-            script: "/usr/bin/find \"${workingDir}\" -type d -name ${projectType}",
-            label: "Search for '${projectType}' directory in '${workingDir}'",
-            returnStatus: true
-        ]
-    }
-
-    static final Closure GIT_CLONE_REPOSITORY = { String gitUrl, String projectDir ->
+    static final Closure CLONE_REPOSITORY = { String gitUrl, String projectDir ->
         [
             script: "git clone ${gitUrl} ${projectDir}",
             label: "Clone Git repository from ${gitUrl} into ${projectDir}"
         ]
     }
 
-    static final Closure GIT_SHOW_CURRENT_BRANCH = {
+    static final Closure SHOW_CURRENT_BRANCH = {
         [
             script: 'git branch --show-current',
             label: 'Display name of the currently checked-out Git branch',
@@ -81,7 +65,7 @@ class ShellScripts {
      * Purpose: Cleanup potential stale `.git/index.lock` to prevent blocking subsequent Git commands.
      * Action:  Runs `rm -f .git/index.lock`. Handles cleanup if a previous Git operation crashed or was interrupted.
      */
-    static final Closure GIT_REMOVE_INDEX_LOCK = {
+    static final Closure REMOVE_INDEX_LOCK = {
         [
             script: 'rm -f .git/index.lock',
             label: 'Clean up stale .git/index.lock file if present'
@@ -93,7 +77,7 @@ class ShellScripts {
      * Warning: This is a destructive operation for local modifications.
      * Action:  Runs `git reset --hard`.
      */
-    static final Closure GIT_RESET_HARD_HEAD = {
+    static final Closure RESET_HARD_HEAD = {
         [
             script: 'git reset --hard',
             label: 'Discard local changes and reset to HEAD (git reset --hard)',
@@ -106,7 +90,7 @@ class ShellScripts {
      * Warning: This is a destructive operation for non-Git tracked files.
      * Action:  Runs `git clean -fd`.
      */
-    static final Closure GIT_CLEAN_UNTRACKED = {
+    static final Closure CLEAN_UNTRACKED = {
         [
             script: 'git clean -fd',
             label: 'Remove untracked files and directories (git clean -fd)',
@@ -118,7 +102,7 @@ class ShellScripts {
      * Purpose: Checkout a specific branch.
      * Action:  Runs `git checkout <branchName>`.
      */
-    static final Closure GIT_CHECKOUT_BRANCH = { String branchName ->
+    static final Closure CHECKOUT_BRANCH = { String branchName ->
         [
             script: "git checkout ${branchName}",
             label: "Checkout branch '${branchName}'",
@@ -130,7 +114,7 @@ class ShellScripts {
      * Purpose: Reset the local branch to match the remote branch.
      * Action:  Runs `git reset --hard origin/<branchName>`.
      */
-    static final Closure GIT_RESET_HARD_ORIGIN_BRANCH = { String branchName ->
+    static final Closure RESET_HARD_ORIGIN_BRANCH = { String branchName ->
         [
             script: "git reset --hard origin/${branchName}",
             label: "Reset local branch '${branchName}' to match remote (git reset --hard origin/${branchName})",
@@ -142,7 +126,7 @@ class ShellScripts {
      * Purpose: Pull the latest changes from the remote repository.
      * Action:  Runs `git pull` to fetch and merge changes from the remote branch.
      */
-    static final Closure GIT_PULL = {
+    static final Closure PULL = {
         [
             script: 'git pull',
             label: 'Pull latest changes from remote repository',
@@ -155,7 +139,7 @@ class ShellScripts {
      * Action:  Parses the output of `git remote show origin` using grep and awk.
      * Returns: The default branch name as a String (stdout).
      */
-    static final Closure GIT_GET_ORIGIN_DEFAULT_BRANCH = {
+    static final Closure GET_ORIGIN_DEFAULT_BRANCH = {
         [
             script: '''\
                 git remote show origin | \
@@ -172,7 +156,7 @@ class ShellScripts {
      * Action:  Runs `git show-ref --verify --quiet refs/remotes/origin/<branchName>`.
      * Returns: Exit status (0 if the remote branch ref exists, non-zero otherwise).
      */
-    static final Closure GIT_CHECK_ORIGIN_BRANCH_EXISTS = { String branchName ->
+    static final Closure CHECK_ORIGIN_BRANCH_EXISTS = { String branchName ->
         [
             script: "git show-ref --verify --quiet refs/remotes/origin/${branchName}",
             label: "Check if remote branch 'origin/${branchName}' exists",
@@ -185,7 +169,7 @@ class ShellScripts {
      * Action:  Runs `git show-ref --verify --quiet` for both local and remote refs.
      * Returns: Exit status (0 if found in either location, non-zero otherwise).
      */
-    static final Closure GIT_CHECK_BRANCH_EXISTS = { String targetBranch ->
+    static final Closure CHECK_BRANCH_EXISTS = { String targetBranch ->
         [
             script: """\
                 git show-ref --verify --quiet refs/heads/${targetBranch} || \
@@ -204,7 +188,7 @@ class ShellScripts {
      * Returns: Exit status (0 if fetch succeeded AND commits match, non-zero otherwise).
      * @param branchName The name of the branch to compare against its counterpart on the 'origin' remote.
      */
-    static final Closure GIT_CHECK_UP_TO_DATE_WITH_REMOTE = { String branchName ->
+    static final Closure CHECK_UP_TO_DATE_WITH_REMOTE = { String branchName ->
         [
             script: "git fetch origin ${branchName} && [ \$(git rev-parse HEAD) = \$(git rev-parse origin/${branchName}) ]",
             label: "Verify local HEAD commit matches origin/${branchName}",
@@ -219,7 +203,7 @@ class ShellScripts {
      * Action:  Check if a remote branch is an ancestor of the current HEAD.
      * Returns: Exit status (0 means the remote branch IS an ancestor of HEAD).
      */
-    static final Closure GIT_CHECK_IS_REMOTE_BRANCH_ANCESTOR = { String remoteBranchName ->
+    static final Closure CHECK_IS_REMOTE_BRANCH_ANCESTOR = { String remoteBranchName ->
         [
             script: "git merge-base --is-ancestor origin/${remoteBranchName} @",
             label: "Check if remote branch 'origin/${remoteBranchName}' is ancestor of current HEAD",
@@ -234,7 +218,7 @@ class ShellScripts {
      * Usage:   The returned Map must be passed to the 'sh' step. The caller must check the
      * **exit status code** to determine merge success (0) or failure/conflict (non-zero).
      */
-    static final Closure GIT_MERGE_ORIGIN_BRANCH = { String branchToMerge ->
+    static final Closure MERGE_ORIGIN_BRANCH = { String branchToMerge ->
         [
             script: "git merge origin/${branchToMerge}",
             label: "Merge remote branch 'origin/${branchToMerge}' into current HEAD",
@@ -250,7 +234,7 @@ class ShellScripts {
     * Action:  Prepare arguments for the 'sh' step to retrieve a list of files managed by Git LFS
     * but not yet tracked by Git (untracked).
     */
-    static final Closure GIT_LFS_LIST_UNTRACKED_FILES = {
+    static final Closure LFS_LIST_UNTRACKED_FILES = {
         [
             script: '''git lfs ls-files | awk '$2 == "-" {print $3}' ''',
             label: 'List untracked Git LFS files',
@@ -264,7 +248,7 @@ class ShellScripts {
     * Action:  Defines the script to run `git lfs fetch && git lfs checkout`. The `&&` ensures checkout
     * only runs if the fetch is successful.
     */
-    static final Closure GIT_LFS_FETCH_AND_CHECKOUT = {
+    static final Closure LFS_FETCH_AND_CHECKOUT = {
         [
             script: '''git lfs fetch && git lfs checkout''',
             label: 'Fetch and checkout Git LFS content',

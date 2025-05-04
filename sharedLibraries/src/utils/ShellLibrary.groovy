@@ -1,0 +1,27 @@
+package utils
+
+/**
+ * This class contains all the shell scripts that are used in the pipeline.
+ */
+class ShellLibrary {
+
+    static final Closure PRINT_JENKINS_ENV = {
+        [
+            script: 'env',
+            label: 'Print all Jenkins environment variables',
+            returnStdout: true
+        ]
+    }
+
+    /**
+     * This ShellScript will be deprecated in the future, because of the Jenkins 'fileExists' function
+     */
+    static final Closure FIND_PROJECT_DIRECTORY = { String workingDir, String projectType ->
+        [
+            script: "/usr/bin/find \"${workingDir}\" -type d -name ${projectType}",
+            label: "Search for '${projectType}' directory in '${workingDir}'",
+            returnStatus: true
+        ]
+    }
+
+}
