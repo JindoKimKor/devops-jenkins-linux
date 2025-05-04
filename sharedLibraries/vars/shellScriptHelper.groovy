@@ -24,7 +24,7 @@ private Map validateShMap(Map paramsMap) {
     ].count { flag -> flag == true }
 
     if (returnFlagsSet > 1) {
-        logger.stepError("SHELL SCRIPT: Options returnStatus, returnStdout, returnStderr are mutually exclusive. Only one can be true. Found ${returnFlagsSet} set to true for label: ${paramsMap.label}")
+        logger.stepError("SHELL SCRIPT: Options returnStatus, returnStdout, returnStderr are mutually exclusive. Only one can be true. Found ${returnFlagsSet} set to true for label: ${paramsMap}")
     }
     // 3. Return the validated map
     return paramsMap
@@ -35,13 +35,13 @@ private int executeReturnStatus(Map shMap) {
     try {
         status = sh(shMap)
     } catch (Exception e) {
-        logger.stepError("SHELL SCRIPT: Failed to execute or command failed: ${shMap.label}", e)
+        logger.stepError("SHELL SCRIPT: error during execution: ${shMap.script}", e)
     }
     // Status check logic
     if (status != 0) {
-        logger.stepFailed("SHELL SCRIPT: Command failed with status ${status}: ${shMap.label}")
+        logger.stepFailed("SHELL SCRIPT: failed with status ${status}: ${shMap.script}")
     } else {
-        logger.stepSuccess("SHELL SCRIPT: Command successful: ${shMap}")
+        logger.stepSuccess("SHELL SCRIPT: successful: ${shMap.script}")
     }
     return status
 }
@@ -51,14 +51,13 @@ private String executeReturnStdout(Map shMap) {
     try {
         output = sh(shMap)?.trim()
     } catch (Exception e) {
-        logger.stepError("SHELL SCRIPT: Failed to execute or command failed: ${shMap.label}", e)
+        logger.stepError("SHELL SCRIPT: error during execution: ${shMap.script}", e)
     }
     // Output validation logic
     if (!output) {
-        logger.stepFailed("SHELL SCRIPT: Command succeeded but returned empty/null output: ${shMap.label}")
-        // logger.stepError('SHELL SCRIPT: Failed to retrieve valid output (empty/null).')
+        logger.stepFailed("SHELL SCRIPT: failed to retrieve valid output (empty/null): ${shMap.script}")
     } else {
-        logger.stepSuccess("SHELL SCRIPT: Command successful, got output: \n${output}")
+        logger.stepSuccess("SHELL SCRIPT: successful, got output: \n${output}")
     }
     return output
 }
@@ -66,9 +65,9 @@ private String executeReturnStdout(Map shMap) {
 private void executeReturnVoid(Map shMap) {
     try {
         sh(shMap)
-        logger.stepSuccess("SHELL SCRIPT: Command: ${shMap.label ?: shMap.script}")
+        logger.stepSuccess("SHELL SCRIPT: successful: ${shMap.script}")
     } catch (Exception e) {
-        logger.stepError("SHELL SCRIPT: Failed to execute command: ${shMap.label ?: shMap.script}", e)
+        logger.stepError("SHELL SCRIPT: error during execution: ${shMap.script}", e)
     }
 }
 
