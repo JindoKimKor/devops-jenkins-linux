@@ -60,6 +60,11 @@ def call() {
             logger.stepError("Branch ${defaultBranch} does not exist in the remote repository.")
         }
 
+        int isRemoteBranchAncestorOfHead = shellScriptHelper(ShellScripts.GIT_CHECK_IS_REMOTE_BRANCH_ANCESTOR, [defaultBranch])
+        if (isRemoteBranchAncestorOfHead != 0) {
+            logger.stepError("The ${env.GIT_BRANCH} branch is not up-to-date with the ${defaultBranch} branch.")
+        }
+
         logger.stepsGroupEnd(stepsGroupName)
 
         logger.stageEnd(env.STAGE_NAME)

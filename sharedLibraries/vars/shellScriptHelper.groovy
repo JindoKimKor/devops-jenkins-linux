@@ -24,7 +24,7 @@ private Map validateShMap(Map paramsMap) {
     ].count { flag -> flag == true }
 
     if (returnFlagsSet > 1) {
-        logger.stepError("SHELL SCRIPT: Options returnStatus, returnStdout, returnStderr are mutually exclusive. Only one can be true. Found ${returnFlagsSet} set to true for label: ${paramsMap}")
+        logger.stepError("SHELL SCRIPT: Options returnStatus, returnStdout, returnStderr are mutually exclusive. Only one can be true. Found ${returnFlagsSet} set to true for ${paramsMap}")
     }
     // 3. Return the validated map
     return paramsMap

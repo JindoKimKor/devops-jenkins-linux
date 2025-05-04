@@ -206,13 +206,24 @@ class ShellScripts {
      */
     static final Closure GIT_CHECK_UP_TO_DATE_WITH_REMOTE = { String branchName ->
         [
-            script: '''\
-                git fetch origin ${branchName} && \
-                [ \$(git rev-parse HEAD) = \$(git rev-parse origin/${branchName}) ]
-            '''.stripIndent().trim(),
+            script: "git fetch origin ${branchName} && [ \$(git rev-parse HEAD) = \$(git rev-parse origin/${branchName}) ]",
             label: "Verify local HEAD commit matches origin/${branchName}",
             returnStatus: true
         ]
     }
 
+    /**
+     * Purpose: Prepare 'sh' step arguments to verify if the current HEAD incorporates all history from 
+     * the specified remote branch (origin/<remoteBranchName>), effectively checking if HEAD 
+     * is 'up-to-date' relative to that remote branch.
+     * Action:  Check if a remote branch is an ancestor of the current HEAD.
+     * Returns: Exit status (0 means the remote branch IS an ancestor of HEAD).
+     */
+    static final Closure GIT_CHECK_IS_REMOTE_BRANCH_ANCESTOR = { String remoteBranchName ->
+        [
+            script: "git merge-base --is-ancestor origin/${remoteBranchName} @",
+            label: "Check if remote branch 'origin/${remoteBranchName}' is ancestor of current HEAD",
+            returnStatus: true
+        ]
+    }
 }
