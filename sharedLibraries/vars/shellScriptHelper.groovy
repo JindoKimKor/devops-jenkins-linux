@@ -39,7 +39,7 @@ private int executeReturnStatus(Map shMap) {
     }
     // Status check logic
     if (status != 0) {
-        logger.stepError("SHELL SCRIPT: Command failed with status ${status}: ${shMap.label}")
+        logger.stepFailed("SHELL SCRIPT: Command failed with status ${status}: ${shMap.label}")
     } else {
         logger.stepSuccess("SHELL SCRIPT: Command successful: ${shMap.label}")
     }

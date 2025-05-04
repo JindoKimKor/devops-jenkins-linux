@@ -2,9 +2,10 @@ import resource.ShellScripts
 
 def call() {
     script {
-        String stepsGroupName = 'Source Code Management'
+        String stepsGroupName = ''
         logger.stageStart(env.STAGE_NAME)
 
+        stepsGroupName = 'Checkout & Clean Project Workspace'
         logger.stepsGroupStart(stepsGroupName)
 
         boolean isProjectDirectoryExists = fileExists(env.PROJECT_DIR)
@@ -30,12 +31,30 @@ def call() {
                     shellScriptHelper(ShellScripts.GIT_SHOW_CURRENT_BRANCH)
                     shellScriptHelper(ShellScripts.GIT_PULL)
                 } else {
+                    // Warning: Delete project dir from workspace to avoid CWD error, then re-clone.
+                    dir(env.WORKSPACE) {
+                        // See Jenkins doc for deleteDir:
+                        // https://www.jenkins.io/doc/pipeline/steps/workflow-basic-steps/#deletedir-recursively-delete-the-current-directory-from-the-workspace
+                        deleteDir(env.PROJECT_DIR)
+                        shellScriptHelper(ShellScripts.GIT_CLONE_REPOSITORY, [env.GIT_URL, env.PROJECT_DIR])
+                    }
                 }
             }
         } else {
             shellScriptHelper(ShellScripts.GIT_CLONE_REPOSITORY, [env.GIT_URL, env.PROJECT_DIR])
         }
 
+        logger.stepsGroupEnd(stepsGroupName)
+
+        stepsGroupName = 'Synchronize with Default Branch'
+        logger.stepsGroupStart(stepsGroupName)
+
+        String defaultBranch = shellScriptHelper(ShellScripts.GIT_GET_ORIGIN_DEFAULT_BRANCH)
+        int defaultBranchExists = shellScriptHelper(ShellScripts.GIT_CHECK_ORIGIN_BRANCH_EXISTS, [defaultBranch])
+        if (defaultBranchExists != 0) {
+            logger.stepError("Branch ${defaultBranch} does not exist in the remote repository.")
+        }
+        
         logger.stepsGroupEnd(stepsGroupName)
 
         logger.stageEnd(env.STAGE_NAME)

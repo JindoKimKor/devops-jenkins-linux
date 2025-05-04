@@ -150,4 +150,34 @@ class ShellScripts {
         ]
     }
 
+    /**
+     * Purpose: Determine the default branch name (e.g., 'main', 'master') for the 'origin' remote.
+     * Action:  Parses the output of `git remote show origin` using grep and awk.
+     * Returns: The default branch name as a String (stdout).
+     */
+    static final Closure GIT_GET_ORIGIN_DEFAULT_BRANCH = {
+        [
+            script: """\
+                git remote show origin | \
+                grep 'HEAD branch' | \
+                awk '{print $NF}'
+            """.stripIndent().trim(),
+            label: "Get default branch name for 'origin' remote",
+            returnStdout: true
+        ]
+    }
+
+    /**
+     * Purpose: Check specifically if a branch exists on the 'origin' remote repository.
+     * Action:  Runs `git show-ref --verify --quiet refs/remotes/origin/<branchName>`.
+     * Returns: Exit status (0 if the remote branch ref exists, non-zero otherwise).
+     */
+    static final Closure GIT_CHECK_ORIGIN_BRANCH_EXISTS = { String branchName ->
+        [
+            script: "git show-ref --verify --quiet refs/remotes/origin/${branchName}",
+            label: "Check if remote branch 'origin/${branchName}' exists",
+            returnStatus: true
+        ]
+    }
+
 }
