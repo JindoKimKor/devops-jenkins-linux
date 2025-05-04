@@ -24,6 +24,10 @@ def call() {
                     if (isGitIndexLockExists) {
                         shellScriptHelper(ShellScripts.GIT_REMOVE_INDEX_LOCK)
                     }
+                    int branchExists = shellScriptHelper(ShellScripts.GIT_CHECK_BRANCH_EXISTS, [env.GIT_BRANCH])
+                    if (branchExists != 0) {
+                        logger.stepError("Branch ${env.GIT_BRANCH} does not exist in the remote repository.")
+                    }
                     shellScriptHelper(ShellScripts.GIT_RESET_HARD_HEAD)
                     shellScriptHelper(ShellScripts.GIT_CLEAN_UNTRACKED)
                     shellScriptHelper(ShellScripts.GIT_CHECKOUT_BRANCH, [env.GIT_BRANCH])
@@ -54,7 +58,7 @@ def call() {
         if (defaultBranchExists != 0) {
             logger.stepError("Branch ${defaultBranch} does not exist in the remote repository.")
         }
-        
+
         logger.stepsGroupEnd(stepsGroupName)
 
         logger.stageEnd(env.STAGE_NAME)

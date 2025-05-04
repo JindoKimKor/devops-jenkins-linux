@@ -157,11 +157,11 @@ class ShellScripts {
      */
     static final Closure GIT_GET_ORIGIN_DEFAULT_BRANCH = {
         [
-            script: """\
+            script: '''\
                 git remote show origin | \
                 grep 'HEAD branch' | \
                 awk '{print $NF}'
-            """.stripIndent().trim(),
+            '''.stripIndent().trim(),
             label: "Get default branch name for 'origin' remote",
             returnStdout: true
         ]
@@ -176,6 +176,22 @@ class ShellScripts {
         [
             script: "git show-ref --verify --quiet refs/remotes/origin/${branchName}",
             label: "Check if remote branch 'origin/${branchName}' exists",
+            returnStatus: true
+        ]
+    }
+
+    /**
+     * Purpose: Check if a branch exists locally or on the 'origin' remote.
+     * Action:  Runs `git show-ref --verify --quiet` for both local and remote refs.
+     * Returns: Exit status (0 if found in either location, non-zero otherwise).
+     */
+    static final Closure GIT_CHECK_BRANCH_EXISTS = { String targetBranch ->
+        [
+            script: """\
+                git show-ref --verify --quiet refs/heads/${targetBranch} || \
+                git show-ref --verify --quiet refs/remotes/origin/${targetBranch}
+            """.stripIndent().trim(),
+            label: "Check if branch '${targetBranch}' exists locally or on origin",
             returnStatus: true
         ]
     }
