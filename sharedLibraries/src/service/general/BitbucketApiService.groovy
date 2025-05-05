@@ -13,6 +13,7 @@ import org.apache.http.ConnectionClosedException
 import java.io.IOException
 
 class BitbucketApiService {
+
     def jenkinsfile
     def logger
 
@@ -66,7 +67,6 @@ class BitbucketApiService {
             } else {
                 logger.stepError("${serviceName}: Failed to send build status. Status: ${statusCode}, Response: ${responseBody}")
             }
-            
         } catch (ConnectionClosedException cce) {
             // Catch the exception if it happens *outside* body reading (e.g., before getting status, unlikely here)
             // Or if the specific catch block inside didn't handle it as intended.
@@ -98,7 +98,6 @@ class BitbucketApiService {
         }
         return result
     }
-
 
     // ================================================================
     // Public API Methods (HTTP Method)

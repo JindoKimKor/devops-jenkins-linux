@@ -7,17 +7,27 @@ import service.general.BitbucketApiService
  */
 def call(Map bitbucketApiMap) {
     final String className = this.class.simpleName
-    // Step Start logging is implemented in BitbucketApiLibrary
+    logger.stepStart("${className}: bitbucketApiHelper execution started")
     try {
         BitbucketApiService bitbucketApiService = new BitbucketApiService(this)
-        if (bitbucketApiMap.method == 'POST') {
-            bitbucketApiService.post(bitbucketApiMap.apiUrlString, bitbucketApiMap.requestBody)
-        }
-        else if (bitbucketApiMap.method == 'GET') {
-            bitbucketApiService.get(bitbucketApiMap.apiUrlString)
+
+        withCredentials([string(credentialsId: 'bitbucket-access-token', variable: 'bitbucketAccessToken')]) {
+            if (bitbucketApiMap.method == 'POST') {
+                bitbucketApiService.post(
+                    bitbucketApiMap.apiUrlString,
+                    bitbucketApiMap.requestBody,
+                    bitbucketAccessToken
+                )
+            }
+            else if (bitbucketApiMap.method == 'GET') {
+                bitbucketApiService.get(
+                    bitbucketApiMap.apiUrlString,
+                    bitbucketAccessToken
+                )
+            }
         }
     } catch (Exception e) {
         logger.stepError("${className}: Exception occurred during bitbucketApiHelper execution", e)
     }
-    logger.stepEnd("${className}: bitbucketApiHelper execution completed")
+    logger.stepSuccess("${className}: bitbucketApiHelper execution completed")
 }
