@@ -3,6 +3,7 @@ import groovy.json.JsonOutput
 
 def createBuildStatusForCommit(String status, String description = '') {
     final String className = this.class.simpleName
+    final String buildUrlPipelineGraphSuffix = 'pipeline-graph/'
 
     logger.stepStart("${className}: Starting createBuildStatusForCommit execution")
     if (!(status in Status.COMMIT_STATUS.values())) {
@@ -16,8 +17,7 @@ def createBuildStatusForCommit(String status, String description = '') {
     String key = env.PR_STATE == 'MERGED' ?
         env.BUILD_ID + '-Merge-Request' :
         env.BUILD_ID + '-Pull-Request'
-    String buildPipelineGraphUrl =
-        env.BUILD_URL + buildUrlPipelineGraphSuffix
+    String buildPipelineGraphUrl = env.BUILD_URL + buildUrlPipelineGraphSuffix
     String prBranch = env.GIT_BRANCH
     String apiUrlString = ''
     String requestBody = ''
