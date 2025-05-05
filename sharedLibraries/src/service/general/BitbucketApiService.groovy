@@ -42,6 +42,13 @@ class BitbucketApiService {
             int statusCode = httpResponse.getStatusLine().getStatusCode()
             logger.stepProcessing("${serviceName}: Response Status Code: ${statusCode}")
 
+            // If the status code is in the 2xx range, return the response body
+            if (statusCode >= 200 && statusCode < 300) {
+                logger.stepProcessing("${serviceName}: Request successful. Status: ${statusCode}")
+            } else {
+                logger.stepError("${serviceName}: Failed to send build status. Status: ${statusCode}")
+            }
+
             HttpEntity responseEntity = httpResponse.getEntity()
             String responseBody = null
 
@@ -60,19 +67,13 @@ class BitbucketApiService {
                     EntityUtils.consumeQuietly(responseEntity)
                 }
             }
-            // If the status code is in the 2xx range, return the response body
             result = [statusCode: statusCode, body: responseBody]
-            if (statusCode >= 200 && statusCode < 300) {
-                result = [statusCode: statusCode, body: responseBody]
-            } else {
-                logger.stepError("${serviceName}: Failed to send build status. Status: ${statusCode}, Response: ${responseBody}")
-            }
         } catch (ConnectionClosedException cce) {
             // Catch the exception if it happens *outside* body reading (e.g., before getting status, unlikely here)
             // Or if the specific catch block inside didn't handle it as intended.
             // Check if we already have a result status code
             if (result.statusCode != null && result.statusCode >= 200 && result.statusCode < 300) {
-                logger.stepWarning("${serviceName}: Warning: Connection closed prematurely after successful status (${result.statusCode}) detected elsewhere. Operation likely succeeded. Error: ${cce.getMessage()}")
+                logger.stepWarning("${serviceName}: Warning: Connection closed prematurely after successful status (${result.statusCode}) Error: ${cce.getMessage()}")
             } else {
                 logger.stepError("${serviceName}: Connection closed prematurely during request execution", cce)
             }

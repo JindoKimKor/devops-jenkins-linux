@@ -1,9 +1,17 @@
 import resource.Status
 import groovy.json.JsonOutput
 
+/**
+ * Creates a build status against the specified commit.
+ * @param status Build status (resource.Status.COMMIT_STATUS enum value)
+ * @param description Build status description
+ * @return Map [apiUrl: String, requestBody: String, method: String] or null on error
+ * API Document: https://developer.atlassian.com/cloud/bitbucket/rest/api-group-commit-statuses/#api-repositories-workspace-repo-slug-commit-commit-statuses-build-post
+ */
 def createBuildStatusForCommit(String status, String description = '') {
     final String className = this.class.simpleName
     final String buildUrlPipelineGraphSuffix = 'pipeline-graph/'
+    final String method = 'POST'
 
     logger.stepStart("${className}: Starting createBuildStatusForCommit execution")
     if (!(status in Status.COMMIT_STATUS.values())) {
@@ -18,7 +26,6 @@ def createBuildStatusForCommit(String status, String description = '') {
     String prBranch = ''
     String apiUrlString = ''
     String requestBody = ''
-    String method = 'POST'
 
     try {
         // 1. Configure request variables

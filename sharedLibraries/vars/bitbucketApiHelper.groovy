@@ -13,14 +13,14 @@ def call(Map bitbucketApiMap) {
 
         withCredentials([string(credentialsId: 'bitbucket-access-token', variable: 'bitbucketAccessToken')]) {
             if (bitbucketApiMap.method == 'POST') {
-                bitbucketApiService.post(
+                return bitbucketApiService.post(
                     bitbucketApiMap.apiUrlString,
                     bitbucketApiMap.requestBody,
                     bitbucketAccessToken
                 )
             }
             else if (bitbucketApiMap.method == 'GET') {
-                bitbucketApiService.get(
+                return bitbucketApiService.get(
                     bitbucketApiMap.apiUrlString,
                     bitbucketAccessToken
                 )
