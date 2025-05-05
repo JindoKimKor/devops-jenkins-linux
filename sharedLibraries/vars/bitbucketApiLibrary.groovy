@@ -11,17 +11,32 @@ def createBuildStatusForCommit(String status, String description = '') {
             new IllegalArgumentException("${className}: Invalid status: ${status}"))
     }
 
-    // 1. Configure request variables
-    String jobRepo = env.JOB_REPO
-    String prCommit = env.GIT_COMMIT
-    String key = env.PR_STATE == 'MERGED' ?
-        env.BUILD_ID + '-Merge-Request' :
-        env.BUILD_ID + '-Pull-Request'
-    String buildPipelineGraphUrl = env.BUILD_URL + buildUrlPipelineGraphSuffix
-    String prBranch = env.GIT_BRANCH
+    String jobRepo = ''
+    String prCommit = ''
+    String key = ''
+    String buildPipelineGraphUrl = ''
+    String prBranch = ''
     String apiUrlString = ''
     String requestBody = ''
     String method = 'POST'
+
+    try {
+        // 1. Configure request variables
+        jobRepo = env.JOB_REPO
+        prCommit = env.GIT_COMMIT
+        key = env.PR_STATE == 'MERGED' ?
+            env.BUILD_ID + '-Merge-Request' :
+            env.BUILD_ID + '-Pull-Request'
+        buildPipelineGraphUrl = env.BUILD_URL + buildUrlPipelineGraphSuffix
+        prBranch = env.GIT_BRANCH
+        apiUrlString = ''
+        requestBody = ''
+    } catch (Exception e) {
+        logger.stepError("${className}: Exception occurred during API request", e)
+    }
+
+    // 1.1. Configure API URL
+    apiUrlString = "${jobRepo}/commit/${prCommit}/statuses/build"
 
     // 2. Validate request variables
     if (!jobRepo || !prCommit || !key || !buildPipelineGraphUrl || !prBranch || !apiUrlString) {
@@ -38,7 +53,6 @@ def createBuildStatusForCommit(String status, String description = '') {
             url        : buildPipelineGraphUrl,
             refname    : prBranch
         ])
-        apiUrlString = "${jobRepo}/commit/${prCommit}/statuses/build"
         logger.stepProcessing("${className}: Target API URL: ${apiUrlString}")
         logger.stepProcessing("${className}: Request Body: ${requestBody}")
     } catch (Exception e) {
