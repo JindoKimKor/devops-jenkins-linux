@@ -32,9 +32,13 @@ def call() {
         stepsGroupName = 'Send Build Status to Bitbucket'
         logger.stepsGroupStart(stepsGroupName)
 
-        bitbucketApiHelper(
-            bitbucketApiLibrary.createBuildStatusForCommit(Status.COMMIT_STATUS.INPROGRESS, '🏃 In Progress')
-        )
+        try {
+            bitbucketApiHelper(
+                bitbucketApiLibrary.createBuildStatusForCommit(Status.COMMIT_STATUS.INPROGRESS, '🏃 In Progress')
+            )
+        } catch (Exception e) {
+            logger.stepError('Exception occurred during API request', e)
+        }
 
         logger.stepsGroupEnd(stepsGroupName)
 

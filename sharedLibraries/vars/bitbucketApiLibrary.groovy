@@ -11,14 +11,14 @@ def createBuildStatusForCommit(String status, String description = '') {
     }
 
     // 1. Configure request variables
-    String jobRepo = jenkins.env.JOB_REPO
-    String prCommit = jenkins.env.GIT_COMMIT
-    String key = jenkins.env.PR_STATE == 'MERGED' ?
-        jenkins.env.BUILD_ID + '-Merge-Request' :
-        jenkins.env.BUILD_ID + '-Pull-Request'
+    String jobRepo = env.JOB_REPO
+    String prCommit = env.GIT_COMMIT
+    String key = env.PR_STATE == 'MERGED' ?
+        env.BUILD_ID + '-Merge-Request' :
+        env.BUILD_ID + '-Pull-Request'
     String buildPipelineGraphUrl =
-        jenkins.env.BUILD_URL + buildUrlPipelineGraphSuffix
-    String prBranch = jenkins.env.GIT_BRANCH
+        env.BUILD_URL + buildUrlPipelineGraphSuffix
+    String prBranch = env.GIT_BRANCH
     String apiUrlString = ''
     String requestBody = ''
     String method = 'POST'
