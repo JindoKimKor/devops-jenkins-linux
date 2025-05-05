@@ -1,5 +1,7 @@
 import utils.BitbucketApiLibrary
 import service.general.BitbucketApiService
+import resource.Status
+import groovy.json.JsonOutput
 
 def createBuildStatusForCommit(String status, String description = '') {
     final String className = this.class.simpleName
