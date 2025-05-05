@@ -11,13 +11,13 @@ def call(Map bitbucketApiMap) {
     try {
         BitbucketApiService bitbucketApiService = new BitbucketApiService(this)
         if (bitbucketApiMap.method == 'POST') {
-            bitbucketApiService.sendRequest(bitbucketApiMap.apiUrlString, bitbucketApiMap.requestBody)
+            bitbucketApiService.post(bitbucketApiMap.apiUrlString, bitbucketApiMap.requestBody)
         }
         else if (bitbucketApiMap.method == 'GET') {
-            bitbucketApiService.sendRequest(bitbucketApiMap.apiUrlString)
+            bitbucketApiService.get(bitbucketApiMap.apiUrlString)
         }
     } catch (Exception e) {
-        logger.stepError("${className}: Exception occurred during bitbucketApiClosure execution", e)
+        logger.stepError("${className}: Exception occurred during bitbucketApiHelper execution", e)
     }
     logger.stepEnd("${className}: bitbucketApiHelper execution completed")
 }
