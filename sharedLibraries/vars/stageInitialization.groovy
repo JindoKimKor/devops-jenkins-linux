@@ -1,5 +1,4 @@
 import resource.Status
-import utils.BitbucketApiLibrary
 import utils.GitLibrary
 import utils.ShellLibrary
 
