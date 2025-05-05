@@ -34,7 +34,7 @@ def call() {
         logger.stepsGroupStart(stepsGroupName)
 
         bitbucketApiHelper(
-            bitbucketApiHelper.createBuildStatusForCommit,
+            bitbucketApiLibrary.createBuildStatusForCommit,
             [
                 Status.COMMIT_STATUS.INPROGRESS,
                 '🏃 In Progress'

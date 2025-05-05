@@ -1,5 +1,3 @@
-package utils
-
 import groovy.json.JsonOutput
 import resource.Status
 
