@@ -8,7 +8,7 @@ def call() {
 
         logger.stageStart(env.STAGE_NAME)
 
-        shellScriptHelper(ShellLibrary.PRINT_JENKINS_ENV)
+        shellScriptHelper(ShellLibrary.PrintJenkinsEnv)
 
         // === STEPS Group: Set Up Environment Variables ===
         stepsGroupName = 'Set Up Environment Variables'
@@ -24,7 +24,7 @@ def call() {
         env.FOLDER_NAME = "${env.JOB_NAME}".split('/').first()
         logger.stepSuccess("Get folder name: ${env.FOLDER_NAME}")
 
-        shellScriptHelper(GitLibrary.FETCH_ORIGIN)
+        shellScriptHelper(GitLibrary.FetchOrigin)
 
         logger.stepsGroupEnd(stepsGroupName)
 

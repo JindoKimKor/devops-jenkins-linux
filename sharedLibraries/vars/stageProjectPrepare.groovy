@@ -19,33 +19,33 @@ def call() {
             dir(env.PROJECT_DIR) {
                 logger.stepInfo("Project directory: ${env.PROJECT_DIR}")
                 if (hasGitDirectory) {
-                    shellScriptHelper(GitLibrary.SHOW_CURRENT_BRANCH)
-                    shellScriptHelper(GitLibrary.FETCH_BRANCH, [env.GIT_BRANCH])
+                    shellScriptHelper(GitLibrary.ShowCurrentBranch)
+                    shellScriptHelper(GitLibrary.FetchBranch, [env.GIT_BRANCH])
                     if (isGitIndexLockExists) {
-                        shellScriptHelper(GitLibrary.REMOVE_INDEX_LOCK)
+                        shellScriptHelper(GitLibrary.RemoveIndexLock)
                     }
-                    int branchExists = shellScriptHelper(GitLibrary.CHECK_BRANCH_EXISTS, [env.GIT_BRANCH])
+                    int branchExists = shellScriptHelper(GitLibrary.CheckBranchExists, [env.GIT_BRANCH])
                     if (branchExists != 0) {
                         logger.stepError("Branch ${env.GIT_BRANCH} does not exist in the remote repository.")
                     }
-                    shellScriptHelper(GitLibrary.RESET_HARD_HEAD)
-                    shellScriptHelper(GitLibrary.CLEAN_UNTRACKED)
-                    shellScriptHelper(GitLibrary.CHECKOUT_BRANCH, [env.GIT_BRANCH])
-                    shellScriptHelper(GitLibrary.RESET_HARD_ORIGIN_BRANCH, [env.GIT_BRANCH])
-                    shellScriptHelper(GitLibrary.SHOW_CURRENT_BRANCH)
-                    shellScriptHelper(GitLibrary.PULL)
+                    shellScriptHelper(GitLibrary.ResetHardHead)
+                    shellScriptHelper(GitLibrary.CleanUntracked)
+                    shellScriptHelper(GitLibrary.CheckoutBranch, [env.GIT_BRANCH])
+                    shellScriptHelper(GitLibrary.ResetHardOriginBranch, [env.GIT_BRANCH])
+                    shellScriptHelper(GitLibrary.ShowCurrentBranch)
+                    shellScriptHelper(GitLibrary.Pull)
                 } else {
                     // Warning: Delete project dir from workspace to avoid CWD error, then re-clone.
                     dir(env.WORKSPACE) {
                         // See Jenkins doc for deleteDir:
                         // https://www.jenkins.io/doc/pipeline/steps/workflow-basic-steps/#deletedir-recursively-delete-the-current-directory-from-the-workspace
                         deleteDir(env.PROJECT_DIR)
-                        shellScriptHelper(GitLibrary.CLONE_REPOSITORY, [env.GIT_URL, env.PROJECT_DIR])
+                        shellScriptHelper(GitLibrary.CloneRepository, [env.GIT_URL, env.PROJECT_DIR])
                     }
                 }
             }
         } else {
-            shellScriptHelper(GitLibrary.CLONE_REPOSITORY, [env.GIT_URL, env.PROJECT_DIR])
+            shellScriptHelper(GitLibrary.CloneRepository, [env.GIT_URL, env.PROJECT_DIR])
         }
 
         logger.stepsGroupEnd(stepsGroupName)
@@ -54,26 +54,26 @@ def call() {
         logger.stepsGroupStart(stepsGroupName)
 
         dir(env.PROJECT_DIR) {
-            String defaultBranch = shellScriptHelper(GitLibrary.GET_ORIGIN_DEFAULT_BRANCH)
-            shellScriptHelper(GitLibrary.FETCH_ORIGIN)
-            int defaultBranchExists = shellScriptHelper(GitLibrary.CHECK_ORIGIN_BRANCH_EXISTS, [defaultBranch])
+            String defaultBranch = shellScriptHelper(GitLibrary.GetOriginDefaultBranch)
+            shellScriptHelper(GitLibrary.FetchOrigin)
+            int defaultBranchExists = shellScriptHelper(GitLibrary.CheckOriginBranchExists, [defaultBranch])
             if (defaultBranchExists != 0) {
                 logger.stepError("Branch ${defaultBranch} does not exist in the remote repository.")
             }
 
-            int isRemoteBranchAncestorOfHead = shellScriptHelper(GitLibrary.CHECK_IS_REMOTE_BRANCH_ANCESTOR, [defaultBranch])
+            int isRemoteBranchAncestorOfHead = shellScriptHelper(GitLibrary.CheckIsRemoteBranchAncestor, [defaultBranch])
             if (isRemoteBranchAncestorOfHead != 0) {
                 logger.stepError("The ${env.GIT_BRANCH} branch is not up-to-date with the ${defaultBranch} branch.")
             }
 
-            int mergeStatus = shellScriptHelper(GitLibrary.MERGE_ORIGIN_BRANCH, [defaultBranch])
+            int mergeStatus = shellScriptHelper(GitLibrary.MergeOriginBranch, [defaultBranch])
             if (mergeStatus != 0) {
                 logger.stepError("Failed to merge ${defaultBranch} into ${env.GIT_BRANCH}.")
             }
 
-            String untrackedFiles = shellScriptHelper(GitLibrary.LFS_LIST_UNTRACKED_FILES)
+            String untrackedFiles = shellScriptHelper(GitLibrary.LfsListUntrackedFiles)
             if (!untrackedFiles.trim().isEmpty()) {
-                shellScriptHelper(GitLibrary.LFS_FETCH_AND_CHECKOUT)
+                shellScriptHelper(GitLibrary.LfsFetchAndCheckout)
             }
         }
 

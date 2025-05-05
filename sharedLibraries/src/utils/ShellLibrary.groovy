@@ -5,7 +5,7 @@ package utils
  */
 class ShellLibrary {
 
-    static final Closure PRINT_JENKINS_ENV = {
+    static final Closure PrintJenkinsEnv = {
         [
             script: 'env',
             label: 'Print all Jenkins environment variables',
@@ -16,7 +16,7 @@ class ShellLibrary {
     /**
      * This ShellScript will be deprecated in the future, because of the Jenkins 'fileExists' function
      */
-    static final Closure FIND_PROJECT_DIRECTORY = { String workingDir, String projectType ->
+    static final Closure FindProjectDirectory = { String workingDir, String projectType ->
         [
             script: "/usr/bin/find \"${workingDir}\" -type d -name ${projectType}",
             label: "Search for '${projectType}' directory in '${workingDir}'",
@@ -24,4 +24,11 @@ class ShellLibrary {
         ]
     }
 
+    static final Closure dockerInfo = {
+        [
+            script: 'docker info',
+            label: 'Print docker info',
+            returnStdout: true
+        ]
+    }
 }
