@@ -43,7 +43,8 @@ class ShellLibrary {
                     --output groovy-lint-report.json \\
                     --config ${projectDir}/.groovylintrc.groovy.json \\
                     ${projectDir}/groovy
-            """
+            """,
+            label: "Lint Groovy scripts in ${projectDir}/groovy"
         ]
     }
 }

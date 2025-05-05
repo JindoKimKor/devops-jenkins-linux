@@ -95,8 +95,6 @@ pipeline {
                         return shellScriptHelper(ShellLibrary.GroovyLint, [env.PROJECT_DIR])
                     }
 
-                    echo "Groovy lint exit code: ${exitCodeGroovy}"
-
                     if (exitCodeGroovy != 0) {
                         echo "Linting errors in Groovy scripts. Calling Python script with 'Fail'."
                         sh script: """\
