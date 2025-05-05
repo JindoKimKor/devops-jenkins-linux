@@ -84,7 +84,7 @@ pipeline {
             steps {
                 script {
                     // Print docker info for troubleshooting
-                    sh 'docker info'
+                    shellScriptHelper(ShellLibrary.dockerInfo)
                     echo 'Running groovy lint using Docker image nvuillam/npm-groovy-lint with disabled entrypoint'
                     def imageStr = 'nvuillam/npm-groovy-lint'
                     def entrypointStr = '--entrypoint=""'
