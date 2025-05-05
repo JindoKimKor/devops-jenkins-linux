@@ -42,7 +42,7 @@ private int executeReturnStatus(Map shMap) {
     if (status != 0) {
         logger.stepWarning("failed with status ${status}: ${shMap.script}")
     } else {
-        logger.stepSuccess("successful: ${shMap.script}")
+        logger.stepSuccess("successful: ${shMap.script} (exit code ${status})")
     }
     return status
 }
