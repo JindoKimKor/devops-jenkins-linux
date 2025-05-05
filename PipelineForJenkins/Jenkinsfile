@@ -2,6 +2,7 @@ def generalUtil
 @Library('global-trusted-shared-library@Refactor-with-TDD') _
 
 import resource.Status
+import utils.ShellLibrary
 
 pipeline {
     agent any
@@ -44,8 +45,8 @@ pipeline {
                 /* groovylint-enable DuplicateStringLiteral */
             ],
             tokenCredentialId: 'trigger-token',
-            //regexpFilterText: '$PR_STATE',
-            //regexpFilterExpression: 'OPEN|MERGED'
+        //regexpFilterText: '$PR_STATE',
+        //regexpFilterExpression: 'OPEN|MERGED'
         )
     }
 
@@ -273,7 +274,7 @@ pipeline {
             script {
                 echo 'Cleaning up the workspace...'
                 currentBuild.description = "${PR_BRANCH}"
-                // deleteDir() this is commented out for now, but in future we can do clean up if needed
+            // deleteDir() this is commented out for now, but in future we can do clean up if needed
             }
         }
         success {
