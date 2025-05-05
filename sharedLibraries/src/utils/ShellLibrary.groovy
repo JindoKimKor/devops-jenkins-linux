@@ -35,16 +35,14 @@ class ShellLibrary {
     static final Closure GroovyLint = { String projectDir ->
         [
             returnStatus: true,
-            script: """
-                echo "Linting Groovy scripts in ${projectDir}/groovy ..."
-                npm-groovy-lint \\
+            script: """npm-groovy-lint \\
                     --failon error \\
                     --no-parse \\
                     --output groovy-lint-report.json \\
                     --config ${projectDir}/.groovylintrc.groovy.json \\
-                    ${projectDir}/groovy
-            """,
+                    ${projectDir}/groovy""",
             label: "Lint Groovy scripts in ${projectDir}/groovy"
         ]
     }
+
 }
