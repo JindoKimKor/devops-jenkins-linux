@@ -92,18 +92,7 @@ pipeline {
 
                     // First lint: Groovy scripts
                     def exitCodeGroovy = docker.image(imageStr).inside(entrypointStr) {
-                        return sh(
-                            returnStatus: true,
-                            script: """
-                                echo "Linting Groovy scripts in ${PROJECT_DIR}/groovy ..."
-                                npm-groovy-lint \\
-                                    --failon error \\
-                                    --no-parse \\
-                                    --output groovy-lint-report.json \\
-                                    --config ${PROJECT_DIR}/.groovylintrc.groovy.json \\
-                                    ${PROJECT_DIR}/groovy
-                            """
-                        )
+                        return shellScriptHelper(ShellLibrary.GroovyLint, [env.PROJECT_DIR])
                     }
 
                     echo "Groovy lint exit code: ${exitCodeGroovy}"
