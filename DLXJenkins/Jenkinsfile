@@ -45,7 +45,7 @@ pipeline {
                 /* groovylint-enable DuplicateStringLiteral */
             ],
             genericHeaderVariables: [
-                [key: 'X-Event-Key', value: '$BITBUCKET_EVENT_KEY']
+                [key: 'FULL_REQUEST_HEADER', value: '$']
             ],
             tokenCredentialId: 'trigger-token',
             //regexpFilterText: '$PR_STATE',

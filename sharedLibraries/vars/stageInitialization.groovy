@@ -8,7 +8,7 @@ def call() {
 
         logger.stepInfo("${env.FULL_REQUEST_BODY}")
 
-        logger.stepInfo("${env.BITBUCKET_EVENT_KEY}")
+        logger.stepInfo("${env.FULL_REQUEST_HEADER}")
 
         logger.stageStart(env.STAGE_NAME)
 
