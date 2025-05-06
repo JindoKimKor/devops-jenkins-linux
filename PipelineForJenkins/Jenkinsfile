@@ -48,8 +48,8 @@ pipeline {
                 [key: 'FULL_REQUEST_HEADER', value: '$']
             ],
             tokenCredentialId: 'trigger-token',
-        //regexpFilterText: '$PR_STATE',
-        //regexpFilterExpression: 'OPEN|MERGED'
+            //regexpFilterText: '$PR_STATE',
+            //regexpFilterExpression: 'OPEN|MERGED'
         )
     }
 
