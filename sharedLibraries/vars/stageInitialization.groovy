@@ -8,7 +8,7 @@ def call() {
 
         logger.stepInfo("FULL_REQUEST_BODY: ${env.FULL_REQUEST_BODY}")
 
-        logger.stepInfo("FULL_REQUEST_HEADER: ${env.FULL_REQUEST_HEADER}")
+        logger.stepInfo("X-Event-Key: ${env.X_EVENT_KEY}")
 
         logger.stageStart(env.STAGE_NAME)
 
