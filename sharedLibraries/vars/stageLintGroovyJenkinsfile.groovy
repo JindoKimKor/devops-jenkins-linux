@@ -15,7 +15,6 @@ def call() {
         def imageStr = 'nvuillam/npm-groovy-lint'
         def entrypointStr = '--entrypoint=""'
 
-        // First lint: Groovy scripts
         def exitCodeGroovy = docker.image(imageStr).inside(entrypointStr) {
             def lintReportFile = 'groovy-lint-report.json'
             def lintConfigGroovyFile = "${env.PROJECT_DIR}/.groovylintrc.groovy.json"
@@ -52,7 +51,6 @@ def call() {
         // === STEPS Group: Lint Jenkinsfile Code ===
         stepsGroupName = 'Lint Jenkinsfile Code'
         logger.stepsGroupStart(stepsGroupName)
-        // Second lint: Jenkinsfiles
         def exitCodeJenkins = docker.image(imageStr).inside(entrypointStr) {
             def lintReportFile = 'jenkins-lint-report.json'
             def lintConfigJenkinsFile = "${env.PROJECT_DIR}/.groovylintrc.jenkins.json"
