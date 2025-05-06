@@ -3,9 +3,15 @@ import resource.Status
 
 def call() {
     script {
+        logger.stageStart(env.STAGE_NAME)
+
+        String stepsGroupName = ''
         // Print docker info for troubleshooting
         shellScriptHelper(ShellLibrary.DockerInfo)
-        echo 'Running groovy lint using Docker image nvuillam/npm-groovy-lint with disabled entrypoint'
+
+        // === STEPS Group: Lint Groovy Code ===
+        stepsGroupName = 'Lint Groovy Code'
+        logger.stepsGroupStart(stepsGroupName)
         def imageStr = 'nvuillam/npm-groovy-lint'
         def entrypointStr = '--entrypoint=""'
 
@@ -19,9 +25,9 @@ def call() {
             return shellScriptHelper(
                 ShellLibrary.GroovyLint,
                 [lintReportFile,
-                    lintConfigGroovyFile,
-                    targetDir,
-                    description]
+                lintConfigGroovyFile,
+                targetDir,
+                description]
             )
         }
 
@@ -41,7 +47,11 @@ def call() {
                 error("Groovy linting failed (exit code ${exitCodeGroovy})")
             }
         }
+        logger.stepsGroupEnd(stepsGroupName)
 
+        // === STEPS Group: Lint Jenkinsfile Code ===
+        stepsGroupName = 'Lint Jenkinsfile Code'
+        logger.stepsGroupStart(stepsGroupName)
         // Second lint: Jenkinsfiles
         def exitCodeJenkins = docker.image(imageStr).inside(entrypointStr) {
             def lintReportFile = 'jenkins-lint-report.json'
@@ -52,9 +62,9 @@ def call() {
             return shellScriptHelper(
                 ShellLibrary.GroovyLint,
                 [lintReportFile,
-                    lintConfigJenkinsFile,
-                    targetDir,
-                    description]
+                lintConfigJenkinsFile,
+                targetDir,
+                description]
             )
         }
 
@@ -82,5 +92,7 @@ def call() {
                 Pass '${env.PROJECT_DIR}'
             """.stripIndent()
         }
+        logger.stepsGroupEnd(stepsGroupName)
+        logger.stageEnd(env.STAGE_NAME)
     }
 }

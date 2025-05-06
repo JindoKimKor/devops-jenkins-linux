@@ -90,14 +90,14 @@ pipeline {
             steps {
                 script {
                     echo 'Generating Groovydoc...'
-                    dir(PROJECT_DIR) {
+                    dir(env.PROJECT_DIR) {
                         // Capture the list of .groovy files into a variable
                         def fileList = sh(
-                            script: "find ${PROJECT_DIR}/groovy -type f -name '*.groovy'",
+                            script: "find ${env.PROJECT_DIR}/groovy -type f -name '*.groovy'",
                             returnStdout: true).trim()
 
                         if (!fileList) {
-                            error "No .groovy files found in ${PROJECT_DIR}/groovy"
+                            error "No .groovy files found in ${env.PROJECT_DIR}/groovy"
                         }
 
                         // Debug: Print the file list
@@ -105,14 +105,14 @@ pipeline {
 
                         // Use the fileList with proper quoting
                         sh """
-                        mkdir -p ${REPORT_DIR}
-                        groovydoc -verbose -d ${REPORT_DIR} ${fileList.replaceAll('\\s+', ' ')}
+                        mkdir -p ${env.REPORT_DIR}
+                        groovydoc -verbose -d ${env.REPORT_DIR} ${fileList.replaceAll('\\s+', ' ')}
                         """
 
-                        echo "Documentation generated at ${REPORT_DIR}"
+                        echo "Documentation generated at ${env.REPORT_DIR}"
 
                         if (params.PR_STATE == 'MERGED') {
-                            generalUtil.publishGroovyDocToWebServer(REPORT_DIR)
+                            generalUtil.publishGroovyDocToWebServer(env.REPORT_DIR)
                         }
                     }
                 }
