@@ -51,6 +51,7 @@ X-Event-Key']
             tokenCredentialId: 'trigger-token',
             //regexpFilterText: '$PR_STATE',
             //regexpFilterExpression: 'OPEN'
+            //
         )
     }
 
