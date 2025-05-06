@@ -45,7 +45,7 @@ pipeline {
                 /* groovylint-enable DuplicateStringLiteral */
             ],
             genericHeaderVariables: [
-                [key: 'FULL_REQUEST_HEADER', value: 'X-Event-Key']
+                [key: 'X_EVENT_KEY']
             ],
             tokenCredentialId: 'trigger-token',
             //regexpFilterText: '$PR_STATE',
