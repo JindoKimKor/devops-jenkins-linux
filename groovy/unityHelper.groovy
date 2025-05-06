@@ -33,6 +33,8 @@ void sendTestReport(workspace, reportDir, commitHash) {
  * @return The path to the Unity executable as a string.
  * @throws Exception If an error occurs during the retrieval or installation of the Unity executable.
  */
+
+ // Deprecate function: This function is not functional due to headless Unity Hub Command not working on Linux
 String getUnityExecutable(workspace, projectDir) {
     try {
         def unityExecutable = sh(script: "python '${workspace}/python/get_unity_version.py' '${projectDir}' executable-path",

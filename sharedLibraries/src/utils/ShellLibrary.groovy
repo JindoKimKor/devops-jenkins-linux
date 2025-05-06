@@ -49,4 +49,12 @@ class ShellLibrary {
         ]
     }
 
+    static final Closure GetUnityExecutable = { String workspace, String projectDir ->
+        [
+            script: "python '${workspace}/python/get_unity_version.py' '${projectDir}' executable-path",
+            returnStdout: true,
+            label: 'Get Unity executable path'
+        ]
+    }
+
 }

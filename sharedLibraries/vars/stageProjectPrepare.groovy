@@ -79,6 +79,22 @@ def call() {
 
         logger.stepsGroupEnd(stepsGroupName)
 
+        if (env.PROJECT_TYPE == 'Unity_Project') {
+            stepsGroupName = 'Get Unity Executable & Synchronize Unity and Rider IDE solution files'
+            logger.stepsGroupStart(stepsGroupName)
+
+            dir(env.PROJECT_DIR) {
+                env.UNITY_EXECUTABLE = shellScriptHelper(ShellLibrary.GetUnityExecutable, [env.WORKSPACE, env.PROJECT_DIR])
+
+                String stageName = 'Rider'
+                String errorMassage = 'Synchronizing Unity and Rider IDE solution files failed'
+                def unityUtil = load("${env.WORKSPACE}/groovy/unityHelper.groovy")
+                unityUtil.runUnityStage(stageName, errorMassage)
+            }
+
+            logger.stepsGroupEnd(stepsGroupName)
+        }
+
         logger.stageEnd(env.STAGE_NAME)
     }
 }
