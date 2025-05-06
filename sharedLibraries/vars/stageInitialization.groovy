@@ -6,9 +6,9 @@ def call() {
     script {
         String stepsGroupName = ''
 
-        logger.stepInfo("${env.FULL_REQUEST_BODY}")
+        logger.stepInfo("FULL_REQUEST_BODY: ${env.FULL_REQUEST_BODY}")
 
-        logger.stepInfo("${env.FULL_REQUEST_HEADER}")
+        logger.stepInfo("FULL_REQUEST_HEADER: ${env.FULL_REQUEST_HEADER}")
 
         logger.stageStart(env.STAGE_NAME)
 
