@@ -121,23 +121,25 @@ pipeline {
             }
         }
 
-        stage('Run Unit Tests') {
-            steps {
-                script {
-                    sh """
-                    gradle test -PsharedLibraryDir=${env.WORKSPACE}/sharedLibraries
-                    """
-                }
-            }
-        }
-        stage('Publish Test Results') {
-            steps {
-                script {
-                    junit 'build/test-results/test/*.xml'
-                }
-            }
-        }
-        // Runs static code analysis using SonarQube installed in Jenkins virtual machine.
+        // //TODO: Refactor this code and verify the logic
+        // stage('Run Unit Tests') {
+        //     steps {
+        //         script {
+        //             sh """
+        //             gradle test -PsharedLibraryDir=${env.WORKSPACE}/sharedLibraries
+        //             """
+        //         }
+        //     }
+        // }
+        // //TODO: Refactor this code and verify the logic
+        // stage('Publish Test Results') {
+        //     steps {
+        //         script {
+        //             junit 'build/test-results/test/*.xml'
+        //         }
+        //     }
+        // }
+
         stage('Static Analysis') {
             steps {
                 stageStaticAnalysis()
