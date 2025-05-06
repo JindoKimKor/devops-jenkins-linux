@@ -41,7 +41,8 @@ pipeline {
                 [key: 'PR_COMMIT', value: '$.pullrequest.source.commit.hash'],
                 [key: 'PR_PROJECT', value: '$.repository.full_name'],
                 [key: 'PR_STATE', value: '$.pullrequest.state'],
-                [key: 'FULL_REQUEST_BODY', value: '$']
+                [key: 'FULL_REQUEST_BODY', value: '$'],
+                [key: 'BITBUCKET_EVENT_KEY', requestHeader: 'X-Event-Key']
                 /* groovylint-enable DuplicateStringLiteral */
             ],
 

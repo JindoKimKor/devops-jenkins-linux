@@ -8,6 +8,8 @@ def call() {
 
         logger.stepInfo("${env.FULL_REQUEST_BODY}")
 
+        logger.stepInfo("${env.BITBUCKET_EVENT_KEY}")
+
         logger.stageStart(env.STAGE_NAME)
 
         shellScriptHelper(ShellLibrary.PrintJenkinsEnv)
