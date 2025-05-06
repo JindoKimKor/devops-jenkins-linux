@@ -26,6 +26,7 @@ def call() {
 
             withCredentials([string(credentialsId: 'SonarQube', variable: 'SONAR_QUBE_AUTH_TOKEN')]) {
                 catchError(buildResult: Status.BUILD_STATUS.SUCCESS, stageResult: Status.STAGE_STATUS.FAILURE) {
+                    def generalUtil = load "${env.WORKSPACE}/groovy/generalHelper.groovy"
                     Map status = generalUtil.checkQualityGateStatus(SONAR_PROJECT_KEY, env.SONAR_QUBE_AUTH_TOKEN)
 
                     final String STATUS_OK = 'OK'

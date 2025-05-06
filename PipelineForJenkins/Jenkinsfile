@@ -1,4 +1,3 @@
-def generalUtil
 @Library('global-trusted-shared-library@Refactor-with-TDD') _
 
 import resource.Status
@@ -114,6 +113,9 @@ pipeline {
                         echo "Documentation generated at ${env.REPORT_DIR}"
 
                         if (params.PR_STATE == 'MERGED') {
+
+                            def generalUtil = load "${env.WORKSPACE}/groovy/generalHelper.groovy"
+
                             generalUtil.publishGroovyDocToWebServer(env.REPORT_DIR)
                         }
                     }
