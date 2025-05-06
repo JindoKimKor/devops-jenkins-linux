@@ -81,82 +81,9 @@ pipeline {
                 stageProjectPrepare()
             }
         }
-        stage('Lint Groovy Code') {
+        stage('Lint Groovy/Jenkinsfile Code') {
             steps {
-                script {
-                    // Print docker info for troubleshooting
-                    shellScriptHelper(ShellLibrary.dockerInfo)
-                    echo 'Running groovy lint using Docker image nvuillam/npm-groovy-lint with disabled entrypoint'
-                    def imageStr = 'nvuillam/npm-groovy-lint'
-                    def entrypointStr = '--entrypoint=""'
-
-                    // First lint: Groovy scripts
-                    def exitCodeGroovy = docker.image(imageStr).inside(entrypointStr) {
-                        return shellScriptHelper(ShellLibrary.GroovyLint, [env.PROJECT_DIR])
-                    }
-
-                    if (exitCodeGroovy != 0) {
-                        echo "Linting errors in Groovy scripts. Calling Python script with 'Fail'."
-                        sh script: """\
-                            python '${env.WORKSPACE}/python/Lint_groovy_report.py' \
-                            '${env.WORKSPACE}/groovy-lint-report.json' \
-                            '${env.WORKSPACE}/jenkins-lint-report.json' \
-                            ${GIT_COMMIT} \
-                            Fail '${PROJECT_DIR}'
-                        """.stripIndent()
-
-                        // Mark the stage as failed but let the pipeline continue if desired
-                        catchError(buildResult: Status.BUILD_STATUS.SUCCESS, stageResult: Status.STAGE_STATUS.FAILURE) {
-                            error("Groovy linting failed (exit code ${exitCodeGroovy})")
-                        }
-                    }
-
-                    // Second lint: Jenkinsfiles
-                    echo 'Running Jenkinsfile lint in Docker image nvuillam/npm-groovy-lint'
-
-                    def exitCodeJenkins = docker.image(imageStr).inside(entrypointStr) {
-                        return sh(
-                            returnStatus: true,
-                            script: """
-                                echo "Linting Jenkinsfiles in DLXJenkins, JsJenkins, PipelineForJenkins ..."
-                                npm-groovy-lint \\
-                                    --failon error \\
-                                    --no-parse \\
-                                    --output jenkins-lint-report.json \\
-                                    --config ${PROJECT_DIR}/.groovylintrc.jenkins.json \\
-                                    ${PROJECT_DIR}/DLXJenkins \\
-                                    ${PROJECT_DIR}/JsJenkins \\
-                                    ${PROJECT_DIR}/PipelineForJenkins
-                            """
-                        )
-                    }
-
-                    echo "Jenkinsfile lint exit code: ${exitCodeJenkins}"
-
-                    if (exitCodeJenkins != 0 || exitCodeGroovy != 0) {
-                        echo "Linting errors in Jenkinsfiles. Calling Python script with 'Fail'."
-                        sh script: """\
-                            python '${env.WORKSPACE}/python/Lint_groovy_report.py' \
-                            '${env.WORKSPACE}/groovy-lint-report.json' \
-                            '${env.WORKSPACE}/jenkins-lint-report.json' \
-                            ${GIT_COMMIT} \
-                            Fail '${PROJECT_DIR}'
-                        """.stripIndent()
-
-                        catchError(buildResult: Status.BUILD_STATUS.SUCCESS, stageResult: Status.STAGE_STATUS.FAILURE) {
-                            error("Jenkinsfile linting failed (exit code ${exitCodeJenkins})")
-                        }
-                    } else {
-                        echo "No Jenkinsfile lint errors. Calling Python script with 'Pass'."
-                        sh script: """\
-                            python '${env.WORKSPACE}/python/Lint_groovy_report.py' \
-                            '${env.WORKSPACE}/groovy-lint-report.json' \
-                            '${env.WORKSPACE}/jenkins-lint-report.json' \
-                            ${GIT_COMMIT} \
-                            Pass '${PROJECT_DIR}'
-                        """.stripIndent()
-                    }
-                }
+                stageLintGroovyJenkinsfile()
             }
         }
         stage('Generate Groovydoc') {

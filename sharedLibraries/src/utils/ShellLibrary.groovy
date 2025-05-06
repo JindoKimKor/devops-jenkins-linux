@@ -24,7 +24,7 @@ class ShellLibrary {
         ]
     }
 
-    static final Closure dockerInfo = {
+    static final Closure DockerInfo = {
         [
             script: 'docker info',
             label: 'Print docker info',
@@ -32,16 +32,20 @@ class ShellLibrary {
         ]
     }
 
-    static final Closure GroovyLint = { String projectDir ->
+    static final Closure GroovyLint = { 
+        String lintReportFile,
+        String lintConfigFile,
+        String targetDir,
+        String description ->
         [
             returnStatus: true,
             script: """npm-groovy-lint \\
                     --failon error \\
                     --no-parse \\
-                    --output groovy-lint-report.json \\
-                    --config ${projectDir}/.groovylintrc.groovy.json \\
-                    ${projectDir}/groovy""",
-            label: "Lint Groovy scripts in ${projectDir}/groovy"
+                    --output ${lintReportFile} \\
+                    --config ${lintConfigFile} \\
+                    ${targetDir}""",
+            label: "${description}"
         ]
     }
 
