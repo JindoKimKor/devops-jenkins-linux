@@ -40,8 +40,12 @@ pipeline {
                 [key: 'PR_REPO_NAME', value: '$.repository.name'],
                 [key: 'PR_COMMIT', value: '$.pullrequest.source.commit.hash'],
                 [key: 'PR_PROJECT', value: '$.repository.full_name'],
-                [key: 'PR_STATE', value: '$.pullrequest.state']
+                [key: 'PR_STATE', value: '$.pullrequest.state'],
+                [key: 'FULL_REQUEST_BODY', value: '$']
                 /* groovylint-enable DuplicateStringLiteral */
+            ],
+            genericHeaderVariables: [
+                [key: 'FULL_REQUEST_HEADER', value: '$']
             ],
             tokenCredentialId: 'trigger-token',
         //regexpFilterText: '$PR_STATE',
@@ -113,7 +117,6 @@ pipeline {
                         echo "Documentation generated at ${env.REPORT_DIR}"
 
                         if (params.PR_STATE == 'MERGED') {
-
                             def generalUtil = load "${env.WORKSPACE}/groovy/generalHelper.groovy"
 
                             generalUtil.publishGroovyDocToWebServer(env.REPORT_DIR)
