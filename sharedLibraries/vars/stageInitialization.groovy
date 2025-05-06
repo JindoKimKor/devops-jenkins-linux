@@ -6,6 +6,8 @@ def call() {
     script {
         String stepsGroupName = ''
 
+        logger.stepInfo("${env.FULL_REQUEST_BODY}")
+
         logger.stageStart(env.STAGE_NAME)
 
         shellScriptHelper(ShellLibrary.PrintJenkinsEnv)
