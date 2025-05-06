@@ -15,8 +15,8 @@ def call() {
         logger.stepsGroupStart(stepsGroupName)
 
         // Extract ticket number from PR branch name (e.g., "ABC-123"), or set to empty string if not found
-        logger.stepStart("Extract ticket number from PR branch: ${env.GIT_BRANCH}")
-        env.TICKET_NUMBER = (env.GIT_BRANCH.find(/[A-Za-z]+-[0-9]+/) ?: '')
+        logger.stepStart("Extract ticket number from PR branch: ${env.PR_BRANCH}")
+        env.TICKET_NUMBER = (env.PR_BRANCH.find(/[A-Za-z]+-[0-9]+/) ?: '')
         logger.stepSuccess("Extract ticket number: ${env.TICKET_NUMBER}")
 
         // Get the first part of the job name before the first '/' as the folder name

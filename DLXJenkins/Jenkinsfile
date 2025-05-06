@@ -45,8 +45,8 @@ pipeline {
             ],
 
             tokenCredentialId: 'trigger-token',
-            regexpFilterText: '$PR_STATE',
-            regexpFilterExpression: 'OPEN'
+            //regexpFilterText: '$PR_STATE',
+            //regexpFilterExpression: 'OPEN'
         )
     }
 
