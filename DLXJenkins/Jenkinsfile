@@ -41,11 +41,12 @@ pipeline {
                 [key: 'PR_COMMIT', value: '$.pullrequest.source.commit.hash'],
                 [key: 'PR_PROJECT', value: '$.repository.full_name'],
                 [key: 'PR_STATE', value: '$.pullrequest.state'],
-                [key: 'FULL_REQUEST_BODY', value: '$'],
-                [key: 'BITBUCKET_EVENT_KEY', requestHeader: 'X-Event-Key']
+                [key: 'FULL_REQUEST_BODY', value: '$']
                 /* groovylint-enable DuplicateStringLiteral */
             ],
-
+            genericHeaderVariables: [
+                [key: 'X-Event-Key', value: '$BITBUCKET_EVENT_KEY']
+            ],
             tokenCredentialId: 'trigger-token',
             //regexpFilterText: '$PR_STATE',
             //regexpFilterExpression: 'OPEN'
