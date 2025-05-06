@@ -121,24 +121,24 @@ pipeline {
             }
         }
 
-        // //TODO: Refactor this code and verify the logic
-        // stage('Run Unit Tests') {
-        //     steps {
-        //         script {
-        //             sh """
-        //             gradle test -PsharedLibraryDir=${env.WORKSPACE}/sharedLibraries
-        //             """
-        //         }
-        //     }
-        // }
-        // //TODO: Refactor this code and verify the logic
-        // stage('Publish Test Results') {
-        //     steps {
-        //         script {
-        //             junit 'build/test-results/test/*.xml'
-        //         }
-        //     }
-        // }
+        //TODO: Refactor this code and verify the logic
+        stage('Run Unit Tests') {
+            steps {
+                script {
+                    sh """
+                    gradle test -PsharedLibraryDir=${env.WORKSPACE}/sharedLibraries
+                    """
+                }
+            }
+        }
+        //TODO: Refactor this code and verify the logic
+        stage('Publish Test Results') {
+            steps {
+                script {
+                    junit 'build/test-results/test/*.xml'
+                }
+            }
+        }
 
         stage('Static Analysis') {
             steps {
@@ -147,29 +147,32 @@ pipeline {
         }
     }
 
+    // TODO: Refactor this code and verify the logic and modularize this code
     post {
         always {
             script {
-                echo 'Cleaning up the workspace...'
-                currentBuild.description = "${PR_BRANCH}"
-            // deleteDir() this is commented out for now, but in future we can do clean up if needed
+                currentBuild.description = "${env.PR_BRANCH}"
             }
         }
         success {
             script {
-                echo 'Groovydoc generation completed successfully.'
-                generalUtil.sendBuildStatus(env.WORKSPACE, 'SUCCESSFUL', GIT_COMMIT)
+                bitbucketApiHelper(
+                    bitbucketApiLibrary.createBuildStatusForCommit(Status.COMMIT_STATUS.SUCCESSFUL, '✅ Success')
+                )
             }
         }
         failure {
             script {
-                echo 'Groovydoc generation failed.'
-                generalUtil.sendBuildStatus(env.WORKSPACE, 'FAILED', GIT_COMMIT)
+                bitbucketApiHelper(
+                    bitbucketApiLibrary.createBuildStatusForCommit(Status.COMMIT_STATUS.FAILED, '❌ Failed')
+                )
             }
         }
         aborted {
             script {
-                generalUtil.sendBuildStatus(env.WORKSPACE, 'STOPPED', GIT_COMMIT)
+                bitbucketApiHelper(
+                    bitbucketApiLibrary.createBuildStatusForCommit(Status.COMMIT_STATUS.STOPPED, '🚫 Stopped')
+                )
             }
         }
     }
