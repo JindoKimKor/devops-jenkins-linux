@@ -121,6 +121,12 @@ pipeline {
             }
         }
 
+        stage('Static Analysis') {
+            steps {
+                stageStaticAnalysis()
+            }
+        }
+
         //TODO: Refactor this code and verify the logic
         stage('Run Unit Tests') {
             steps {
@@ -137,12 +143,6 @@ pipeline {
                 script {
                     junit 'build/test-results/test/*.xml'
                 }
-            }
-        }
-
-        stage('Static Analysis') {
-            steps {
-                stageStaticAnalysis()
             }
         }
     }
