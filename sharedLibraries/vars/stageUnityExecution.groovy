@@ -91,6 +91,8 @@ def checkLightingAndReflectionFiles() {
 
 def call(String stageName) {
     script {
+        logger.stageStart(env.STAGE_NAME)
+
         if (stageName == 'EditMode') {
             editMode()
         } else if (stageName == 'PlayMode') {
@@ -117,5 +119,7 @@ def call(String stageName) {
 
             sendBuildResults()
         }
+
+        logger.stageEnd(env.STAGE_NAME)
     }
 }
