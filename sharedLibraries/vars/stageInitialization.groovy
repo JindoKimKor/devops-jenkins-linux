@@ -20,6 +20,7 @@ def call() {
 
         if (env.x_event_key == 'repo:push') {
             logger.stepInfo("PR_BRANCH: ${env.FULL_REQUEST_BODY_push_changes_0_new_name}")
+            logger.stepInfo("PR_BRANCH: ${env.FULL_REQUEST_BODY.push.changes[0].new.name}")
             // env.PR_BRANCH = env.FULL_REQUEST_BODY_push_changes_0_new_name
 
             def parseJson = readJSON text: env.FULL_REQUEST_BODY
