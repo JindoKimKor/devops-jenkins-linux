@@ -1,3 +1,5 @@
+import utils.ShellLibrary
+
 def editMode() {
     dir("${REPORT_DIR}") {
         sh 'mkdir -p test_results'
@@ -68,6 +70,16 @@ def call(String stageName) {
         } else if (stageName == 'SendReports') {
             sendReports()
         } else if (stageName == 'Webgl') {
+            shellScriptHelper(ShellLibrary.CopyWebGLBuilder, [env.PROJECT_DIR])
+
+            def lightingFilePath = "${env.PROJECT_DIR}/Assets/Scenes/Main Scene/LightingData.asset"
+            def reflectionProbeFilePath = "${env.PROJECT_DIR}/Assets/Scenes/Main Scene/ReflectionProbe-0.exr"
+            if (!fileExists(lightingFilePath) || !fileExists(reflectionProbeFilePath)) {
+                logger.stepWarning('If WebGL build has a lighting issue, please check these files.')
+            } else {
+                logger.stepInfo('Lighting and Reflection files are present.')
+            }
+
             webgl()
         }
     }
