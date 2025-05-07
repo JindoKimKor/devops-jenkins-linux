@@ -50,8 +50,8 @@ pipeline {
                 [key: 'X-Event-Key', regexpFilter: '']
             ],
             tokenCredentialId: 'trigger-token',
-        //regexpFilterText: '$PR_STATE',
-        //regexpFilterExpression: 'OPEN|MERGED'
+            regexpFilterText: '$PR_STATE',
+            regexpFilterExpression: '^(?!MERGED$).*'
         )
     }
 
