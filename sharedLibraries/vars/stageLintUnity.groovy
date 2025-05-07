@@ -10,7 +10,7 @@ def call() {
             logger.stepError("Failed to create linting results directory with exit code: ${createLintingResultsDirExitCode}")
         }
 
-        int copyLintConfigExitCode = shellScriptHelper(ShellLibrary.CopyLintConfig, ["${env.WORKSPACE}", "${env.PROJECT_DIR}", "${env.REPORT_DIR}"])
+        int copyLintConfigExitCode = shellScriptHelper(ShellLibrary.CopyLintConfig, ["${env.WORKSPACE}", "${env.PROJECT_DIR}"])
         if (copyLintConfigExitCode != 0) {
             logger.stepError("Failed to copy lint config with exit code: ${copyLintConfigExitCode}")
         }
