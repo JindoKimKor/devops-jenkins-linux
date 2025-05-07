@@ -67,7 +67,7 @@ class ShellLibrary {
 
     static final Closure CopyLintConfig = { String workingDir, String projectDir ->
         [
-            script: "cp -f '${workingDir}/Bash/.editorconfig' '${projectDir}' 2>/dev/null",
+            script: "cp -f '${workingDir}/Bash/.editorconfig' '${projectDir}'",
             label: 'Copy .editorconfig to project directory',
             returnStatus: true
         ]
