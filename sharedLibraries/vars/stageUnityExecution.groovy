@@ -52,7 +52,7 @@ def sendTestReports() {
 
 def webgl() {
     dir("${PROJECT_DIR}") {
-        String stageName = 'WebGL'
+        String stageName = 'Webgl'
         String errorMassage = 'WebGL tests failed'
         def unityUtil = load("${env.WORKSPACE}/groovy/unityHelper.groovy")
         unityUtil.runUnityStage(stageName, errorMassage)
