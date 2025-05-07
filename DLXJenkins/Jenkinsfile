@@ -79,30 +79,19 @@ pipeline {
                 stageLintUnity()
             }
         }
-        // Runs the project's EditMode tests, and then generates a test report and a code coverage report.
-        // Sends the test results to Bitbucket once the tests complete.
+
         stage('EditMode Tests') {
             steps {
                 stageUnityExecution('EditMode')
             }
         }
-        // Runs the project's PlayMode tests, and then generates a code coverage report.
-        // PlayMode tests need to be run once in the editor to generate the overall coverage report.
-        stage('PlayMode Tests in Editor') {
+
+        stage('PlayMode Tests') {
             steps {
-                echo 'Running PlayMode tests in Editor environment...'
-                dir("${PROJECT_DIR}") {
-                    script {
-                        String stageName = 'PlayMode'
-                        String errorMassage = 'PlayMode tests failed'
-                        unityUtil = load("${env.WORKSPACE}/groovy/unityHelper.groovy")
-                        unityUtil.runUnityStage(stageName, errorMassage)
-                    }
-                }
+                stageUnityExecution('PlayMode')
             }
         }
-        // Merges the two coverage reports from the EditMode and PlayMode (editor) reports into one.
-        // Then sends a coverage report to Bitbucket.
+
         stage('Code Coverage\nSend Reports') {
             when {
                 expression {
@@ -112,30 +101,8 @@ pipeline {
             }
             steps {
                 script {
-                    echo 'Test result XML files found. Proceeding with Code Coverage Report.'
-                    dir("${PROJECT_DIR}") {
-                        echo 'Generating code coverage report...'
-                        script {
-                            String stageName = 'Coverage'
-                            String errorMassage = 'Code Coverage generation failed'
-                            unityUtil = load("${env.WORKSPACE}/groovy/unityHelper.groovy")
-                            unityUtil.runUnityStage(stageName, errorMassage)
-                        }
-
-                        echo 'Sending test report to Bitbucket.'
-                        script {
-                            //publish results to web server
-                            generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
-                            generalUtil.publishTestResultsHtmlToWebServer(
-                                env.FOLDER_NAME,
-                                env.TICKET_NUMBER,
-                                "${env.REPORT_DIR}/coverage_results/Report",
-                                'CodeCoverage'
-                            )
-                            unityUtil = load("${env.WORKSPACE}/groovy/unityHelper.groovy")
-                            unityUtil.sendTestReport(env.WORKSPACE, env.REPORT_DIR, env.PR_COMMIT)
-                        }
-                    }
+                    stageUnityExecution('Coverage')
+                    stageUnityExecution('SendReports')
                 }
             }
         }

@@ -12,10 +12,52 @@ def editMode() {
     }
 }
 
+def playMode() {
+    echo 'Running PlayMode tests...'
+    dir("${PROJECT_DIR}") {
+        String stageName = 'PlayMode'
+        String errorMassage = 'PlayMode tests failed'
+        def unityUtil = load("${env.WORKSPACE}/groovy/unityHelper.groovy")
+        unityUtil.runUnityStage(stageName, errorMassage)
+    }
+}
+
+def coverage() {
+    echo 'Running Coverage tests...'
+    dir("${PROJECT_DIR}") {
+        String stageName = 'Coverage'
+        String errorMassage = 'Coverage tests failed'
+        def unityUtil = load("${env.WORKSPACE}/groovy/unityHelper.groovy")
+        unityUtil.runUnityStage(stageName, errorMassage)
+    }
+}
+
+def sendReports() {
+    echo 'Sending test report to Bitbucket.'
+    script {
+        //publish results to web server
+        def generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
+        generalUtil.publishTestResultsHtmlToWebServer(
+            env.FOLDER_NAME,
+            env.TICKET_NUMBER,
+            "${env.REPORT_DIR}/coverage_results/Report",
+            'CodeCoverage'
+        )
+        def unityUtil = load("${env.WORKSPACE}/groovy/unityHelper.groovy")
+        unityUtil.sendTestReport(env.WORKSPACE, env.REPORT_DIR, env.PR_COMMIT)
+    }
+}
+
 def call(String stageName) {
     script {
         if (stageName == 'EditMode') {
             editMode()
+        } else if (stageName == 'PlayMode') {
+            playMode()
+        } else if (stageName == 'Coverage') {
+            coverage()
+        } else if (stageName == 'SendReports') {
+            sendReports()
         }
     }
 }
