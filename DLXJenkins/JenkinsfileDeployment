@@ -82,46 +82,17 @@ pipeline {
 
         stage('EditMode Tests') {
             steps {
-                dir("${REPORT_DIR}") {
-                    sh 'mkdir -p test_results'
-                }
-                echo 'Running EditMode tests...'
-                dir("${PROJECT_DIR}") {
-                    script {
-                        String stageName = 'EditMode'
-                        String errorMassage = 'EditMode tests failed'
-                        unityUtil.runUnityStage(stageName, errorMassage)
-                    }
-                }
+                stageUnityExecution('EditMode')
             }
         }
         stage('PlayMode Tests') {
             steps {
-                echo 'Running PlayMode tests...'
-                dir("${PROJECT_DIR}") {
-                    script {
-                        String stageName = 'PlayMode'
-                        String errorMassage = 'PlayMode tests failed'
-                        unityUtil.runUnityStage(stageName, errorMassage)
-                    }
-                }
+                stageUnityExecution('PlayMode')
             }
         }
         stage('Build Project') {
             steps {
-                script {
-                    BuildProjectService buildProjectService = new BuildProjectService(this)
-                    echo 'Building Unity project for WebGL...'
-
-                    //The following line assumed this folder exists in every project, adding check to ensure it does.
-                    sh "mkdir -p \"${PROJECT_DIR}/Assets/Editor/\""
-                    sh "mv Builder.cs \"${PROJECT_DIR}/Assets/Editor/\""
-                    // Check for lighting and reflection files
-                    buildProjectService.checkLightingAndReflectionFiles()
-                    String stageName = 'Webgl'
-                    String errorMassage = 'WebGL Build failed'
-                    unityUtil.runUnityStage(stageName, errorMassage)
-                }
+                stageUnityExecution('Webgl')
             }
         }
         stage('Deploy Build') {
