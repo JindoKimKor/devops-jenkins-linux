@@ -32,7 +32,7 @@ class ShellLibrary {
         ]
     }
 
-    static final Closure GroovyLint = { 
+    static final Closure GroovyLint = {
         String lintReportFile,
         String lintConfigFile,
         String targetDir,
@@ -54,6 +54,48 @@ class ShellLibrary {
             script: "python '${workspace}/python/get_unity_version.py' '${projectDir}' executable-path",
             returnStdout: true,
             label: 'Get Unity executable path'
+        ]
+    }
+
+    static final Closure CreateLintingResultsDir = { String workingDir ->
+        [
+            script: "mkdir -p '${workingDir}/linting_results'",
+            label: 'Create linting results directory',
+            returnStatus: true
+        ]
+    }
+
+    static final Closure CopyLintConfig = { String workingDir, String projectDir ->
+        [
+            script: "cp -f '${workingDir}/Bash/.editorconfig' '${projectDir}' 2>/dev/null",
+            label: 'Copy .editorconfig to project directory',
+            returnStatus: true
+        ]
+    }
+
+    static final Closure LintUnity = { String workingDir, String projectDir, String reportDir ->
+        [
+            script: """
+                    '${workingDir}/Bash/Linting.bash' \\
+                    '${projectDir}' \\
+                    '${reportDir}/linting_results'
+            """.stripIndent().trim(),
+            returnStatus: true,
+            label: 'Lint Unity project'
+        ]
+    }
+
+    static final Closure ExecutePythonStatusReport = { String workingDir, String projectDir, String reportDir, String status, String commit ->
+        [
+            script: """
+                    python '${workingDir}/python/linting_error_report.py' \\
+                    '${reportDir}/linting_results/format-report.json' \\
+                    ${commit} \\
+                    ${status} \\
+                    '${projectDir}'
+            """.stripIndent().trim(),
+            returnStatus: true,
+            label: 'Execute Python status report'
         ]
     }
 
