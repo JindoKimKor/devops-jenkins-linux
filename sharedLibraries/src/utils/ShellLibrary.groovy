@@ -1,8 +1,36 @@
 package utils
 
 /**
- * This class contains all the shell scripts that are used in the pipeline.
+ * Defines reusable shell script execution parameters as static final Maps.
+ * Each Map represents the configuration for a specific shell command execution
+ * via the shellScriptHelper library.
+ *
+ * == Map Schema ==
+ *
+ * When defining a new script map, the following keys should be used:
+ *
+ * === Required Keys ===
+ * - script: (String) The shell command or script content to execute. Must not be null or empty.
+ * - label:  (String) A descriptive label shown in Jenkins build logs for this step. Must not be null or empty.
+ *
+ * === Optional Recognized Keys ===
+ * - returnStdout: (Boolean) If true, the standard output of the script is returned as a String.
+ * Defaults to false. Mutually exclusive with returnStatus and returnStderr.
+ * - returnStatus: (Boolean) If true, the exit status code of the script is returned as an Integer.
+ * Defaults to false. Mutually exclusive with returnStdout and returnStderr.
+ * - returnStderr: (Boolean) If true, the standard error output of the script is returned as a String.
+ * Defaults to false. Mutually exclusive with returnStdout and returnStatus.
+ * - encoding:     (String) The character encoding for the script execution (e.g., 'UTF-8').
+ * If null or omitted, Jenkins' default encoding is used.
+ *
+ * === Constraints ===
+ * - Only one of 'returnStdout', 'returnStatus', or 'returnStderr' can be set to true for a single execution.
+ * The helper library (`shellScriptHelper`) should enforce this.
+ *
+ * If You'd like to see more details about the sh step, please visit:
+ * https://www.jenkins.io/doc/pipeline/steps/workflow-durable-task-step/#sh-shell-script
  */
+
 class ShellLibrary {
 
     static final Closure PrintJenkinsEnv = {
@@ -110,4 +138,5 @@ class ShellLibrary {
         ]
     }
 
+    static final Closure 
 }
