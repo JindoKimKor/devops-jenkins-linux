@@ -82,7 +82,7 @@ def checkLightingAndReflectionFiles() {
             If WebGL build has a lighting issue, please check these files:
             1. Lighting file: ${lightingFilePath}
             2. Reflection probe file: ${reflectionProbeFilePath}
-            """
+            """.stripIndent().trim()
         )
     } else {
         logger.stepInfo('Lighting and Reflection files are present.')

@@ -4,13 +4,6 @@ import utils.ShellLibrary
 
 def call() {
     script {
-        logger.stepWarning(
-            '''
-            If WebGL build has a lighting issue, please check these files:
-            1. Lighting file:
-            2. Reflection probe file:
-            '''.stripIndent()
-        )
         String stepsGroupName = ''
 
         shellScriptHelper(ShellLibrary.PrintJenkinsEnv)
