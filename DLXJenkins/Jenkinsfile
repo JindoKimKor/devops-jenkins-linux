@@ -190,6 +190,7 @@ pipeline {
                                 "${env.REPORT_DIR}/coverage_results/Report",
                                 'CodeCoverage'
                             )
+                            unityUtil = load("${env.WORKSPACE}/groovy/unityHelper.groovy")
                             unityUtil.sendTestReport(env.WORKSPACE, env.REPORT_DIR, env.PR_COMMIT)
                         }
                     }
@@ -227,6 +228,7 @@ pipeline {
                     sh " python ${env.WORKSPACE}/python/create_bitbucket_webgl_build_report.py  ${pythonArgs}"
 
                     echo 'Sending WebGL build and build log to dlx-webhost server'
+                    generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
                     generalUtil.publishBuildResultsToWebServer(env.FOLDER_NAME, env.TICKET_NUMBER,
                     "${env.PROJECT_DIR}/Builds", "${env.REPORT_DIR}/build_project_results")
                 }
