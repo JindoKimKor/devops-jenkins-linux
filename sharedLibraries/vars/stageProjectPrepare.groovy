@@ -40,7 +40,9 @@ def call() {
                     dir(env.WORKSPACE) {
                         // See Jenkins doc for deleteDir:
                         // https://www.jenkins.io/doc/pipeline/steps/workflow-basic-steps/#deletedir-recursively-delete-the-current-directory-from-the-workspace
-                        deleteDir(env.PROJECT_DIR)
+                        dir(env.PROJECT_DIR) {
+                            deleteDir()
+                        }
                         shellScriptHelper(GitLibrary.CloneRepository, [env.GIT_URL, env.PROJECT_DIR])
                     }
                 }

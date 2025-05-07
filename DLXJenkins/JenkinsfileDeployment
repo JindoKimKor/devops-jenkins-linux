@@ -67,19 +67,22 @@ pipeline {
                     logger.stageStart(env.STAGE_NAME)
 
                     logger.stepStart('Cleaning up Jenkins PR directory')
-                    boolean prJobExists = fileExists("${env.WORKSPACE}/PRJob/${PR_BRANCH}")
+                    String rootPath = env.WORKSPACE.replace(env.JOB_BASE_NAME, '')
+                    def foundPath = sh(script: "find ${rootPath} -name 'PRJob/${PR_BRANCH}' -type d", returnStdout: true).trim()
+
+                    boolean prJobExists = fileExists(foundPath)
                     logger.stepInfo("PRJob directory exists: ${prJobExists}")
-                    boolean prJobExistsAtTmp = fileExists("${env.WORKSPACE}/PRJob/${PR_BRANCH}@tmp")
+                    boolean prJobExistsAtTmp = fileExists("${foundPath}@tmp")
                     logger.stepInfo("PRJob @tmp directory exists: ${prJobExistsAtTmp}")
 
-                    if (prJobExists) {
-                        echo 'PRJob directory exists. Deleting...'
-                        deleteDir("${env.WORKSPACE}/PRJob/${PR_BRANCH}")
-                    }
-                    if (prJobExistsAtTmp) {
-                        echo 'PRJob @tmp directory exists. Deleting...'
-                        deleteDir("${env.WORKSPACE}/PRJob/${PR_BRANCH}@tmp")
-                    }
+                    // if (prJobExists) {
+                    //     echo 'PRJob directory exists. Deleting...'
+                    //     deleteDir(foundPath)
+                    // }
+                    // if (prJobExistsAtTmp) {
+                    //     echo 'PRJob @tmp directory exists. Deleting...'
+                    //     deleteDir("${foundPath}@tmp")
+                    // }
 
                     logger.stepStart('Cleaning up dlx-webhost directory')
                     shellScriptHelper(
