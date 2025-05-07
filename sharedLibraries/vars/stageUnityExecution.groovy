@@ -77,15 +77,15 @@ def checkLightingAndReflectionFiles() {
     def lightingFilePath = "${env.PROJECT_DIR}/Assets/Scenes/Main Scene/LightingData.asset"
     def reflectionProbeFilePath = "${env.PROJECT_DIR}/Assets/Scenes/Main Scene/ReflectionProbe-0.exr"
     if (!fileExists(lightingFilePath) || !fileExists(reflectionProbeFilePath)) {
-        logger.stepWarning(
+        (logger.stepWarning(
             """
             If WebGL build has a lighting issue, please check these files:
             1. Lighting file: ${lightingFilePath}
             2. Reflection probe file: ${reflectionProbeFilePath}
             """
-        ).stripIndent()
+        )).stripIndent()
     } else {
-        logger.stepInfo('Lighting and Reflection files are present.').stripIndent()
+        logger.stepInfo('Lighting and Reflection files are present.')
     }
 }
 

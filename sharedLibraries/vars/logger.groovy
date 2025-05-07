@@ -2,43 +2,43 @@ import java.io.PrintWriter
 import java.io.StringWriter
 
 void stageStart(String stageName) {
-    echo "===== STAGE Starting: [ ${stageName} ] ====="
+    echo "===== STAGE Starting: \n[ ${stageName} ] ====="
 }
 
 void stageEnd(String stageName) {
-    echo "===== STAGE Completed: [ ${stageName} ] ====="
+    echo "===== STAGE Completed: \n[ ${stageName} ] ====="
 }
 
 void stepsGroupStart(String groupName) {
-    echo "--- STEPS Starting Group: [ ${groupName} ] ---"
+    echo "--- STEPS Starting Group: \n[ ${groupName} ] ---"
 }
 
 void stepsGroupEnd(String groupName) {
-    echo "--- STEPS Completed Group: [ ${groupName} ] ---"
+    echo "--- STEPS Completed Group: \n[ ${groupName} ] ---"
 }
 
 void stepStart(String description) {
-    echo "➡️ Step Starting: [ ${description} ]..."
+    echo "➡️ Step Starting: \n[ ${description} ]..."
 }
 
 void stepInfo(String description) {
-    echo "💬 Step Info: [ ${description} ]"
+    echo "💬 Step Info: \n[ ${description} ]"
 }
 
 void stepProcessing(String description) {
-    echo "🏃 Step Processing: [ ${description} ]"
+    echo "🏃 Step Processing: \n[ ${description} ]"
 }
 
 void stepSuccess(String description) {
-    echo "✅ Step Completed: [ ${description} ]"
+    echo "✅ Step Completed: \n[ ${description} ]"
 }
 
 void stepWarning(String description) {
-    echo "⚠️ Step Warning: [ ${description} ]"
+    echo "⚠️ Step Warning: \n[ ${description} ]"
 }
 
 void stepFailed(String description) {
-    echo "❌ Step Failed: [ ${description} ]"
+    echo "❌ Step Failed: \n[ ${description} ]"
 }
 
 /**
@@ -49,8 +49,8 @@ void stepError(String description, Throwable err) {
     PrintWriter pw = new PrintWriter(sw)
     err.printStackTrace(pw)
     String stackTrace = sw.toString()
-    println "🔥🔥🔥 Full Stack Trace for Error [${description}]\n${stackTrace}"
-    error("🔥 Step Error: [ ${description} ] - Error: ${err.getMessage()} (See console log for full stack trace)")
+    println "🔥🔥🔥 Full Stack Trace for Error \n[${description}]\n${stackTrace}"
+    error("🔥 Step Error: \n[ ${description} ] - Error: ${err.getMessage()} (See console log for full stack trace)")
 }
 
 /**
@@ -58,5 +58,5 @@ void stepError(String description, Throwable err) {
  * Used for validation failures or other errors where no Exception is thrown.
  */
 void stepError(String description) {
-    error("🔥 Step Error: [ ${description} ]")
+    error("🔥 Step Error: \n[ ${description} ]")
 }

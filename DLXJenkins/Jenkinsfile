@@ -1,6 +1,3 @@
-def generalUtil
-def unityUtil
-
 @Library('global-trusted-shared-library@Refactor-with-TDD') _
 
 import resource.Status
@@ -116,6 +113,7 @@ pipeline {
             script {
                 echo 'Returning to the main branch...'
                 currentBuild.description = "${env.PR_BRANCH}"
+                def generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
                 generalUtil.checkoutBranch(env.PROJECT_DIR, env.DESTINATION_BRANCH)
             }
         }
