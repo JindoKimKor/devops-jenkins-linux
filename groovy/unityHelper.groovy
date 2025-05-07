@@ -98,14 +98,15 @@ void runUnityStage(String stageName, String errorMessage) {
         // Success case
         echo "${stageName} completed successfully."
     } else {
-        // Failure case: Handle based on CI_PIPELINE value
-        if (CI_PIPELINE.toBoolean()) {
-            catchError(buildResult: BUILD_STATUS.FAILURE, stageResult: STAGE_STATUS.FAILURE) {
+                    catchError(buildResult: BUILD_STATUS.FAILURE, stageResult: STAGE_STATUS.FAILURE) {
                 error("${stageName} Unity batch mode failed with exit code: ${exitCode}, but build will continue.")
             }
-        } else {
-            error("${stageName} Unity batch mode failed with exit code: ${exitCode}")
-        }
+        // Failure case: Handle based on CI_PIPELINE value
+        // if (CI_PIPELINE.toBoolean()) {
+
+        // } else {
+        //     error("${stageName} Unity batch mode failed with exit code: ${exitCode}")
+        // }
     }
 }
 
