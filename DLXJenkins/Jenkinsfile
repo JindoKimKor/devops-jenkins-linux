@@ -183,9 +183,10 @@ pipeline {
                         echo 'Sending test report to Bitbucket.'
                         script {
                             //publish results to web server
+                            generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
                             generalUtil.publishTestResultsHtmlToWebServer(
-                                FOLDER_NAME,
-                                TICKET_NUMBER,
+                                env.FOLDER_NAME,
+                                env.TICKET_NUMBER,
                                 "${env.REPORT_DIR}/coverage_results/Report",
                                 'CodeCoverage'
                             )
