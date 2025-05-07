@@ -67,11 +67,16 @@ pipeline {
                     logger.stageStart(env.STAGE_NAME)
 
                     logger.stepStart('Cleaning up Jenkins PR directory')
-                    if (fileExists("${env.WORKSPACE}/PRJob/${PR_BRANCH}")) {
+                    boolean prJobExists = fileExists("${env.WORKSPACE}/PRJob/${PR_BRANCH}")
+                    logger.stepInfo("PRJob directory exists: ${prJobExists}")
+                    boolean prJobExistsAtTmp = fileExists("${env.WORKSPACE}/PRJob/${PR_BRANCH}@tmp")
+                    logger.stepInfo("PRJob @tmp directory exists: ${prJobExistsAtTmp}")
+
+                    if (prJobExists) {
                         echo 'PRJob directory exists. Deleting...'
                         deleteDir("${env.WORKSPACE}/PRJob/${PR_BRANCH}")
                     }
-                    if (fileExists("${env.WORKSPACE}/PRJob/${PR_BRANCH}@    tmp")) {
+                    if (prJobExistsAtTmp) {
                         echo 'PRJob @tmp directory exists. Deleting...'
                         deleteDir("${env.WORKSPACE}/PRJob/${PR_BRANCH}@tmp")
                     }
