@@ -51,6 +51,7 @@ pipeline {
         JOB_REPO = "${PR_REPO_HTML}"
         BITBUCKET_ACCESS_TOKEN = credentials('bitbucket-access-token')
         DLX_PROJECT_LIST = env.DLX_LIST.split(',')
+        REPO_SSH = "git@bitbucket.org:${PR_PROJECT}.git"
     }
 
     stages {
@@ -68,45 +69,9 @@ pipeline {
             }
         }
 
-        stage('Prepare WORKSPACE') {
-            environment {
-                REPO_SSH = "git@bitbucket.org:${PR_PROJECT}.git"
-            }
+        stage('Project Preparation') {
             steps {
-                script {
-                    if (!fileExists("${PROJECT_DIR}")) {
-                        echo 'First time running pipeline. Cloning main branch...'
-                        sh "git clone ${REPO_SSH} \"${PROJECT_DIR}\""
-                    }
-                }
-
-                dir("${PROJECT_DIR}") {
-                    // Ensure it stays in the main branch
-                    echo 'Checkout to the main branch...'
-                    sh "git checkout ${DESTINATION_BRANCH}"
-                    echo 'Cleaning project...'
-                    sh 'git reset --hard HEAD'
-                    echo 'Pulling latest version of default branch...'
-                    sh 'git pull'
-                }
-
-                script {
-                    echo "Sending \'In Progress\' status to Bitbucket..."
-                    generalUtil.sendBuildStatus(env.WORKSPACE, 'INPROGRESS', COMMIT_HASH, true)
-
-                    echo 'Identifying Unity version...'
-                    env.UNITY_EXECUTABLE = unityUtil.getUnityExecutable(env.WORKSPACE, PROJECT_DIR)
-                }
-
-                // Initial running the project on Unity Editor
-                echo 'Running Unity in batch mode to setup initial files...'
-                dir("${PROJECT_DIR}") {
-                    script {
-                        String stageName = 'Rider'
-                        String errorMassage = 'Synchronizing Unity and Rider IDE solution files failed'
-                        unityUtil.runUnityStage(stageName, errorMassage)
-                    }
-                }
+                stageProjectPrepare()
             }
         }
         //linting stage to check formatting

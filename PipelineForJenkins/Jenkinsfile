@@ -57,7 +57,7 @@ pipeline {
 
     environment {
         CI_PIPELINE = 'true' // No need : by using OPEN State == Merged
-        REPO_SSH = "git@bitbucket.org:${params.PR_PROJECT}.git" // no need: GIT_URL
+        REPO_SSH = "git@bitbucket.org:${params.PR_PROJECT}.git"
         PROJECT_TYPE = 'Jenkins_Project'
         PROJECT_DIR = "${env.WORKSPACE}/${params.PR_REPO_NAME}"
         BITBUCKET_ACCESS_TOKEN = credentials('bitbucket-access-token') // no need: by using withCredentials function

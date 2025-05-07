@@ -36,12 +36,12 @@ def checkoutAndCleanProjectWorkspace() {
                         dir(env.PROJECT_DIR) {
                             deleteDir()
                         }
-                        shellScriptHelper(GitLibrary.CloneRepository, [env.GIT_URL, env.PROJECT_DIR])
+                        shellScriptHelper(GitLibrary.CloneRepository, [env.REPO_SSH, env.PROJECT_DIR])
                     }
                 }
         }
     } else {
-        shellScriptHelper(GitLibrary.CloneRepository, [env.GIT_URL, env.PROJECT_DIR])
+        shellScriptHelper(GitLibrary.CloneRepository, [env.REPO_SSH, env.PROJECT_DIR])
     }
 }
 
