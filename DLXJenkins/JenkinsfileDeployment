@@ -68,7 +68,10 @@ pipeline {
 
                     logger.stepStart('Cleaning up Jenkins PR directory')
                     String rootPath = env.WORKSPACE.replace(env.JOB_BASE_NAME, '')
-                    def foundPath = sh(script: "find ${rootPath} -name 'PRJob/${PR_BRANCH}' -type d", returnStdout: true).trim()
+                    String foundPath = sh(script: "find ${rootPath} -name 'PRJob/${PR_BRANCH}' -type d", returnStdout: true).trim()
+                    if (foundPath) {
+                        logger.stepInfo("Found PRJob directory: ${foundPath}")
+                    }
 
                     boolean prJobExists = fileExists(foundPath)
                     logger.stepInfo("PRJob directory exists: ${prJobExists}")
