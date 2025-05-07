@@ -18,6 +18,11 @@ def call() {
         stepsGroupName = 'Set Up Environment Variables'
         logger.stepsGroupStart(stepsGroupName)
 
+        if (env.x_event_key == 'repo:push') {
+            logger.stepInfo("PR_BRANCH: ${env.FULL_REQUEST_BODY_push_changes_0_new_name}")
+            env.PR_BRANCH = env.FULL_REQUEST_BODY_push_changes_0_new_name
+        }
+
         // Extract ticket number from PR branch name (e.g., "ABC-123"), or set to empty string if not found
         logger.stepStart("Extract ticket number from PR branch: ${env.PR_BRANCH}")
         env.TICKET_NUMBER = (env.PR_BRANCH.find(/[A-Za-z]+-[0-9]+/) ?: '')
