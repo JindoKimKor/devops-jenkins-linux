@@ -72,7 +72,7 @@ pipeline {
                     if (foundPath) {
                         logger.stepInfo("Found PRJob directory: ${foundPath}")
                     }
-
+                    logger.stepInfo("Found PRJob directory: ${foundPath}")
                     boolean prJobExists = fileExists(foundPath)
                     logger.stepInfo("PRJob directory exists: ${prJobExists}")
                     boolean prJobExistsAtTmp = fileExists("${foundPath}@tmp")
