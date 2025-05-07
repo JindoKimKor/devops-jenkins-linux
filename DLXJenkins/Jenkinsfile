@@ -112,7 +112,7 @@ pipeline {
                 script {
                     BuildProjectService buildProjectService = new BuildProjectService(this)
 
-                    shellScriptHelper(CopyWebGLBuilder, [env.PROJECT_DIR])
+                    shellScriptHelper(ShellLibrary.CopyWebGLBuilder, [env.PROJECT_DIR])
 
                     String stageName = 'Webgl'
                     String errorMassage = 'WebGL Build failed'
