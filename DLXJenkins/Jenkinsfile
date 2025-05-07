@@ -83,19 +83,7 @@ pipeline {
         // Sends the test results to Bitbucket once the tests complete.
         stage('EditMode Tests') {
             steps {
-                dir("${REPORT_DIR}") {
-                    sh 'mkdir -p test_results'
-                    sh 'mkdir -p coverage_results'
-                }
-                echo 'Running EditMode tests...'
-                dir("${PROJECT_DIR}") {
-                    script {
-                        String stageName = 'EditMode'
-                        String errorMassage = 'EditMode tests failed'
-                        unityUtil = load("${env.WORKSPACE}/groovy/unityHelper.groovy")
-                        unityUtil.runUnityStage(stageName, errorMassage)
-                    }
-                }
+                stageUnityExecution.editMode()
             }
         }
         // Runs the project's PlayMode tests, and then generates a code coverage report.
