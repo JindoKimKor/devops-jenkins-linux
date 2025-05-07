@@ -8,7 +8,7 @@ def editMode() {
         dir("${PROJECT_DIR}") {
             String stageName = 'EditMode'
             String errorMassage = 'EditMode tests failed'
-            unityUtil = load("${env.WORKSPACE}/groovy/unityHelper.groovy")
+            def unityUtil = load("${env.WORKSPACE}/groovy/unityHelper.groovy")
             unityUtil.runUnityStage(stageName, errorMassage)
         }
     }
