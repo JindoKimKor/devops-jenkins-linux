@@ -76,7 +76,7 @@ class ShellLibrary {
     static final Closure LintUnity = { String workingDir, String projectDir, String reportDir ->
         [
             script: """
-                    '${workingDir}/Bash/Linting.bash' \\
+                    sh '${workingDir}/Bash/Linting.bash' \\
                     '${projectDir}' \\
                     '${reportDir}/linting_results'
             """.stripIndent().trim(),
