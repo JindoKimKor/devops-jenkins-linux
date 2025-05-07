@@ -63,9 +63,9 @@ pipeline {
 
         stage('Cleanup PR Branch Artifacts') {
             steps {
-                logger.stageStart(env.STAGE_NAME)
-
                 script {
+                    logger.stageStart(env.STAGE_NAME)
+
                     logger.stepStart('Cleaning up Jenkins PR directory')
                     if (fileExists("${env.WORKSPACE}/PRJob/${PR_BRANCH}")) {
                         echo 'PRJob directory exists. Deleting...'
@@ -81,9 +81,8 @@ pipeline {
                         SSHShellLibrary.CleanMergedBranchFromWebServer,
                         [env.FOLDER_NAME, env.TICKET_NUMBER, env.SSH_KEY, env.DLX_WEB_HOST_URL]
                     )
+                    logger.stageEnd(env.STAGE_NAME)
                 }
-
-                logger.stageEnd(env.STAGE_NAME)
             }
         }
 
