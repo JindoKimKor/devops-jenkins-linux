@@ -54,8 +54,6 @@ pipeline {
     }
 
     environment {
-        GENERAL_UTIL = load("${env.WORKSPACE}/groovy/generalUtil.groovy")
-        UNITY_UTIL = load("${env.WORKSPACE}/groovy/unityHelper.groovy")
         CI_PIPELINE = 'true'
         PROJECT_TYPE = 'Unity_Project'
         PROJECT_DIR = "${env.WORKSPACE}/${PROJECT_TYPE}"
@@ -141,7 +139,8 @@ pipeline {
                     script {
                         String stageName = 'EditMode'
                         String errorMassage = 'EditMode tests failed'
-                        UNITY_UTIL.runUnityStage(stageName, errorMassage)
+                        unityUtil = load("${env.WORKSPACE}/groovy/unityHelper.groovy")
+                        unityUtil.runUnityStage(stageName, errorMassage)
                     }
                 }
             }
