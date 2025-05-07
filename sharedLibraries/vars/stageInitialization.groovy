@@ -20,12 +20,6 @@ def call() {
             logger.stepInfo("PR_BRANCH: ${env.PR_BRANCH}")
             env.PR_COMMIT = env.FULL_REQUEST_BODY_push_changes_0_new_target_hash
             logger.stepInfo("PR_COMMIT: ${env.PR_COMMIT}")
-            dir(env.PROJECT_DIR) {
-                String defaultBranch = shellScriptHelper(GitLibrary.GetOriginDefaultBranch)
-                env.DESTINATION_BRANCH = defaultBranch
-                logger.stepInfo("Default branch: ${defaultBranch}")
-            }
-            logger.stepInfo("DESTINATION_BRANCH: ${env.DESTINATION_BRANCH}")
             if (env.PR_STATE != 'MERGED') {
                 env.PR_STATE = 'OPEN'
             }
@@ -37,6 +31,13 @@ def call() {
         } else if (env.PROJECT_TYPE == 'JS_Project') {
             env.REPORT_DIR = "${env.WORKSPACE}/PRJob/${env.PR_BRANCH}/Build_${BUILD_NUMBER}"
         }
+
+        dir(env.PROJECT_DIR) {
+            String defaultBranch = shellScriptHelper(GitLibrary.GetOriginDefaultBranch)
+            env.DESTINATION_BRANCH = defaultBranch
+            logger.stepInfo("Default branch: ${defaultBranch}")
+        }
+        logger.stepInfo("DESTINATION_BRANCH: ${env.DESTINATION_BRANCH}")
 
         // Extract ticket number from PR branch name (e.g., "ABC-123"), or set to empty string if not found
         logger.stepStart("Extract ticket number from PR branch: ${env.PR_BRANCH}")
