@@ -6,13 +6,13 @@ def call() {
     script {
         String stepsGroupName = ''
 
+        shellScriptHelper(ShellLibrary.PrintJenkinsEnv)
+
         logger.stepInfo("FULL_REQUEST_BODY: ${env.FULL_REQUEST_BODY}")
 
         logger.stepInfo("X-Event-Key: ${env.X-Event-Key}")
 
         logger.stageStart(env.STAGE_NAME)
-
-        shellScriptHelper(ShellLibrary.PrintJenkinsEnv)
 
         // === STEPS Group: Set Up Environment Variables ===
         stepsGroupName = 'Set Up Environment Variables'
