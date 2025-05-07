@@ -83,7 +83,7 @@ pipeline {
         // Sends the test results to Bitbucket once the tests complete.
         stage('EditMode Tests') {
             steps {
-                stageUnityExecution.editMode()
+                stageUnityExecution('EditMode')
             }
         }
         // Runs the project's PlayMode tests, and then generates a code coverage report.
