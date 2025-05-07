@@ -1,3 +1,5 @@
+import BuildProjectService
+
 def editMode() {
     dir("${REPORT_DIR}") {
         sh 'mkdir -p test_results'
@@ -48,6 +50,15 @@ def sendReports() {
     }
 }
 
+def webgl() {
+    dir("${PROJECT_DIR}") {
+        String stageName = 'WebGL'
+        String errorMassage = 'WebGL tests failed'
+        def unityUtil = load("${env.WORKSPACE}/groovy/unityHelper.groovy")
+        unityUtil.runUnityStage(stageName, errorMassage)
+    }
+}
+
 def call(String stageName) {
     script {
         if (stageName == 'EditMode') {
@@ -58,6 +69,8 @@ def call(String stageName) {
             coverage()
         } else if (stageName == 'SendReports') {
             sendReports()
+        } else if (stageName == 'Webgl') {
+            webgl()
         }
     }
 }

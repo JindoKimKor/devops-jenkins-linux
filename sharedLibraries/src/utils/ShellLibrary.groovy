@@ -65,6 +65,17 @@ class ShellLibrary {
         ]
     }
 
+    static final Closure CopyWebGLBuilder = { String projectDir ->
+        [
+            script: """
+                    mkdir -p '${projectDir}/Assets/Editor'
+                    cp Builder.cs '${projectDir}/Assets/Editor'
+            """.stripIndent().trim(),
+            label: 'Copy WebGL Builder to project directory',
+            returnStatus: true
+        ]
+    }
+
     static final Closure CopyLintConfig = { String workingDir, String projectDir ->
         [
             script: "cp -f '${workingDir}/Bash/.editorconfig' '${projectDir}'",

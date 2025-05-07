@@ -4,7 +4,7 @@ def unityUtil
 @Library('global-trusted-shared-library@Refactor-with-TDD') _
 
 import resource.Status
-
+import utils.ShellLibrary
 import service.unity.BuildProjectService
 
 pipeline {
@@ -112,10 +112,7 @@ pipeline {
                 script {
                     BuildProjectService buildProjectService = new BuildProjectService(this)
 
-                    echo 'Building Unity project...'
-                    //The following line assumed this folder exists in every project, adding check to ensure it does.
-                    sh "mkdir -p \"${PROJECT_DIR}/Assets/Editor/\""
-                    sh "cp Builder.cs \"${PROJECT_DIR}/Assets/Editor/\""
+                    shellScriptHelper(CopyWebGLBuilder, [env.PROJECT_DIR])
 
                     String stageName = 'Webgl'
                     String errorMassage = 'WebGL Build failed'
@@ -143,7 +140,7 @@ pipeline {
                 }
             }
         }
-        }
+    }
 
     // When the pipeline finishes, sends the build status to Bitbucket.
     post {
