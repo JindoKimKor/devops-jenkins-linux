@@ -2,7 +2,7 @@ def generalUtil
 def unityUtil
 def mainBranches = ['main', 'master']
 
-@Library('global-trusted-shared-library@main') _
+@Library('global-trusted-shared-library@Refactor-with-TDD') _
 
 import resource.Status
 
@@ -43,7 +43,7 @@ pipeline {
     }
 
     environment {
-        CI_PIPELINE = false
+        CI_PIPELINE = 'false'
         PROJECT_TYPE = 'Unity_Project'
         PROJECT_DIR = "${env.WORKSPACE}/${PROJECT_TYPE}"
         REPORT_DIR = "${env.WORKSPACE}/DeploymentJob/${PR_BRANCH}"
@@ -89,8 +89,7 @@ pipeline {
                 }
             }
         }
-        // Prepares the WORKSPACE for the build by cleaning the project, pulling main, and then telling Bitbucket that the
-        // build is in progress. It also checks to see if the project's Unity version is downloaded, and installs it if not.
+
         stage('Prepare WORKSPACE') {
             environment {
                 REPO_SSH = "git@bitbucket.org:${PR_PROJECT}.git"
