@@ -69,7 +69,7 @@ pipeline {
 
                     logger.stepStart('Cleaning up Jenkins PR directory')
                     String rootPath = env.WORKSPACE.replace(env.JOB_BASE_NAME, '')
-                    String foundPath = shellScriptHelper(ShellLibrary.FindPRJobDirectory, [rootPath, PR_BRANCH]).trim()
+                    String foundPath = shellScriptHelper(ShellLibrary.FindPRJobDirectory, [rootPath, PR_BRANCH])
                     if (foundPath) {
                         logger.stepInfo("Found PRJob directory: ${foundPath}")
                     } else {
