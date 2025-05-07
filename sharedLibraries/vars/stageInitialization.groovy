@@ -8,6 +8,8 @@ def call() {
 
         shellScriptHelper(ShellLibrary.PrintJenkinsEnv)
 
+        logger.stepInfo("FULL_REQUEST_BODY: ${env.FULL_REQUEST_BODY}")
+
         logger.stageStart(env.STAGE_NAME)
 
         // === STEPS Group: Set Up Environment Variables ===

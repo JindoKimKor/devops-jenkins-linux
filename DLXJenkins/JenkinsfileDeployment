@@ -36,7 +36,11 @@ pipeline {
                 [key: 'FULL_REQUEST_BODY', value: '$']
                 /* groovylint-enable DuplicateStringLiteral */
             ],
-
+            genericHeaderVariables: [
+                // Warning: Please do not change the case of the key 'X-Event-Key' or use underscore instead of hyphen,
+                // or the trigger will not work.
+                [key: 'X-Event-Key', regexpFilter: '']
+            ],
             tokenCredentialId: 'trigger-token',
             regexpFilterText: '$PR_STATE',
             regexpFilterExpression: 'MERGED'
