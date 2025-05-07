@@ -138,5 +138,17 @@ class ShellLibrary {
         ]
     }
 
-    static final Closure 
+    static final Closure CreateBitbucketBuildReport = { String workspace, String commit, String logPath, String debugMode ->
+        [
+            script: """
+                    python '${workspace}/python/create_bitbucket_build_report.py' \\
+                    '${commit}' \\
+                    '${logPath}' \\
+                    '${debugMode}'
+            """.stripIndent().trim(),
+            returnStatus: true,
+            label: 'Create Bitbucket build report'
+        ]
+    }
+
 }

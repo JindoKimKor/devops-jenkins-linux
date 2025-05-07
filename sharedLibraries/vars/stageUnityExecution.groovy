@@ -34,7 +34,7 @@ def coverage() {
     }
 }
 
-def sendReports() {
+def sendTestReports() {
     echo 'Sending test report to Bitbucket.'
     script {
         //publish results to web server
@@ -59,6 +59,36 @@ def webgl() {
     }
 }
 
+def sendBuildResults() {
+    echo 'Sending build results to Bitbucket.'
+    script {
+        //publish results to web server
+        def generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
+        generalUtil.publishBuildResultsToWebServer(
+            env.FOLDER_NAME,
+            env.TICKET_NUMBER,
+            "${env.PROJECT_DIR}/Builds",
+            "${env.REPORT_DIR}/build_project_results"
+        )
+    }
+}
+
+def checkLightingAndReflectionFiles() {
+    def lightingFilePath = "${env.PROJECT_DIR}/Assets/Scenes/Main Scene/LightingData.asset"
+    def reflectionProbeFilePath = "${env.PROJECT_DIR}/Assets/Scenes/Main Scene/ReflectionProbe-0.exr"
+    if (!fileExists(lightingFilePath) || !fileExists(reflectionProbeFilePath)) {
+        logger.stepWarning(
+            """
+            If WebGL build has a lighting issue, please check these files:
+            1. Lighting file: ${lightingFilePath}
+            2. Reflection probe file: ${reflectionProbeFilePath}
+            """
+        ).stripIndent()
+    } else {
+        logger.stepInfo('Lighting and Reflection files are present.').stripIndent()
+    }
+}
+
 def call(String stageName) {
     script {
         if (stageName == 'EditMode') {
@@ -67,20 +97,25 @@ def call(String stageName) {
             playMode()
         } else if (stageName == 'Coverage') {
             coverage()
-        } else if (stageName == 'SendReports') {
-            sendReports()
+            sendTestReports()
         } else if (stageName == 'Webgl') {
             shellScriptHelper(ShellLibrary.CopyWebGLBuilder, [env.PROJECT_DIR])
 
-            def lightingFilePath = "${env.PROJECT_DIR}/Assets/Scenes/Main Scene/LightingData.asset"
-            def reflectionProbeFilePath = "${env.PROJECT_DIR}/Assets/Scenes/Main Scene/ReflectionProbe-0.exr"
-            if (!fileExists(lightingFilePath) || !fileExists(reflectionProbeFilePath)) {
-                logger.stepWarning('If WebGL build has a lighting issue, please check these files.')
-            } else {
-                logger.stepInfo('Lighting and Reflection files are present.')
-            }
+            checkLightingAndReflectionFiles()
 
             webgl()
+
+            shellScriptHelper(
+                ShellLibrary.CreateBitbucketBuildReport,
+                [
+                    env.WORKSPACE,
+                    env.PR_COMMIT,
+                    "${env.REPORT_DIR}/build_project_results/*.log",
+                    (env.DEBUG_MODE?.toUpperCase() == 'Y') ? '' : '--debug'
+                ]
+            )
+
+            sendBuildResults()
         }
     }
 }

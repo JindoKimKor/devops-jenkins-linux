@@ -100,54 +100,12 @@ pipeline {
                 }
             }
             steps {
-                script {
-                    stageUnityExecution('Coverage')
-                    stageUnityExecution('SendReports')
-                }
+                stageUnityExecution('Coverage')
             }
         }
-        //Builds the project and saves it.
         stage('Build Project') {
             steps {
-                script {
-                    shellScriptHelper(ShellLibrary.CopyWebGLBuilder, [env.PROJECT_DIR])
-
-                    def lightingFilePath = "${env.PROJECT_DIR}/Assets/Scenes/Main Scene/LightingData.asset"
-                    def reflectionProbeFilePath = "${env.PROJECT_DIR}/Assets/Scenes/Main Scene/ReflectionProbe-0.exr"
-                    if (!fileExists(lightingFilePath) || !fileExists(reflectionProbeFilePath)) {
-                        logger.stepWarning(
-                            """
-                            If WebGL build has a lighting issue, please check these files:
-                            1. Lighting file: ${lightingFilePath}
-                            2. Reflection probe file: ${reflectionProbeFilePath}
-                            """
-                        )
-                    } else {
-                        logger.stepInfo('Lighting and Reflection files are present.')
-                    }
-
-                    String stageName = 'Webgl'
-                    String errorMassage = 'WebGL Build failed'
-                    unityUtil = load("${env.WORKSPACE}/groovy/unityHelper.groovy")
-                    unityUtil.runUnityStage(stageName, errorMassage)
-
-                    echo 'Sending Bitbucket WebGL build report'
-                    String pythonArgs = " ${env.PR_COMMIT}" +
-                                        " ${env.REPORT_DIR}/build_project_results/*.log"
-
-                    // Pass '--debug' flag to create_bitbucket_coverage_report.py when a developer enable 'DEBUG_MODE'
-                    // groovylint-disable-next-line DuplicateStringLiteral
-                    if ((params.DEBUG_MODE ?: '').toUpperCase() == 'Y') {
-                        pythonArgs += ' --debug'
-                        echo "pythonArgs: ${pythonArgs}"
-                    }
-                    sh " python ${env.WORKSPACE}/python/create_bitbucket_webgl_build_report.py  ${pythonArgs}"
-
-                    echo 'Sending WebGL build and build log to dlx-webhost server'
-                    generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
-                    generalUtil.publishBuildResultsToWebServer(env.FOLDER_NAME, env.TICKET_NUMBER,
-                    "${env.PROJECT_DIR}/Builds", "${env.REPORT_DIR}/build_project_results")
-                }
+                stageUnityExecution('Webgl')
             }
         }
     }
