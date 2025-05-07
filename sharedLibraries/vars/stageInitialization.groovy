@@ -2,6 +2,25 @@ import resource.Status
 import utils.GitLibrary
 import utils.ShellLibrary
 
+def assignReportPath() {
+    try {
+        logger.stepStart('Configure Report Directory Environment Variable')
+        if (env.PROJECT_TYPE == 'Unity_Project') {
+            env.REPORT_DIR =
+                (env.PR_STATE == 'MERGED') ?
+                "${env.WORKSPACE}/DeploymentJob/${env.PR_BRANCH}" :
+                "${env.WORKSPACE}/PRJob/${env.PR_BRANCH}"
+        } else if (env.PROJECT_TYPE == 'Jenkins_Project') {
+            env.REPORT_DIR = "${env.WORKSPACE}/docs"
+        } else if (env.PROJECT_TYPE == 'JS_Project') {
+            env.REPORT_DIR = "${env.WORKSPACE}/PRJob/${env.PR_BRANCH}/Build_${BUILD_NUMBER}"
+        }
+        logger.stepSuccess("REPORT_DIR: ${env.REPORT_DIR}")
+    } catch (Exception e) {
+        logger.stepError("Failed to configure Report Directory Environment Variable: ${e.message}", e)
+    }
+}
+
 def call() {
     script {
         String stepsGroupName = ''
@@ -17,7 +36,9 @@ def call() {
         logger.stepsGroupStart(stepsGroupName)
 
         logger.stepInfo("X-Event-Key: ${env.x_event_key}")
+
         if (env.x_event_key == 'repo:push') {
+            logger.stepStart('Configure Jenkins environment variables for repo:push event trigger')
             env.PR_BRANCH = env.FULL_REQUEST_BODY_push_changes_0_new_name
             logger.stepInfo("PR_BRANCH: ${env.PR_BRANCH}")
             env.PR_COMMIT = env.FULL_REQUEST_BODY_push_changes_0_new_target_hash
@@ -25,14 +46,10 @@ def call() {
             if (env.PR_STATE != 'MERGED') {
                 env.PR_STATE = 'OPEN'
             }
+            logger.stepSuccess("PR_STATE: ${env.PR_STATE}")
         }
-        if (env.PROJECT_TYPE == 'Unity_Project') {
-            env.REPORT_DIR = "${env.WORKSPACE}/PRJob/${env.PR_BRANCH}"
-        } else if (env.PROJECT_TYPE == 'Jenkins_Project') {
-            env.REPORT_DIR = "${env.WORKSPACE}/docs"
-        } else if (env.PROJECT_TYPE == 'JS_Project') {
-            env.REPORT_DIR = "${env.WORKSPACE}/PRJob/${env.PR_BRANCH}/Build_${BUILD_NUMBER}"
-        }
+
+        assignReportPath()
 
         dir(env.PROJECT_DIR) {
             String defaultBranch = shellScriptHelper(GitLibrary.GetOriginDefaultBranch)
