@@ -23,10 +23,7 @@ def call() {
             // env.PR_BRANCH = env.FULL_REQUEST_BODY_push_changes_0_new_name
 
             def parseJson = readJSON text: env.FULL_REQUEST_BODY
-            env.PR_BRANCH = parseJson.push_changes[0].new_name
-            env.PR_COMMIT = parseJson.push_changes[0].new_target_hash
-            logger.stepInfo("PR_BRANCH: ${env.PR_BRANCH}")
-            logger.stepInfo("PR_COMMIT: ${env.PR_COMMIT}")
+            logger.stepInfo("FULL_REQUEST_BODY_parseJson: ${parseJson}")
         }
 
         // Extract ticket number from PR branch name (e.g., "ABC-123"), or set to empty string if not found
