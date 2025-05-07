@@ -73,19 +73,23 @@ private void executeReturnVoid(Map shMap) {
 }
 
 def call(Closure shellScriptClosure, List args = []) {
-    // Pass the elements of the list as individual arguments to the closure by using the spread operator (*args)
-    Map shMap = shellScriptClosure(*args)
-    Map validatedShMap = validateShMap(shMap)
-    logger.stepStart("'${validatedShMap.script}' '${validatedShMap.label}' (Execute)")
+    try {
+        // Pass the elements of the list as individual arguments to the closure by using the spread operator (*args)
+        Map shMap = shellScriptClosure(*args)
+        Map validatedShMap = validateShMap(shMap)
+        logger.stepStart("'${validatedShMap.script}' '${validatedShMap.label}' (Execute)")
 
-    if (validatedShMap.returnStatus) {
-        return executeReturnStatus(validatedShMap)
-    } else if (validatedShMap.returnStdout) {
-        return executeReturnStdout(validatedShMap)
-    } else if (validatedShMap.returnStderr) {
-        // TODO: Need to implement stderr handling helper
-        logger.stepError('returnStderr mode is not yet implemented.')
-    } else {
-        executeReturnVoid(validatedShMap)
+        if (validatedShMap.returnStatus) {
+            return executeReturnStatus(validatedShMap)
+        } else if (validatedShMap.returnStdout) {
+            return executeReturnStdout(validatedShMap)
+        } else if (validatedShMap.returnStderr) {
+            // TODO: Need to implement stderr handling helper
+            logger.stepError('returnStderr mode is not yet implemented.')
+        } else {
+            executeReturnVoid(validatedShMap)
+        }
+    } catch (Exception e) {
+        logger.stepError("error during execution: ${shellScriptClosure.script}", e)
     }
 }
