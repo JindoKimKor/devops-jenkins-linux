@@ -1,5 +1,3 @@
-def pass = 'Pass'
-def fail = 'Fail'
 def generalUtil
 def unityUtil
 
@@ -56,6 +54,8 @@ pipeline {
     }
 
     environment {
+        GENERAL_UTIL = load("${env.WORKSPACE}/groovy/generalUtil.groovy")
+        UNITY_UTIL = load("${env.WORKSPACE}/groovy/unityHelper.groovy")
         CI_PIPELINE = 'true'
         PROJECT_TYPE = 'Unity_Project'
         PROJECT_DIR = "${env.WORKSPACE}/${PROJECT_TYPE}"
@@ -97,14 +97,14 @@ pipeline {
                         echo """ Parameters for Python Fail: \\
                             \'${env.WORKSPACE}/python/linting_error_report.py\' \\
                             \'${REPORT_DIR}/linting_results/format-report.json\' \\
-                            ${PR_COMMIT} ${fail} \'${PROJECT_DIR}\'
+                            ${PR_COMMIT} 'Fail' \'${PROJECT_DIR}\'
                         """
 
                         if (exitCode == 2) {
                             //report was generated call python script {
                             sh script: """python \'${env.WORKSPACE}/python/linting_error_report.py\' \\
                                 \'${REPORT_DIR}/linting_results/format-report.json\' \\
-                                ${PR_COMMIT} ${fail} \'${PROJECT_DIR}\'
+                                ${PR_COMMIT} 'Fail' \'${PROJECT_DIR}\'
                                 """
                             }
 
@@ -116,12 +116,12 @@ pipeline {
                         echo """ Parameters for Python Pass: \\
                             \'${env.WORKSPACE}/python/linting_error_report.py\' \\
                             \'${REPORT_DIR}/linting_results/format-report.json\' \\
-                            ${PR_COMMIT} ${pass} \'${PROJECT_DIR}\'
+                            ${PR_COMMIT} 'Pass' \'${PROJECT_DIR}\'
                         """
                         sh script: """python \\
                         \'${env.WORKSPACE}/python/linting_error_report.py\' \\
                         \'${REPORT_DIR}/linting_results/format-report.json\' \\
-                        ${PR_COMMIT} ${pass} \'${PROJECT_DIR}\'
+                        ${PR_COMMIT} 'Pass' \'${PROJECT_DIR}\'
                         """
                     }
                     }
@@ -141,7 +141,7 @@ pipeline {
                     script {
                         String stageName = 'EditMode'
                         String errorMassage = 'EditMode tests failed'
-                        unityUtil.runUnityStage(stageName, errorMassage)
+                        UNITY_UTIL.runUnityStage(stageName, errorMassage)
                     }
                 }
             }
@@ -155,6 +155,7 @@ pipeline {
                     script {
                         String stageName = 'PlayMode'
                         String errorMassage = 'PlayMode tests failed'
+                        unityUtil = load("${env.WORKSPACE}/groovy/unityHelper.groovy")
                         unityUtil.runUnityStage(stageName, errorMassage)
                     }
                 }
@@ -177,6 +178,7 @@ pipeline {
                         script {
                             String stageName = 'Coverage'
                             String errorMassage = 'Code Coverage generation failed'
+                            unityUtil = load("${env.WORKSPACE}/groovy/unityHelper.groovy")
                             unityUtil.runUnityStage(stageName, errorMassage)
                         }
 
@@ -208,7 +210,7 @@ pipeline {
 
                     String stageName = 'Webgl'
                     String errorMassage = 'WebGL Build failed'
-
+                    unityUtil = load("${env.WORKSPACE}/groovy/unityHelper.groovy")
                     // Check for lighting and reflection files
                     buildProjectService.checkLightingAndReflectionFiles()
                     unityUtil.runUnityStage(stageName, errorMassage)
