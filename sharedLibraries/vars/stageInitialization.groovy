@@ -14,8 +14,8 @@ def call() {
         stepsGroupName = 'Set Up Environment Variables'
         logger.stepsGroupStart(stepsGroupName)
 
+        logger.stepInfo("X-Event-Key: ${env.x_event_key}")
         if (env.x_event_key == 'repo:push') {
-            logger.stepInfo("X-Event-Key: ${env.x_event_key}")
             env.PR_BRANCH = env.FULL_REQUEST_BODY_push_changes_0_new_name
             logger.stepInfo("PR_BRANCH: ${env.PR_BRANCH}")
             env.PR_COMMIT = env.FULL_REQUEST_BODY_push_changes_0_new_target_hash

@@ -20,18 +20,18 @@ def call() {
                 logger.stepInfo("Project directory: ${env.PROJECT_DIR}")
                 if (hasGitDirectory) {
                     shellScriptHelper(GitLibrary.ShowCurrentBranch)
-                    shellScriptHelper(GitLibrary.FetchBranch, [env.GIT_BRANCH])
+                    shellScriptHelper(GitLibrary.FetchBranch, [env.PR_BRANCH])
                     if (isGitIndexLockExists) {
                         shellScriptHelper(GitLibrary.RemoveIndexLock)
                     }
-                    int branchExists = shellScriptHelper(GitLibrary.CheckBranchExists, [env.GIT_BRANCH])
+                    int branchExists = shellScriptHelper(GitLibrary.CheckBranchExists, [env.PR_BRANCH])
                     if (branchExists != 0) {
-                        logger.stepError("Branch ${env.GIT_BRANCH} does not exist in the remote repository.")
+                        logger.stepError("Branch ${env.PR_BRANCH} does not exist in the remote repository.")
                     }
                     shellScriptHelper(GitLibrary.ResetHardHead)
                     shellScriptHelper(GitLibrary.CleanUntracked)
-                    shellScriptHelper(GitLibrary.CheckoutBranch, [env.GIT_BRANCH])
-                    shellScriptHelper(GitLibrary.ResetHardOriginBranch, [env.GIT_BRANCH])
+                    shellScriptHelper(GitLibrary.CheckoutBranch, [env.PR_BRANCH])
+                    shellScriptHelper(GitLibrary.ResetHardOriginBranch, [env.PR_BRANCH])
                     shellScriptHelper(GitLibrary.ShowCurrentBranch)
                     shellScriptHelper(GitLibrary.Pull)
                 } else {
@@ -63,12 +63,12 @@ def call() {
 
             int isRemoteBranchAncestorOfHead = shellScriptHelper(GitLibrary.CheckIsRemoteBranchAncestor, [defaultBranch])
             if (isRemoteBranchAncestorOfHead != 0) {
-                logger.stepError("The ${env.GIT_BRANCH} branch is not up-to-date with the ${defaultBranch} branch.")
+                logger.stepError("The ${env.PR_BRANCH} branch is not up-to-date with the ${defaultBranch} branch.")
             }
 
             int mergeStatus = shellScriptHelper(GitLibrary.MergeOriginBranch, [defaultBranch])
             if (mergeStatus != 0) {
-                logger.stepError("Failed to merge ${defaultBranch} into ${env.GIT_BRANCH}.")
+                logger.stepError("Failed to merge ${defaultBranch} into ${env.PR_BRANCH}.")
             }
 
             String untrackedFiles = shellScriptHelper(GitLibrary.LfsListUntrackedFiles)

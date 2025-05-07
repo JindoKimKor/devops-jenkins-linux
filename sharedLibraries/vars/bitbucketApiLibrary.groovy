@@ -35,7 +35,7 @@ def createBuildStatusForCommit(String status, String description = '') {
             env.BUILD_ID + '-Merge-Request' :
             env.BUILD_ID + '-Pull-Request'
         buildPipelineGraphUrl = env.BUILD_URL + buildUrlPipelineGraphSuffix
-        prBranch = env.GIT_BRANCH
+        prBranch = env.PR_BRANCH
         apiUrlString = ''
         requestBody = ''
     } catch (Exception e) {
