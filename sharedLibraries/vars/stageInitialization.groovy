@@ -8,10 +8,6 @@ def call() {
 
         shellScriptHelper(ShellLibrary.PrintJenkinsEnv)
 
-        logger.stepInfo("FULL_REQUEST_BODY: ${env.FULL_REQUEST_BODY}")
-
-        logger.stepInfo("X-Event-Key: ${env.x_event_key}")
-
         logger.stageStart(env.STAGE_NAME)
 
         // === STEPS Group: Set Up Environment Variables ===
@@ -19,12 +15,16 @@ def call() {
         logger.stepsGroupStart(stepsGroupName)
 
         if (env.x_event_key == 'repo:push') {
-            logger.stepInfo("PR_BRANCH: ${env.FULL_REQUEST_BODY_push_changes_0_new_name}")
-            logger.stepInfo("PR_BRANCH: ${env.FULL_REQUEST_BODY.push.changes[0].new.name}")
-            // env.PR_BRANCH = env.FULL_REQUEST_BODY_push_changes_0_new_name
-
-            def parseJson = readJSON text: env.FULL_REQUEST_BODY
-            logger.stepInfo("FULL_REQUEST_BODY_parseJson: ${parseJson}")
+            logger.stepInfo("X-Event-Key: ${env.x_event_key}")
+            env.PR_BRANCH = env.FULL_REQUEST_BODY_push_changes_0_new_name
+            logger.stepInfo("PR_BRANCH: ${env.PR_BRANCH}")
+            env.PR_COMMIT = env.FULL_REQUEST_BODY_push_changes_0_new_target_hash
+            logger.stepInfo("PR_COMMIT: ${env.PR_COMMIT}")
+            env.DESTINATION_BRANCH = shellScriptHelper(GitLibrary.GetOriginDefaultBranch)
+            logger.stepInfo("DESTINATION_BRANCH: ${env.DESTINATION_BRANCH}")
+            if (env.PR_STATE != 'MERGED') {
+                env.PR_STATE = 'OPEN'
+            }
         }
 
         // Extract ticket number from PR branch name (e.g., "ABC-123"), or set to empty string if not found
