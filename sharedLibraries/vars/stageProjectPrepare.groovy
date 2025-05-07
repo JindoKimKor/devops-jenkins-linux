@@ -1,23 +1,16 @@
 import utils.GitLibrary
 import utils.ShellLibrary
 
-def call() {
-    script {
-        String stepsGroupName = ''
-        logger.stageStart(env.STAGE_NAME)
+def checkoutAndCleanProjectWorkspace() {
+    boolean isProjectDirectoryExists = fileExists(env.PROJECT_DIR)
+    logger.stepInfo("Project directory exists: ${isProjectDirectoryExists}")
+    boolean hasGitDirectory = fileExists("${env.PROJECT_DIR}/.git")
+    logger.stepInfo("Has git directory: ${hasGitDirectory}")
+    boolean isGitIndexLockExists = fileExists("${env.PROJECT_DIR}/.git/index.lock")
+    logger.stepInfo("Has git index lock file: ${isGitIndexLockExists}")
 
-        stepsGroupName = 'Checkout & Clean Project Workspace'
-        logger.stepsGroupStart(stepsGroupName)
-
-        boolean isProjectDirectoryExists = fileExists(env.PROJECT_DIR)
-        logger.stepInfo("Project directory exists: ${isProjectDirectoryExists}")
-        boolean hasGitDirectory = fileExists("${env.PROJECT_DIR}/.git")
-        logger.stepInfo("Has git directory: ${hasGitDirectory}")
-        boolean isGitIndexLockExists = fileExists("${env.PROJECT_DIR}/.git/index.lock")
-        logger.stepInfo("Has git index lock file: ${isGitIndexLockExists}")
-
-        if (isProjectDirectoryExists) {
-            dir(env.PROJECT_DIR) {
+    if (isProjectDirectoryExists) {
+        dir(env.PROJECT_DIR) {
                 logger.stepInfo("Project directory: ${env.PROJECT_DIR}")
                 if (hasGitDirectory) {
                     shellScriptHelper(GitLibrary.ShowCurrentBranch)
@@ -46,43 +39,60 @@ def call() {
                         shellScriptHelper(GitLibrary.CloneRepository, [env.GIT_URL, env.PROJECT_DIR])
                     }
                 }
-            }
-        } else {
-            shellScriptHelper(GitLibrary.CloneRepository, [env.GIT_URL, env.PROJECT_DIR])
         }
+    } else {
+        shellScriptHelper(GitLibrary.CloneRepository, [env.GIT_URL, env.PROJECT_DIR])
+    }
+}
+
+def synchronizeWithDefaultBranch() {
+    dir(env.PROJECT_DIR) {
+        String defaultBranch = shellScriptHelper(GitLibrary.GetOriginDefaultBranch)
+        shellScriptHelper(GitLibrary.FetchOrigin)
+        int defaultBranchExists = shellScriptHelper(GitLibrary.CheckOriginBranchExists, [defaultBranch])
+        if (defaultBranchExists != 0) {
+            logger.stepError("Branch ${defaultBranch} does not exist in the remote repository.")
+        }
+
+        int isRemoteBranchAncestorOfHead = shellScriptHelper(GitLibrary.CheckIsRemoteBranchAncestor, [defaultBranch])
+        if (isRemoteBranchAncestorOfHead != 0) {
+            logger.stepError("The ${env.PR_BRANCH} branch is not up-to-date with the ${defaultBranch} branch.")
+        //TODO: Sending a message to Bitbucket about this issue.
+        }
+
+        int mergeStatus = shellScriptHelper(GitLibrary.MergeOriginBranch, [defaultBranch])
+        if (mergeStatus != 0) {
+            logger.stepError("Failed to merge ${defaultBranch} into ${env.PR_BRANCH}.")
+        //TODO: Sending a message to Bitbucket about this issue.
+        }
+    }
+}
+
+def call() {
+    script {
+        String stepsGroupName = ''
+        logger.stageStart(env.STAGE_NAME)
+
+        stepsGroupName = 'Checkout & Clean Project Workspace'
+        logger.stepsGroupStart(stepsGroupName)
+
+        checkoutAndCleanProjectWorkspace()
 
         logger.stepsGroupEnd(stepsGroupName)
 
         stepsGroupName = 'Synchronize with Default Branch'
         logger.stepsGroupStart(stepsGroupName)
 
-        dir(env.PROJECT_DIR) {
-            String defaultBranch = shellScriptHelper(GitLibrary.GetOriginDefaultBranch)
-            shellScriptHelper(GitLibrary.FetchOrigin)
-            int defaultBranchExists = shellScriptHelper(GitLibrary.CheckOriginBranchExists, [defaultBranch])
-            if (defaultBranchExists != 0) {
-                logger.stepError("Branch ${defaultBranch} does not exist in the remote repository.")
-            }
-
-            int isRemoteBranchAncestorOfHead = shellScriptHelper(GitLibrary.CheckIsRemoteBranchAncestor, [defaultBranch])
-            if (isRemoteBranchAncestorOfHead != 0) {
-                logger.stepError("The ${env.PR_BRANCH} branch is not up-to-date with the ${defaultBranch} branch.")
-                //TODO: Sending a message to Bitbucket about this issue.
-            }
-
-            int mergeStatus = shellScriptHelper(GitLibrary.MergeOriginBranch, [defaultBranch])
-            if (mergeStatus != 0) {
-                logger.stepError("Failed to merge ${defaultBranch} into ${env.PR_BRANCH}.")
-                //TODO: Sending a message to Bitbucket about this issue.
-            }
-
-            String untrackedFiles = shellScriptHelper(GitLibrary.LfsListUntrackedFiles)
-            if (!untrackedFiles.trim().isEmpty()) {
-                shellScriptHelper(GitLibrary.LfsFetchAndCheckout)
-            }
+        if (env.PR_STATE != 'MERGED') {
+            synchronizeWithDefaultBranch()
         }
 
         logger.stepsGroupEnd(stepsGroupName)
+
+        String untrackedFiles = shellScriptHelper(GitLibrary.LfsListUntrackedFiles)
+        if (!untrackedFiles.trim().isEmpty()) {
+            shellScriptHelper(GitLibrary.LfsFetchAndCheckout)
+        }
 
         if (env.PROJECT_TYPE == 'Unity_Project') {
             stepsGroupName = 'Get Unity Executable & Synchronize Unity and Rider IDE solution files'
