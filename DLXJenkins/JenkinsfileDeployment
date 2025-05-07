@@ -74,35 +74,12 @@ pipeline {
                 stageProjectPrepare()
             }
         }
-        //linting stage to check formatting
-        stage('Linting')
-        {
+        stage('Linting') {
             steps {
-                //Linting
-                dir("${REPORT_DIR}") {
-                    sh 'mkdir -p linting_results'
-                }
-                echo 'running lint script'
-                script {
-                    sh "cp -f \'${env.WORKSPACE}/Bash/.editorconfig\' \'${PROJECT_DIR}\' 2>/dev/null"
-                    echo "Parameters for bash: ${env.WORKSPACE}/Linting.bash ${PROJECT_DIR} ${REPORT_DIR}"
-                    def exitCode = sh script: """sh \'${env.WORKSPACE}/Bash/Linting.bash\' \\
-                        \'${PROJECT_DIR}\' \\
-                        \'${REPORT_DIR}/linting_results\'""", returnStatus: true
-
-                    echo "After bash call, exit code: ${exitCode}"
-                    //handle exit code here no reports to be sent, since this for deployment and not PRs
-                    if (exitCode != 0) {
-                        //in this case we set build result to failure since we don't want to deploy bad code
-                        catchError(buildResult: Status.BUILD_STATUS.SUCCESS, stageResult: Status.STAGE_STATUS.FAILURE) {
-                            error("Linting failed with exit code: ${exitCode}") //we exit no matter what on error code != 0
-                        }
-                    }
-                }
+                stageLintUnity()
             }
         }
-        // Runs the project's EditMode tests. Unlike the PR pipeline, if any tests fail, this will cause the pipeline to fail.
-        // We do not want failing tests on main.
+
         stage('EditMode Tests') {
             steps {
                 dir("${REPORT_DIR}") {
@@ -118,9 +95,7 @@ pipeline {
                 }
             }
         }
-        // Runs the project's PlayMode tests. Unlike the PR pipeline, if any tests fail, this will cause the pipeline to fail.
-        // We do not want failing tests on main. This stage is retried 5 times in case of Unity crashes (which are common).
-        stage('PlayMode Tests In Editor') {
+        stage('PlayMode Tests') {
             steps {
                 echo 'Running PlayMode tests...'
                 dir("${PROJECT_DIR}") {
@@ -132,7 +107,6 @@ pipeline {
                 }
             }
         }
-        // Builds the project for WebGL.
         stage('Build Project') {
             steps {
                 script {
@@ -150,7 +124,6 @@ pipeline {
                 }
             }
         }
-        // Deploys the build on our remote web server.
         stage('Deploy Build') {
             steps {
                 echo 'Deploying build to LTI web server...'
@@ -191,7 +164,6 @@ pipeline {
         }
     }
 
-    // Sends the build status to Bitbucket. If the build was successful, Bitbucket will link to the deployed project on the web server.
     post {
         always {
             script {
