@@ -1,5 +1,3 @@
-import BuildProjectService
-
 def editMode() {
     dir("${REPORT_DIR}") {
         sh 'mkdir -p test_results'
