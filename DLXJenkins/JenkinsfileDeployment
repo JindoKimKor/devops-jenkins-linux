@@ -32,7 +32,8 @@ pipeline {
                 [key: 'PR_REPO_NAME', value: '$.repository.name'],
                 [key: 'PR_COMMIT', value: '$.pullrequest.source.commit.hash'],
                 [key: 'PR_PROJECT', value: '$.repository.full_name'],
-                [key: 'PR_STATE', value: '$.pullrequest.state']
+                [key: 'PR_STATE', value: '$.pullrequest.state'],
+                [key: 'FULL_REQUEST_BODY', value: '$']
                 /* groovylint-enable DuplicateStringLiteral */
             ],
 
@@ -53,6 +54,13 @@ pipeline {
     }
 
     stages {
+        stage('Stage Initialization') {
+            steps {
+                script {
+                    stageInitialization()
+                }
+            }
+        }
         // Deletes the cloned branch from the build machine after it has been merged into main.
         // This prevents the build machine's storage from capping out.
         stage('Delete Merged Branch') {
