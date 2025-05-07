@@ -45,7 +45,9 @@ pipeline {
                 /* groovylint-enable DuplicateStringLiteral */
             ],
             genericHeaderVariables: [
-                [key: 'X-Event-Key']
+                // Warning: Please do not change the case of the key 'X-Event-Key' or use underscore instead of hyphen,
+                // or the trigger will not work.
+                [key: 'X-Event-Key', regexpFilter: '']
             ],
             tokenCredentialId: 'trigger-token',
             //regexpFilterText: '$PR_STATE',
