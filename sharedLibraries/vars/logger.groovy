@@ -2,19 +2,19 @@ import java.io.PrintWriter
 import java.io.StringWriter
 
 void stageStart(String stageName) {
-    echo "===== STAGE Starting: \n[ ${stageName} ] ====="
+    echo "===== STAGE Starting: [ ${stageName} ] ====="
 }
 
 void stageEnd(String stageName) {
-    echo "===== STAGE Completed: \n[ ${stageName} ] ====="
+    echo "===== STAGE Completed: [ ${stageName} ] ====="
 }
 
 void stepsGroupStart(String groupName) {
-    echo "--- STEPS Starting Group: \n[ ${groupName} ] ---"
+    echo "--- STEPS Starting Group: [ ${groupName} ] ---"
 }
 
 void stepsGroupEnd(String groupName) {
-    echo "--- STEPS Completed Group: \n[ ${groupName} ] ---"
+    echo "--- STEPS Completed Group: [ ${groupName} ] ---"
 }
 
 void stepStart(String description) {
