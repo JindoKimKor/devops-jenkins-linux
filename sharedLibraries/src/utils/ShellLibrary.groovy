@@ -45,7 +45,7 @@ class ShellLibrary {
         [
             script: "find ${workingDir} -type d -path '*/PRJob/${prBranch}'",
             label: "Search for 'PRJob/${prBranch}' directory in '${workingDir}'",
-            returnStatus: true
+            returnStdout: true
         ]
     }
 
