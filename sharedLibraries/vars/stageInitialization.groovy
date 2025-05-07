@@ -20,7 +20,9 @@ def call() {
             logger.stepInfo("PR_BRANCH: ${env.PR_BRANCH}")
             env.PR_COMMIT = env.FULL_REQUEST_BODY_push_changes_0_new_target_hash
             logger.stepInfo("PR_COMMIT: ${env.PR_COMMIT}")
-            env.DESTINATION_BRANCH = shellScriptHelper(GitLibrary.GetOriginDefaultBranch)
+            dir(env.PROJECT_DIR) {
+                env.DESTINATION_BRANCH = shellScriptHelper(GitLibrary.GetOriginDefaultBranch)
+            }
             logger.stepInfo("DESTINATION_BRANCH: ${env.DESTINATION_BRANCH}")
             if (env.PR_STATE != 'MERGED') {
                 env.PR_STATE = 'OPEN'

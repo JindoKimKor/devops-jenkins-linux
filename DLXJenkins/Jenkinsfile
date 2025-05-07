@@ -244,17 +244,23 @@ pipeline {
         }
         success {
             script {
-                generalUtil.sendBuildStatus(env.WORKSPACE, COMMIT_STATUS.SUCCESSFUL, env.PR_COMMIT)
+                bitbucketApiHelper(
+                    bitbucketApiLibrary.createBuildStatusForCommit(Status.COMMIT_STATUS.SUCCESSFUL, '✅ Success')
+                )
             }
         }
         failure {
             script {
-                generalUtil.sendBuildStatus(env.WORKSPACE, COMMIT_STATUS.FAILED, env.PR_COMMIT)
+                bitbucketApiHelper(
+                    bitbucketApiLibrary.createBuildStatusForCommit(Status.COMMIT_STATUS.FAILED, '❌ Failed')
+                )
             }
         }
         aborted {
             script {
-                generalUtil.sendBuildStatus(env.WORKSPACE, COMMIT_STATUS.STOPPED, env.PR_COMMIT)
+                bitbucketApiHelper(
+                    bitbucketApiLibrary.createBuildStatusForCommit(Status.COMMIT_STATUS.STOPPED, '🚫 Stopped')
+                )
             }
         }
     }
