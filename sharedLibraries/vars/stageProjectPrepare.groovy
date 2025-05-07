@@ -1,4 +1,5 @@
 import utils.GitLibrary
+import utils.ShellLibrary
 
 def call() {
     script {
@@ -64,11 +65,13 @@ def call() {
             int isRemoteBranchAncestorOfHead = shellScriptHelper(GitLibrary.CheckIsRemoteBranchAncestor, [defaultBranch])
             if (isRemoteBranchAncestorOfHead != 0) {
                 logger.stepError("The ${env.PR_BRANCH} branch is not up-to-date with the ${defaultBranch} branch.")
+                //TODO: Sending a message to Bitbucket about this issue.
             }
 
             int mergeStatus = shellScriptHelper(GitLibrary.MergeOriginBranch, [defaultBranch])
             if (mergeStatus != 0) {
                 logger.stepError("Failed to merge ${defaultBranch} into ${env.PR_BRANCH}.")
+                //TODO: Sending a message to Bitbucket about this issue.
             }
 
             String untrackedFiles = shellScriptHelper(GitLibrary.LfsListUntrackedFiles)
