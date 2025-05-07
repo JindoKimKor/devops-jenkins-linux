@@ -21,7 +21,9 @@ def call() {
             env.PR_COMMIT = env.FULL_REQUEST_BODY_push_changes_0_new_target_hash
             logger.stepInfo("PR_COMMIT: ${env.PR_COMMIT}")
             dir(env.PROJECT_DIR) {
-                env.DESTINATION_BRANCH = shellScriptHelper(GitLibrary.GetOriginDefaultBranch)
+                String defaultBranch = shellScriptHelper(GitLibrary.GetOriginDefaultBranch)
+                env.DESTINATION_BRANCH = defaultBranch
+                logger.stepInfo("Default branch: ${defaultBranch}")
             }
             logger.stepInfo("DESTINATION_BRANCH: ${env.DESTINATION_BRANCH}")
             if (env.PR_STATE != 'MERGED') {
