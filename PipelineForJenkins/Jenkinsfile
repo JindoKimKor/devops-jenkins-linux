@@ -45,13 +45,13 @@ pipeline {
                 /* groovylint-enable DuplicateStringLiteral */
             ],
             genericHeaderVariables: [
-                // Warning: Please do not change the case of the key 'X-Event-Key' or use underscore instead of hyphen,
+                // Warning: Please do not change the case of the key 'X-Event-Key' or use underscore instead of hyphen, 
                 // or the trigger will not work.
                 [key: 'X-Event-Key', regexpFilter: '']
             ],
             tokenCredentialId: 'trigger-token',
-        //regexpFilterText: '$PR_STATE',
-        //regexpFilterExpression: 'OPEN|MERGED'
+            //regexpFilterText: '$PR_STATE',
+            //regexpFilterExpression: 'OPEN|MERGED'
         )
     }
 
@@ -60,7 +60,6 @@ pipeline {
         REPO_SSH = "git@bitbucket.org:${params.PR_PROJECT}.git" // no need: GIT_URL
         PROJECT_TYPE = 'Jenkins_Project'
         PROJECT_DIR = "${env.WORKSPACE}/${params.PR_REPO_NAME}"
-        REPORT_DIR = "${env.WORKSPACE}/docs"
         BITBUCKET_ACCESS_TOKEN = credentials('bitbucket-access-token') // no need: by using withCredentials function
         /* groovylint-disable DuplicateStringLiteral */
         JAVA_HOME = tool 'JDK 17'

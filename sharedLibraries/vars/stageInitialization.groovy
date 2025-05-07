@@ -26,6 +26,13 @@ def call() {
                 env.PR_STATE = 'OPEN'
             }
         }
+        if (env.PROJECT_TYPE == 'Unity_Project') {
+            env.REPORT_DIR = "${env.WORKSPACE}/PRJob/${env.PR_BRANCH}"
+        } else if (env.PROJECT_TYPE == 'Jenkins_Project') {
+            env.REPORT_DIR = "${env.WORKSPACE}/docs"
+        } else if (env.PROJECT_TYPE == 'JS_Project') {
+            env.REPORT_DIR = "${env.WORKSPACE}/PRJob/${env.PR_BRANCH}/Build_${BUILD_NUMBER}"
+        }
 
         // Extract ticket number from PR branch name (e.g., "ABC-123"), or set to empty string if not found
         logger.stepStart("Extract ticket number from PR branch: ${env.PR_BRANCH}")

@@ -57,7 +57,6 @@ pipeline {
         CI_PIPELINE = 'true'
         PROJECT_TYPE = 'Unity_Project'
         PROJECT_DIR = "${env.WORKSPACE}/${PROJECT_TYPE}"
-        REPORT_DIR = "${env.WORKSPACE}/PRJob/${PR_BRANCH}"
         JOB_REPO = "${PR_REPO_HTML}"
         BITBUCKET_ACCESS_TOKEN = credentials('bitbucket-access-token')
         JENKINS_API_KEY = credentials('jenkins-api-key')
@@ -84,25 +83,25 @@ pipeline {
                 }
                 echo 'running lint script'
                 script {
-                    sh "cp -f \'${env.WORKSPACE}/Bash/.editorconfig\' \'${PROJECT_DIR}\' 2>/dev/null"
-                    echo "Parameters for bash: ${env.WORKSPACE}/Linting.bash ${PROJECT_DIR} ${REPORT_DIR}"
+                    sh "cp -f \'${env.WORKSPACE}/Bash/.editorconfig\' \'${env.PROJECT_DIR}\' 2>/dev/null"
+                    echo "Parameters for bash: ${env.WORKSPACE}/Linting.bash ${env.PROJECT_DIR} ${env.REPORT_DIR}"
                     def exitCode = sh script: """ sh \'${env.WORKSPACE}/Bash/Linting.bash\' \\
-                        \'${PROJECT_DIR}\' \'${REPORT_DIR}/linting_results\'""", returnStatus: true
+                        \'${env.PROJECT_DIR}\' \'${env.REPORT_DIR}/linting_results\'""", returnStatus: true
                     echo "After bash call, exit code: ${exitCode}"
                     //handle exit code here
                     if (exitCode != 0) {
                         echo 'Error linting calling report'
                         echo """ Parameters for Python Fail: \\
                             \'${env.WORKSPACE}/python/linting_error_report.py\' \\
-                            \'${REPORT_DIR}/linting_results/format-report.json\' \\
-                            ${PR_COMMIT} 'Fail' \'${PROJECT_DIR}\'
+                            \'${env.REPORT_DIR}/linting_results/format-report.json\' \\
+                            ${PR_COMMIT} 'Fail' \'${env.PROJECT_DIR}\'
                         """
 
                         if (exitCode == 2) {
                             //report was generated call python script {
                             sh script: """python \'${env.WORKSPACE}/python/linting_error_report.py\' \\
-                                \'${REPORT_DIR}/linting_results/format-report.json\' \\
-                                ${PR_COMMIT} 'Fail' \'${PROJECT_DIR}\'
+                                \'${env.REPORT_DIR}/linting_results/format-report.json\' \\
+                                ${PR_COMMIT} 'Fail' \'${env.PROJECT_DIR}\'
                                 """
                             }
 
@@ -113,13 +112,13 @@ pipeline {
                     else {
                         echo """ Parameters for Python Pass: \\
                             \'${env.WORKSPACE}/python/linting_error_report.py\' \\
-                            \'${REPORT_DIR}/linting_results/format-report.json\' \\
-                            ${PR_COMMIT} 'Pass' \'${PROJECT_DIR}\'
+                            \'${env.REPORT_DIR}/linting_results/format-report.json\' \\
+                            ${PR_COMMIT} 'Pass' \'${env.PROJECT_DIR}\'
                         """
                         sh script: """python \\
                         \'${env.WORKSPACE}/python/linting_error_report.py\' \\
-                        \'${REPORT_DIR}/linting_results/format-report.json\' \\
-                        ${PR_COMMIT} 'Pass' \'${PROJECT_DIR}\'
+                        \'${env.REPORT_DIR}/linting_results/format-report.json\' \\
+                        ${PR_COMMIT} 'Pass' \'${env.PROJECT_DIR}\'
                         """
                     }
                     }
@@ -165,8 +164,8 @@ pipeline {
         stage('Code Coverage\nSend Reports') {
             when {
                 expression {
-                    fileExists("${REPORT_DIR}/test_results/EditMode-results.xml") &&
-                    fileExists("${REPORT_DIR}//test_results/PlayMode-results.xml")
+                    fileExists("${env.REPORT_DIR}/test_results/EditMode-results.xml") &&
+                    fileExists("${env.REPORT_DIR}//test_results/PlayMode-results.xml")
                 }
             }
             steps {
@@ -187,10 +186,10 @@ pipeline {
                             generalUtil.publishTestResultsHtmlToWebServer(
                                 FOLDER_NAME,
                                 TICKET_NUMBER,
-                                "${REPORT_DIR}/coverage_results/Report",
+                                "${env.REPORT_DIR}/coverage_results/Report",
                                 'CodeCoverage'
                             )
-                            unityUtil.sendTestReport(env.WORKSPACE, REPORT_DIR, COMMIT_HASH)
+                            unityUtil.sendTestReport(env.WORKSPACE, env.REPORT_DIR, env.PR_COMMIT)
                         }
                     }
                 }
@@ -215,8 +214,8 @@ pipeline {
                     unityUtil.runUnityStage(stageName, errorMassage)
 
                     echo 'Sending Bitbucket WebGL build report'
-                    String pythonArgs = " ${COMMIT_HASH}" +
-                                        " ${REPORT_DIR}/build_project_results/*.log"
+                    String pythonArgs = " ${env.PR_COMMIT}" +
+                                        " ${env.REPORT_DIR}/build_project_results/*.log"
 
                     // Pass '--debug' flag to create_bitbucket_coverage_report.py when a developer enable 'DEBUG_MODE'
                     // groovylint-disable-next-line DuplicateStringLiteral
@@ -227,8 +226,8 @@ pipeline {
                     sh " python ${env.WORKSPACE}/python/create_bitbucket_webgl_build_report.py  ${pythonArgs}"
 
                     echo 'Sending WebGL build and build log to dlx-webhost server'
-                    generalUtil.publishBuildResultsToWebServer(FOLDER_NAME, TICKET_NUMBER,
-                    "${PROJECT_DIR}/Builds", "${REPORT_DIR}/build_project_results")
+                    generalUtil.publishBuildResultsToWebServer(env.FOLDER_NAME, env.TICKET_NUMBER,
+                    "${env.PROJECT_DIR}/Builds", "${env.REPORT_DIR}/build_project_results")
                 }
             }
         }
@@ -239,23 +238,23 @@ pipeline {
         always {
             script {
                 echo 'Returning to the main branch...'
-                generalUtil.checkoutBranch(PROJECT_DIR, DESTINATION_BRANCH)
-                currentBuild.description = "${PR_BRANCH}"
+                currentBuild.description = "${env.PR_BRANCH}"
+                generalUtil.checkoutBranch(env.PROJECT_DIR, env.DESTINATION_BRANCH)
             }
         }
         success {
             script {
-                generalUtil.sendBuildStatus(env.WORKSPACE, 'SUCCESSFUL', COMMIT_HASH)
+                generalUtil.sendBuildStatus(env.WORKSPACE, COMMIT_STATUS.SUCCESSFUL, env.PR_COMMIT)
             }
         }
         failure {
             script {
-                generalUtil.sendBuildStatus(env.WORKSPACE, 'FAILED', COMMIT_HASH)
+                generalUtil.sendBuildStatus(env.WORKSPACE, COMMIT_STATUS.FAILED, env.PR_COMMIT)
             }
         }
         aborted {
             script {
-                generalUtil.sendBuildStatus(env.WORKSPACE, 'STOPPED', COMMIT_HASH)
+                generalUtil.sendBuildStatus(env.WORKSPACE, COMMIT_STATUS.STOPPED, env.PR_COMMIT)
             }
         }
     }
