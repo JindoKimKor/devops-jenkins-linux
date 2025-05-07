@@ -41,6 +41,14 @@ class ShellLibrary {
         ]
     }
 
+    static final Closure FindPRJobDirectory = { String workingDir, String prBranch ->
+        [
+            script: "find ${workingDir} -type d -path '*/PRJob/${prBranch}'",
+            label: "Search for 'PRJob/${prBranch}' directory in '${workingDir}'",
+            returnStatus: true
+        ]
+    }
+
     /**
      * This ShellScript will be deprecated in the future, because of the Jenkins 'fileExists' function
      */
