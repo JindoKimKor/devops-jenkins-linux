@@ -22,7 +22,7 @@ void stepStart(String description) {
 }
 
 void stepInfo(String description) {
-    echo "ℹ️ Step Info: [ ${description} ]"
+    echo "💬 Step Info: [ ${description} ]"
 }
 
 void stepProcessing(String description) {

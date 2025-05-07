@@ -97,14 +97,14 @@ pipeline {
                         echo """ Parameters for Python Fail: \\
                             \'${env.WORKSPACE}/python/linting_error_report.py\' \\
                             \'${REPORT_DIR}/linting_results/format-report.json\' \\
-                            ${COMMIT_HASH} ${fail} \'${PROJECT_DIR}\'
+                            ${PR_COMMIT} ${fail} \'${PROJECT_DIR}\'
                         """
 
                         if (exitCode == 2) {
                             //report was generated call python script {
                             sh script: """python \'${env.WORKSPACE}/python/linting_error_report.py\' \\
                                 \'${REPORT_DIR}/linting_results/format-report.json\' \\
-                                ${COMMIT_HASH} ${fail} \'${PROJECT_DIR}\'
+                                ${PR_COMMIT} ${fail} \'${PROJECT_DIR}\'
                                 """
                             }
 
@@ -116,12 +116,12 @@ pipeline {
                         echo """ Parameters for Python Pass: \\
                             \'${env.WORKSPACE}/python/linting_error_report.py\' \\
                             \'${REPORT_DIR}/linting_results/format-report.json\' \\
-                            ${COMMIT_HASH} ${pass} \'${PROJECT_DIR}\'
+                            ${PR_COMMIT} ${pass} \'${PROJECT_DIR}\'
                         """
                         sh script: """python \\
                         \'${env.WORKSPACE}/python/linting_error_report.py\' \\
                         \'${REPORT_DIR}/linting_results/format-report.json\' \\
-                        ${COMMIT_HASH} ${pass} \'${PROJECT_DIR}\'
+                        ${PR_COMMIT} ${pass} \'${PROJECT_DIR}\'
                         """
                     }
                     }
