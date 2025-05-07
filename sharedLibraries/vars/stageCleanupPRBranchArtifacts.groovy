@@ -7,26 +7,28 @@ def call() {
 
         logger.stepStart('Cleaning up Jenkins PR directory')
         String rootPath = env.WORKSPACE.replace(env.JOB_BASE_NAME, '')
-        String foundPath = shellScriptHelper(ShellLibrary.FindPRJobDirectory, [rootPath, PR_BRANCH])
+        String foundPath = shellScriptHelper(ShellLibrary.FindPRJobDirectory, [rootPath, env.PR_BRANCH])
+        String foundPathAtTmp = shellScriptHelper(ShellLibrary.FindPRJobDirectory, [rootPath, "${env.PR_BRANCH}@tmp"])
         if (foundPath) {
             logger.stepInfo("Found PRJob directory: ${foundPath}")
         } else {
             logger.stepInfo('PRJob directory not found')
         }
-        boolean prJobExists = fileExists(foundPath)
-        logger.stepInfo("PRJob directory exists: ${prJobExists}")
-        boolean prJobExistsAtTmp = fileExists("${foundPath}@tmp")
-        logger.stepInfo("PRJob @tmp directory exists: ${prJobExistsAtTmp}")
+        if (foundPathAtTmp) {
+            logger.stepInfo("Found PRJob @tmp directory: ${foundPathAtTmp}")
+        } else {
+            logger.stepInfo('PRJob @tmp directory not found')
+        }
 
-        if (prJobExists) {
+        if (foundPath) {
             echo 'PRJob directory exists. Deleting...'
             dir(foundPath) {
                 deleteDir()
             }
         }
-        if (prJobExistsAtTmp) {
+        if (foundPathAtTmp) {
             echo 'PRJob @tmp directory exists. Deleting...'
-            dir("${foundPath}@tmp") {
+            dir(foundPathAtTmp) {
                 deleteDir()
             }
         }
