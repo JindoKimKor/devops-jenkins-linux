@@ -12,7 +12,7 @@ class SSHShellLibrary {
             ssh -i ${sshKey} ${dlxWebHostUrl} rm -r -f /var/www/html/${remoteProjectFolderName}/PR-Builds/${ticketNumber}
             """,
             label: 'Clean merged PR branch from host server',
-            return: true
+            returnStdout: true
         ]
     }
 
@@ -93,6 +93,19 @@ class SSHShellLibrary {
             """,
             label: 'Update build URL for econestoga dlx server by call shell script',
             returnStatus: true
+        ]
+    }
+
+    static final Closure CheckSSHConnectivity = {
+        String sshKey,
+        String dlxWebHostUrl ->
+        [
+            script: """
+            ssh -q -o BatchMode=yes -o ConnectTimeout=20 \\
+            -i ${sshKey} ${dlxWebHostUrl} exit 2>&1
+            """,
+            label: 'Check SSH connectivity',
+            returnStdout: true
         ]
     }
 
