@@ -39,6 +39,7 @@ def call() {
 
         if (env.x_event_key == 'repo:push') {
             logger.stepStart('Configure Jenkins environment variables for repo:push event trigger')
+
             env.PR_BRANCH = env.FULL_REQUEST_BODY_push_changes_0_new_name
             logger.stepInfo("PR_BRANCH: ${env.PR_BRANCH}")
 
@@ -50,9 +51,11 @@ def call() {
             }
             logger.stepSuccess("PR_STATE: ${env.PR_STATE}")
         } else {
-            env.PR_COMMIT = shellScriptHelper(
-                GitLibrary.GetRemoteBranchHash, [env.PR_BRANCH]
-            )
+            dir(env.PROJECT_DIR) {
+                env.PR_COMMIT = shellScriptHelper(
+                    GitLibrary.GetRemoteBranchHash, [env.PR_BRANCH]
+                )
+            }
             logger.stepInfo("PR_COMMIT: ${env.PR_COMMIT}")
         }
 
