@@ -34,7 +34,7 @@ def call() {
 
         logger.stepsGroupEnd('Deploy Build to DLX Webhost')
 
-        if (DLX_PROJECT_LIST.contains(PR_REPO_NAME)) {
+        //if (DLX_PROJECT_LIST.contains(PR_REPO_NAME)) {
             logger.stepsGroupStart('Deploy Build to DLX Econestoga Server')
             echo "List of DLX Repositories: ${DLX_PROJECT_LIST}"
 
@@ -65,7 +65,7 @@ def call() {
                 [env.FOLDER_NAME, env.SSH_KEY, env.DLX_ECONESTOGA_URL]
             )
             logger.stepsGroupEnd('Deploy Build to DLX Econestoga Server')
-        }
+        //}
 
         logger.stageEnd(env.STAGE_NAME)
     }
