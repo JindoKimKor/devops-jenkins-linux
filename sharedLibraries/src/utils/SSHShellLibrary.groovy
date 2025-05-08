@@ -101,7 +101,10 @@ class SSHShellLibrary {
         String dlxWebHostUrl ->
         [
             script: """
-            ssh -q -o BatchMode=yes -o ConnectTimeout=20 \\
+            ssh -q \\
+            -o BatchMode=yes \\
+            -o ConnectTimeout=20 \\
+            -o ConnectionAttempts=2 \\
             -i ${sshKey} ${dlxWebHostUrl} exit 2>&1
             """,
             label: 'Check SSH connectivity',
