@@ -92,7 +92,7 @@ pipeline {
             when {
                 expression {
                     fileExists("${env.REPORT_DIR}/test_results/EditMode-results.xml") &&
-                    fileExists("${env.REPORT_DIR}//test_results/PlayMode-results.xml")
+                    fileExists("${env.REPORT_DIR}/test_results/PlayMode-results.xml")
                 }
             }
             steps {
