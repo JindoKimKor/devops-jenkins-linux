@@ -1,6 +1,3 @@
-import java.io.PrintWriter
-import java.io.StringWriter
-
 void stageStart(String stageName) {
     echo "===== STAGE Starting: [ ${stageName} ] ====="
 }
