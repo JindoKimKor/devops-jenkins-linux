@@ -46,6 +46,14 @@ class GitLibrary {
         ]
     }
 
+    static final Closure GetRemoteBranchHash = { String branchName ->
+        [
+            script: "git rev-parse origin/${branchName}",
+            label: "Get remote branch '${branchName}' hash from origin",
+            returnStdout: true
+        ]
+    }
+
     static final Closure CloneRepository = { String gitUrl, String projectDir ->
         [
             script: "git clone ${gitUrl} ${projectDir}",
@@ -197,8 +205,8 @@ class GitLibrary {
     }
 
     /**
-     * Purpose: Prepare 'sh' step arguments to verify if the current HEAD incorporates all history from 
-     * the specified remote branch (origin/<remoteBranchName>), effectively checking if HEAD 
+     * Purpose: Prepare 'sh' step arguments to verify if the current HEAD incorporates all history from
+     * the specified remote branch (origin/<remoteBranchName>), effectively checking if HEAD
      * is 'up-to-date' relative to that remote branch.
      * Action:  Check if a remote branch is an ancestor of the current HEAD.
      * Returns: Exit status (0 means the remote branch IS an ancestor of HEAD).
@@ -255,4 +263,5 @@ class GitLibrary {
             returnStatus: true
         ]
     }
+
 }

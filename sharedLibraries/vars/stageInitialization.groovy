@@ -47,6 +47,9 @@ def call() {
                 env.PR_STATE = 'OPEN'
             }
             logger.stepSuccess("PR_STATE: ${env.PR_STATE}")
+        } else {
+            env.PR_COMMIT = shellScriptHelper(GitLibrary.GetRemoteBranchHash(env.PR_BRANCH))
+            logger.stepInfo("PR_COMMIT: ${env.PR_COMMIT}")
         }
 
         assignReportPath()
