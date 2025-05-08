@@ -35,11 +35,13 @@ def call() {
 
         logger.stepStart('Cleaning up dlx-webhost directory')
         try {
-            String output = sh("""
-            script: -q -o BatchMode=yes -o ConnectTimeout=20 \\
-            -i ${env.SSH_KEY} ${env.DLX_WEB_HOST_URL} exit 2>&1
-            """,
-            returnStdout: true
+            String output = sh(
+                script: """
+                ssh -q -o BatchMode=yes -o ConnectTimeout=20 \\
+                -i ${env.SSH_KEY} ${env.DLX_WEB_HOST_URL} exit 2>&1
+                """,
+                returnStdout: true,
+                label: 'Check SSH connectivity'
             )
             logger.stepInfo("Output: ${output.stripIndent()}")
         } catch (Exception e) {
