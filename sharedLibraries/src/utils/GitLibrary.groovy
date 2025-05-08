@@ -149,11 +149,11 @@ class GitLibrary {
      */
     static final Closure GetOriginDefaultBranch = {
         [
-            script: """
+            script: '''
             git remote show origin | \\
             grep 'HEAD branch' | \\
             awk '{print $NF}'
-            """.stripIndent().trim(),
+            '''.stripIndent().trim(),
             label: "Get default branch name for 'origin' remote",
             returnStdout: true
         ]
