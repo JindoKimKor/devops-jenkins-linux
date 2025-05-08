@@ -45,7 +45,9 @@ class ShellLibrary {
         String workingDir,
         String prBranch ->
         [
-            script: "find ${workingDir} -type d -path '*/PRJob/${prBranch}'",
+            script: """
+            find ${workingDir} -type d -path '*/PRJob/${prBranch}'
+            """.stripIndent().trim(),
             label: "Search for 'PRJob/${prBranch}' directory in '${workingDir}'",
             returnStdout: true
         ]
@@ -58,7 +60,9 @@ class ShellLibrary {
         String workingDir,
         String projectType ->
         [
-            script: "/usr/bin/find \"${workingDir}\" -type d -name ${projectType}",
+            script: """
+            /usr/bin/find \"${workingDir}\" -type d -name ${projectType}
+            """.stripIndent().trim(),
             label: "Search for '${projectType}' directory in '${workingDir}'",
             returnStatus: true
         ]
@@ -79,12 +83,13 @@ class ShellLibrary {
         String description ->
         [
             returnStatus: true,
-            script: """npm-groovy-lint \\
-                    --failon error \\
-                    --no-parse \\
-                    --output ${lintReportFile} \\
-                    --config ${lintConfigFile} \\
-                    ${targetDir}""".stripIndent(),
+            script: """
+            npm-groovy-lint \\
+            --failon error \\
+            --no-parse \\
+            --output ${lintReportFile} \\
+            --config ${lintConfigFile} \\
+            ${targetDir}""".stripIndent().trim(),
             label: "${description}"
         ]
     }
@@ -93,7 +98,9 @@ class ShellLibrary {
         String workspace,
         String projectDir ->
         [
-            script: "python '${workspace}/python/get_unity_version.py' '${projectDir}' executable-path",
+            script: """
+            python '${workspace}/python/get_unity_version.py' '${projectDir}' executable-path
+            """.stripIndent().trim(),
             returnStdout: true,
             label: 'Get Unity executable path'
         ]
@@ -102,7 +109,9 @@ class ShellLibrary {
     static final Closure CreateLintingResultsDir = {
         String workingDir ->
         [
-            script: "mkdir -p '${workingDir}/linting_results'",
+            script: """
+            mkdir -p '${workingDir}/linting_results'
+            """.stripIndent().trim(),
             label: 'Create linting results directory',
             returnStatus: true
         ]
@@ -112,8 +121,8 @@ class ShellLibrary {
         String projectDir ->
         [
             script: """
-                    mkdir -p '${projectDir}/Assets/Editor'
-                    cp Builder.cs '${projectDir}/Assets/Editor'
+            mkdir -p '${projectDir}/Assets/Editor'
+            cp Builder.cs '${projectDir}/Assets/Editor'
             """.stripIndent().trim(),
             label: 'Copy WebGL Builder to project directory',
             returnStatus: true
@@ -124,7 +133,9 @@ class ShellLibrary {
         String workingDir,
         String projectDir ->
         [
-            script: "cp -f '${workingDir}/Bash/.editorconfig' '${projectDir}'",
+            script: """
+            cp -f '${workingDir}/Bash/.editorconfig' '${projectDir}'
+            """.stripIndent().trim(),
             label: 'Copy .editorconfig to project directory',
             returnStatus: true
         ]
@@ -136,9 +147,9 @@ class ShellLibrary {
         String reportDir ->
         [
             script: """
-                    sh '${workingDir}/Bash/Linting.bash' \\
-                    '${projectDir}' \\
-                    '${reportDir}/linting_results'
+            sh '${workingDir}/Bash/Linting.bash' \\
+            '${projectDir}' \\
+            '${reportDir}/linting_results'
             """.stripIndent().trim(),
             returnStatus: true,
             label: 'Lint Unity project'
@@ -153,11 +164,11 @@ class ShellLibrary {
         String commit ->
         [
             script: """
-                    python '${workingDir}/python/linting_error_report.py' \\
-                    '${reportDir}/linting_results/format-report.json' \\
-                    ${commit} \\
-                    ${status} \\
-                    '${projectDir}'
+            python '${workingDir}/python/linting_error_report.py' \\
+            '${reportDir}/linting_results/format-report.json' \\
+            ${commit} \\
+            ${status} \\
+            '${projectDir}'
             """.stripIndent().trim(),
             returnStdout: true,
             label: 'Execute Python status report'
@@ -171,10 +182,10 @@ class ShellLibrary {
         String debugMode ->
         [
             script: """
-                    python '${workspace}/python/create_bitbucket_webgl_build_report.py' \\
-                    '${commit}' \\
-                    '${logPath}' \\
-                    '${debugMode}'
+            python '${workspace}/python/create_bitbucket_webgl_build_report.py' \\
+            '${commit}' \\
+            '${logPath}' \\
+            '${debugMode}'
             """.stripIndent().trim(),
             returnStatus: true,
             label: 'Create Bitbucket build report'
@@ -186,7 +197,11 @@ class ShellLibrary {
         String commitHash,
         String reportDir ->
         [
-            script: "python \'${workspace}/python/create_bitbucket_test_report.py\' \'${commitHash}\' \'${reportDir}\'",
+            script: """
+            python '${workspace}/python/create_bitbucket_test_report.py' \
+            '${commitHash}' \
+            '${reportDir}'
+            """.stripIndent().trim(),
             returnStatus: true,
             label: 'Create Bitbucket test report'
         ]

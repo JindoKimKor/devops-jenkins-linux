@@ -149,11 +149,11 @@ class GitLibrary {
      */
     static final Closure GetOriginDefaultBranch = {
         [
-            script: '''\
-                git remote show origin | \
-                grep 'HEAD branch' | \
-                awk '{print $NF}'
-            '''.stripIndent().trim(),
+            script: """
+            git remote show origin | \\
+            grep 'HEAD branch' | \\
+            awk '{print $NF}'
+            """.stripIndent().trim(),
             label: "Get default branch name for 'origin' remote",
             returnStdout: true
         ]
@@ -179,9 +179,9 @@ class GitLibrary {
      */
     static final Closure CheckBranchExists = { String targetBranch ->
         [
-            script: """\
-                git show-ref --verify --quiet refs/heads/${targetBranch} || \
-                git show-ref --verify --quiet refs/remotes/origin/${targetBranch}
+            script: """
+            git show-ref --verify --quiet refs/heads/${targetBranch} || \\
+            git show-ref --verify --quiet refs/remotes/origin/${targetBranch}
             """.stripIndent().trim(),
             label: "Check if branch '${targetBranch}' exists locally or on origin",
             returnStatus: true
@@ -198,7 +198,9 @@ class GitLibrary {
      */
     static final Closure CheckUpToDateWithRemote = { String branchName ->
         [
-            script: "git fetch origin ${branchName} && [ \$(git rev-parse HEAD) = \$(git rev-parse origin/${branchName}) ]",
+            script: """
+            git fetch origin ${branchName} && [ \$(git rev-parse HEAD) = \$(git rev-parse origin/${branchName}) ]
+            """.stripIndent().trim(),
             label: "Verify local HEAD commit matches origin/${branchName}",
             returnStatus: true
         ]
@@ -213,7 +215,9 @@ class GitLibrary {
      */
     static final Closure CheckIsRemoteBranchAncestor = { String remoteBranchName ->
         [
-            script: "git merge-base --is-ancestor origin/${remoteBranchName} @",
+            script: """
+            git merge-base --is-ancestor origin/${remoteBranchName} @
+            """.stripIndent().trim(),
             label: "Check if remote branch 'origin/${remoteBranchName}' is ancestor of current HEAD",
             returnStatus: true
         ]
@@ -244,7 +248,10 @@ class GitLibrary {
     */
     static final Closure LfsListUntrackedFiles = {
         [
-            script: '''git lfs ls-files | awk '$2 == "-" {print $3}' ''',
+            script: '''
+            git lfs ls-files | \\
+            awk '$2 == "-" {print $3}'
+            '''.stripIndent().trim(),
             label: 'List untracked Git LFS files',
             returnStdout: true
         ]
@@ -258,7 +265,9 @@ class GitLibrary {
     */
     static final Closure LfsFetchAndCheckout = {
         [
-            script: '''git lfs fetch && git lfs checkout''',
+            script: '''
+            git lfs fetch && git lfs checkout
+            '''.stripIndent().trim(),
             label: 'Fetch and checkout Git LFS content',
             returnStatus: true
         ]
