@@ -1,8 +1,7 @@
 @Library('global-trusted-shared-library@Refactor-with-TDD') _
 
 import resource.Status
-import utils.ShellLibrary
-import service.unity.BuildProjectService
+import utils.GitLibrary
 
 pipeline {
     agent any
@@ -111,10 +110,14 @@ pipeline {
     post {
         always {
             script {
-                echo 'Returning to the main branch...'
                 currentBuild.description = "${env.PR_BRANCH}"
-                def generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
-                generalUtil.checkoutBranch(env.PROJECT_DIR, env.DESTINATION_BRANCH)
+                dir(env.PROJECT_DIR) {
+                    shellScriptHelper(GitLibrary.ShowCurrentBranch)
+                    shellScriptHelper(GitLibrary.ResetHardHead)
+                    shellScriptHelper(GitLibrary.CleanUntracked)
+                    shellScriptHelper(GitLibrary.CheckoutBranch, [env.DESTINATION_BRANCH])
+                    shellScriptHelper(GitLibrary.ShowCurrentBranch)
+                }
             }
         }
         success {

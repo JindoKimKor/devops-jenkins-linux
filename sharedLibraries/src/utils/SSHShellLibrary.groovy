@@ -55,4 +55,45 @@ class SSHShellLibrary {
             returnStatus: true
         ]
     }
+
+    static final Closure CreateDirectoryAndSetPermissionForEconestogaDlxServer = {
+        String remoteProjectFolderName,
+        String sshKey,
+        String dlxEconestogaUrl ->
+        [
+            script: """
+            ssh -i ${sshKey} ${dlxEconestogaUrl} sudo mkdir -p /var/www/html/${remoteProjectFolderName} && sudo chown vconadmin:vconadmin /var/www/html/${remoteProjectFolderName}
+            """,
+            label: 'Create directory and set permission for econestoga dlx server',
+            returnStatus: true
+        ]
+    }
+
+    static final Closure CopyBuildToEconestogaDlxServer = {
+        String remoteProjectFolderName,
+        String sshKey,
+        String dlxEconestogaUrl,
+        String projectDir ->
+        [
+            script: """
+            scp -i ${sshKey} -rp ${projectDir}/Builds/* "\"${dlxEconestogaUrl}:/var/www/html/${remoteProjectFolderName}\""
+            """,
+            label: 'Secured copy all WebGL components to the econestoga dlx server',
+            returnStatus: true
+        ]
+    }
+
+    static final Closure UpdateBuildURLForEconestogaDlxServer = {
+        String remoteProjectFolderName,
+        String sshKey,
+        String dlxEconestogaUrl ->
+        [
+            script: """
+            ssh -i ${sshKey} ${dlxEconestogaUrl} 'bash ~/ShellScripts/UpdateBuildURL.sh /var/www/html/${remoteProjectFolderName}'
+            """,
+            label: 'Update build URL for econestoga dlx server by call shell script',
+            returnStatus: true
+        ]
+    }
+
 }
