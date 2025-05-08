@@ -43,7 +43,7 @@ def call() {
                 logger.stepInfo('SSH connectivity check passed')
             }
         } catch (Exception e) {
-            logger.stepError("Failed to clean up dlx-webhost directory: ${e.message}", e)
+            logger.stepError("Failed to connect to dlx-webhost server: ${e.message}", e)
         }
 
         shellScriptHelper(

@@ -55,9 +55,7 @@ pipeline {
     stages {
         stage('Stage Initialization') {
             steps {
-                script {
-                    stageInitialization()
-                }
+                stageInitialization()
             }
         }
 
