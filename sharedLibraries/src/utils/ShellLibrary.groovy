@@ -171,7 +171,7 @@ class ShellLibrary {
         String debugMode ->
         [
             script: """
-                    python '${workspace}/python/create_bitbucket_build_report.py' \\
+                    python '${workspace}/python/create_bitbucket_webgl_build_report.py' \\
                     '${commit}' \\
                     '${logPath}' \\
                     '${debugMode}'
