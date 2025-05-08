@@ -7,8 +7,7 @@ def call() {
 
         int createLintingResultsDirExitCode = shellScriptHelper(
             ShellLibrary.CreateLintingResultsDir,
-            [
-                "${env.REPORT_DIR}"])
+            ["${env.REPORT_DIR}"])
         if (createLintingResultsDirExitCode != 0) {
             logger.stepError(
                 "Failed to create linting results directory with exit code: ${createLintingResultsDirExitCode}")
@@ -16,9 +15,7 @@ def call() {
 
         int copyLintConfigExitCode = shellScriptHelper(
             ShellLibrary.CopyLintConfig,
-            [
-                "${env.WORKSPACE}",
-                "${env.PROJECT_DIR}"])
+            ["${env.WORKSPACE}", "${env.PROJECT_DIR}"])
         if (copyLintConfigExitCode != 0) {
             logger.stepError(
                 "Failed to copy lint config with exit code: ${copyLintConfigExitCode}")
@@ -26,20 +23,25 @@ def call() {
 
         int lintUnityExitCode = shellScriptHelper(
             ShellLibrary.LintUnity,
-            [
-                "${env.WORKSPACE}",
-                "${env.PROJECT_DIR}",
-                "${env.REPORT_DIR}"])
-        if (lintUnityExitCode != 0) {
-            shellScriptHelper(
+            ["${env.WORKSPACE}", "${env.PROJECT_DIR}", "${env.REPORT_DIR}"])
+        if (lintUnityExitCode == 2) {
+            String pythonStatusReport = shellScriptHelper(
                 ShellLibrary.ExecutePythonStatusReport,
                 [
                     "${env.WORKSPACE}",
                     "${env.PROJECT_DIR}",
                     "${env.REPORT_DIR}",
                     'Fail',
-                    "${env.PR_COMMIT}"])
-        } else {
+                    "${env.PR_COMMIT}"
+                ])
+            catchError(
+                buildResult: Status.BUILD_STATUS.SUCCESS,
+                stageResult: Status.STAGE_STATUS.UNSTABLE) {
+                logger.stepError(
+                    """Failed to lint Unity with exit code: ${lintUnityExitCode}
+                    ${pythonStatusReport}""".stripIndent().trim())
+            }
+        } else if (lintUnityExitCode == 0) {
             shellScriptHelper(
                 ShellLibrary.ExecutePythonStatusReport,
                 [
@@ -47,7 +49,15 @@ def call() {
                     "${env.PROJECT_DIR}",
                     "${env.REPORT_DIR}",
                     'Pass',
-                    "${env.PR_COMMIT}"])
+                    "${env.PR_COMMIT}"
+                ])
+        } else {
+            catchError(
+                buildResult: Status.BUILD_STATUS.SUCCESS,
+                stageResult: Status.STAGE_STATUS.UNSTABLE) {
+                logger.stepWarning(
+                    "Failed to lint Unity with exit code: ${lintUnityExitCode}")
+            }
         }
         logger.stageEnd(env.STAGE_NAME)
     }

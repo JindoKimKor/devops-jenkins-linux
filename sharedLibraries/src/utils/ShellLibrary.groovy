@@ -141,7 +141,7 @@ class ShellLibrary {
                     ${status} \\
                     '${projectDir}'
             """.stripIndent().trim(),
-            returnStatus: true,
+            returnStdout: true,
             label: 'Execute Python status report'
         ]
     }
