@@ -35,7 +35,7 @@ def call() {
                     "${env.PR_COMMIT}"
                 ])
             catchError(
-                buildResult: Status.BUILD_STATUS.SUCCESS,
+                buildResult: null,
                 stageResult: Status.STAGE_STATUS.UNSTABLE,
                 message: "Failed to lint Unity with exit code: ${lintUnityExitCode}") {
                 logger.stepError(
@@ -54,9 +54,10 @@ def call() {
                 ])
         } else {
             catchError(
-                buildResult: Status.BUILD_STATUS.SUCCESS,
-                stageResult: Status.STAGE_STATUS.FAILURE) {
-                logger.stepWarning(
+                buildResult: null,
+                stageResult: Status.STAGE_STATUS.FAILURE,
+                message: "Failed to lint Unity with exit code: ${lintUnityExitCode}") {
+                logger.stepError(
                     "Failed to lint Unity with exit code: ${lintUnityExitCode}")
             }
         }
