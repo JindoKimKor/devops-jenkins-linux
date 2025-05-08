@@ -45,8 +45,7 @@ def sendTestReports() {
             "${env.REPORT_DIR}/coverage_results/Report",
             'CodeCoverage'
         )
-        def unityUtil = load("${env.WORKSPACE}/groovy/unityHelper.groovy")
-        unityUtil.sendTestReport(env.WORKSPACE, env.REPORT_DIR, env.PR_COMMIT)
+        shellScriptHelper(ShellLibrary.CreateBitbucketTestReport, [env.WORKSPACE, env.PR_COMMIT, env.REPORT_DIR])
     }
 }
 

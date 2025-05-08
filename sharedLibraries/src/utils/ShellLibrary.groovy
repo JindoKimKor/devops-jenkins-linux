@@ -181,4 +181,15 @@ class ShellLibrary {
         ]
     }
 
+    static final Closure CreateBitbucketTestReport = {
+        String workspace,
+        String commitHash,
+        String reportDir ->
+        [
+            script: "python \'${workspace}/python/create_bitbucket_test_report.py\' \'${commitHash}\' \'${reportDir}\'",
+            returnStatus: true,
+            label: 'Create Bitbucket test report'
+        ]
+    }
+
 }
