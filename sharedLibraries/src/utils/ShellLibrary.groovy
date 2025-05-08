@@ -41,7 +41,9 @@ class ShellLibrary {
         ]
     }
 
-    static final Closure FindPRJobDirectory = { String workingDir, String prBranch ->
+    static final Closure FindPRJobDirectory = {
+        String workingDir,
+        String prBranch ->
         [
             script: "find ${workingDir} -type d -path '*/PRJob/${prBranch}'",
             label: "Search for 'PRJob/${prBranch}' directory in '${workingDir}'",
@@ -52,7 +54,9 @@ class ShellLibrary {
     /**
      * This ShellScript will be deprecated in the future, because of the Jenkins 'fileExists' function
      */
-    static final Closure FindProjectDirectory = { String workingDir, String projectType ->
+    static final Closure FindProjectDirectory = {
+        String workingDir,
+        String projectType ->
         [
             script: "/usr/bin/find \"${workingDir}\" -type d -name ${projectType}",
             label: "Search for '${projectType}' directory in '${workingDir}'",
@@ -85,7 +89,9 @@ class ShellLibrary {
         ]
     }
 
-    static final Closure GetUnityExecutable = { String workspace, String projectDir ->
+    static final Closure GetUnityExecutable = {
+        String workspace,
+        String projectDir ->
         [
             script: "python '${workspace}/python/get_unity_version.py' '${projectDir}' executable-path",
             returnStdout: true,
@@ -93,7 +99,8 @@ class ShellLibrary {
         ]
     }
 
-    static final Closure CreateLintingResultsDir = { String workingDir ->
+    static final Closure CreateLintingResultsDir = {
+        String workingDir ->
         [
             script: "mkdir -p '${workingDir}/linting_results'",
             label: 'Create linting results directory',
@@ -101,7 +108,8 @@ class ShellLibrary {
         ]
     }
 
-    static final Closure CopyWebGLBuilder = { String projectDir ->
+    static final Closure CopyWebGLBuilder = {
+        String projectDir ->
         [
             script: """
                     mkdir -p '${projectDir}/Assets/Editor'
@@ -112,7 +120,9 @@ class ShellLibrary {
         ]
     }
 
-    static final Closure CopyLintConfig = { String workingDir, String projectDir ->
+    static final Closure CopyLintConfig = {
+        String workingDir,
+        String projectDir ->
         [
             script: "cp -f '${workingDir}/Bash/.editorconfig' '${projectDir}'",
             label: 'Copy .editorconfig to project directory',
@@ -120,7 +130,10 @@ class ShellLibrary {
         ]
     }
 
-    static final Closure LintUnity = { String workingDir, String projectDir, String reportDir ->
+    static final Closure LintUnity = {
+        String workingDir,
+        String projectDir,
+        String reportDir ->
         [
             script: """
                     sh '${workingDir}/Bash/Linting.bash' \\
@@ -132,7 +145,12 @@ class ShellLibrary {
         ]
     }
 
-    static final Closure ExecutePythonStatusReport = { String workingDir, String projectDir, String reportDir, String status, String commit ->
+    static final Closure ExecutePythonStatusReport = {
+        String workingDir,
+        String projectDir,
+        String reportDir,
+        String status,
+        String commit ->
         [
             script: """
                     python '${workingDir}/python/linting_error_report.py' \\
@@ -146,7 +164,11 @@ class ShellLibrary {
         ]
     }
 
-    static final Closure CreateBitbucketBuildReport = { String workspace, String commit, String logPath, String debugMode ->
+    static final Closure CreateBitbucketBuildReport = {
+        String workspace,
+        String commit,
+        String logPath,
+        String debugMode ->
         [
             script: """
                     python '${workspace}/python/create_bitbucket_build_report.py' \\
