@@ -106,7 +106,7 @@ class SSHShellLibrary {
             -o ConnectTimeout=20 \\
             -o ConnectionAttempts=2 \\
             -i ${sshKey} ${dlxWebHostUrl} exit 2>&1
-            """,
+            """.stripIndent(),
             label: 'Check SSH connectivity',
             returnStdout: true
         ]
