@@ -71,8 +71,7 @@ private String executeReturnStdout(Map shMap) {
             """
             Script: ${shMap.script}
             Label: ${shMap.label}
-            Script output:
-            ${output}
+            ReturnStdout: ${output}
             """.stripIndent()
         )
     }
