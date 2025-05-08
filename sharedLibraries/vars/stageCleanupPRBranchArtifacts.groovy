@@ -34,6 +34,18 @@ def call() {
         }
 
         logger.stepStart('Cleaning up dlx-webhost directory')
+        try {
+            String output = sh("""
+            script: -q -o BatchMode=yes -o ConnectTimeout=20 \\
+            -i ${env.SSH_KEY} ${env.DLX_WEB_HOST_URL} exit 2>&1
+            """,
+            returnStdout: true
+            )
+            logger.stepInfo("Output: ${output.stripIndent()}")
+        } catch (Exception e) {
+            logger.stepError("Failed to clean up dlx-webhost directory: ${e.message}", e)
+        }
+
         shellScriptHelper(
             SSHShellLibrary.CleanMergedPRBranchFromHostServer,
             [env.FOLDER_NAME, env.TICKET_NUMBER, env.SSH_KEY, env.DLX_WEB_HOST_URL]
