@@ -35,7 +35,7 @@ def call() {
 
         logger.stepStart('Cleaning up dlx-webhost directory')
         shellScriptHelper(
-            SSHShellLibrary.CleanMergedBranchFromWebServer,
+            SSHShellLibrary.CleanMergedPRBranchFromHostServer,
             [env.FOLDER_NAME, env.TICKET_NUMBER, env.SSH_KEY, env.DLX_WEB_HOST_URL]
         )
         logger.stageEnd(env.STAGE_NAME)

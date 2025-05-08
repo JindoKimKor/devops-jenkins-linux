@@ -100,11 +100,20 @@ pipeline {
                 echo 'Deploying build to LTI web server...'
 
                 script {
-                    sh "ssh -i ${env.SSH_KEY} ${env.DLX_WEB_HOST_URL} \"sudo mkdir -p /var/www/html/${FOLDER_NAME} \
-                    && sudo chown vconadmin:vconadmin /var/www/html/${FOLDER_NAME}\""
-                    sh "scp -i ${env.SSH_KEY} -rp ${PROJECT_DIR}/Builds/* \"${env.DLX_WEB_HOST_URL}:/var/www/html/${FOLDER_NAME}\""
+                    shellScriptHelper(
+                        SSHShellLibrary.CreateDirectoryAndSetPermission,
+                        [env.FOLDER_NAME, env.SSH_KEY, env.DLX_WEB_HOST_URL]
+                    )
+
+                    shellScriptHelper(
+                        SSHShellLibrary.CopyBuildToHostServer,
+                        [env.FOLDER_NAME, env.SSH_KEY, env.DLX_WEB_HOST_URL, env.PROJECT_DIR]
+                    )
                     //call script to copy that into the deployed server
-                    sh "ssh -i ${env.SSH_KEY} ${env.DLX_WEB_HOST_URL} 'bash ~/ShellScripts/UpdateBuildURL.sh /var/www/html/${FOLDER_NAME}'"
+                    shellScriptHelper(
+                        SSHShellLibrary.UpdateBuildURL,
+                        [env.FOLDER_NAME, env.SSH_KEY, env.DLX_WEB_HOST_URL]
+                    )
                 }
 
                 script {
