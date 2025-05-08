@@ -12,7 +12,7 @@ class SSHShellLibrary {
             ssh -i ${sshKey} ${dlxWebHostUrl} rm -r -f /var/www/html/${remoteProjectFolderName}/PR-Builds/${ticketNumber}
             """,
             label: 'Clean merged PR branch from host server',
-            returnStatus: true
+            return: true
         ]
     }
 
