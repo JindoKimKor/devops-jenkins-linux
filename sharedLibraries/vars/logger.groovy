@@ -18,6 +18,10 @@ void stepStart(String description) {
     echo "➡️ Step Starting: \n[ ${description} ]..."
 }
 
+void stepShellExecutedResult(String description) {
+    echo "💡 Step Shell Executed Result: \n[ ${description} ]"
+}
+
 void stepInfo(String description) {
     echo "💬 Step Info: \n[ ${description} ]"
 }

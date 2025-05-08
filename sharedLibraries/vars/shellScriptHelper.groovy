@@ -46,7 +46,12 @@ private int executeReturnStatus(Map shMap) {
     if (status != 0) {
         logger.stepWarning("Failed with status ${status}: ${shMap.script}")
     } else {
-        logger.stepInfo("Successful Executed: ${shMap.script} (exit code ${status})")
+        logger.stepShellExecutedResult(
+            """
+            Successful Executed: ${shMap.script}
+            Exit code: ${status}
+            """.stripIndent()
+        )
     }
     return status
 }
@@ -62,7 +67,14 @@ private String executeReturnStdout(Map shMap) {
     if (!output) {
         logger.stepWarning("Failed to retrieve valid output (empty/null): ${shMap.script}")
     } else {
-        logger.stepInfo("Got output: \n${output}")
+        logger.stepShellExecutedResult(
+            """
+            Script: ${shMap.script}
+            Label: ${shMap.label}
+            Script output:
+            ${output}
+            """.stripIndent()
+        )
     }
     return output
 }
@@ -70,7 +82,11 @@ private String executeReturnStdout(Map shMap) {
 private void executeReturnVoid(Map shMap) {
     try {
         sh(shMap)
-        logger.stepInfo("Successful Executed: ${shMap.script}")
+        logger.stepShellExecutedResult(
+            """
+            Successful Executed: ${shMap.script}
+            """.stripIndent()
+        )
     } catch (Exception e) {
         logger.stepError("Error during execution: ${shMap.script}", e)
     }
