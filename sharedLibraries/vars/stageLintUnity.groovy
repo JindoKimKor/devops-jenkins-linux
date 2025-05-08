@@ -36,7 +36,8 @@ def call() {
                 ])
             catchError(
                 buildResult: Status.BUILD_STATUS.SUCCESS,
-                stageResult: Status.STAGE_STATUS.UNSTABLE) {
+                stageResult: Status.STAGE_STATUS.UNSTABLE,
+                message: "Failed to lint Unity with exit code: ${lintUnityExitCode}") {
                 logger.stepError(
                     """Failed to lint Unity with exit code: ${lintUnityExitCode}
                     ${pythonStatusReport}""".stripIndent().trim())
@@ -54,7 +55,7 @@ def call() {
         } else {
             catchError(
                 buildResult: Status.BUILD_STATUS.SUCCESS,
-                stageResult: Status.STAGE_STATUS.UNSTABLE) {
+                stageResult: Status.STAGE_STATUS.FAILURE) {
                 logger.stepWarning(
                     "Failed to lint Unity with exit code: ${lintUnityExitCode}")
             }
