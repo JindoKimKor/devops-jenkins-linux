@@ -41,21 +41,26 @@ def call() {
             logger.stepStart('Configure Jenkins environment variables for repo:push event trigger')
             env.PR_BRANCH = env.FULL_REQUEST_BODY_push_changes_0_new_name
             logger.stepInfo("PR_BRANCH: ${env.PR_BRANCH}")
+
             env.PR_COMMIT = env.FULL_REQUEST_BODY_push_changes_0_new_target_hash
             logger.stepInfo("PR_COMMIT: ${env.PR_COMMIT}")
+
             if (env.PR_STATE != 'MERGED') {
                 env.PR_STATE = 'OPEN'
             }
             logger.stepSuccess("PR_STATE: ${env.PR_STATE}")
         } else {
-            env.PR_COMMIT = shellScriptHelper(GitLibrary.GetRemoteBranchHash(env.PR_BRANCH))
+            env.PR_COMMIT = shellScriptHelper(
+                GitLibrary.GetRemoteBranchHash, [env.PR_BRANCH]
+            )
             logger.stepInfo("PR_COMMIT: ${env.PR_COMMIT}")
         }
 
         assignReportPath()
 
         dir(env.PROJECT_DIR) {
-            String defaultBranch = shellScriptHelper(GitLibrary.GetOriginDefaultBranch)
+            String defaultBranch = shellScriptHelper(
+                GitLibrary.GetOriginDefaultBranch)
             env.DESTINATION_BRANCH = defaultBranch
             logger.stepInfo("Default branch: ${defaultBranch}")
         }
@@ -80,7 +85,10 @@ def call() {
         logger.stepsGroupStart(stepsGroupName)
 
         bitbucketApiHelper(
-            bitbucketApiLibrary.createBuildStatusForCommit(Status.COMMIT_STATUS.INPROGRESS, '🏃 In Progress')
+            bitbucketApiLibrary.createBuildStatusForCommit(
+                Status.COMMIT_STATUS.INPROGRESS,
+                '🏃 In Progress'
+            )
         )
 
         logger.stepsGroupEnd(stepsGroupName)
