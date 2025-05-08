@@ -37,6 +37,7 @@ def call() {
 
         logger.stepInfo("X-Event-Key: ${env.x_event_key}")
 
+        // Set up environment variables for repo:push event trigger
         if (env.x_event_key == 'repo:push') {
             logger.stepStart('Configure Jenkins environment variables for repo:push event trigger')
 
@@ -49,35 +50,35 @@ def call() {
             if (env.PR_STATE != 'MERGED') {
                 env.PR_STATE = 'OPEN'
             }
-            logger.stepSuccess("PR_STATE: ${env.PR_STATE}")
+            logger.stepInfo("PR_STATE: ${env.PR_STATE}")
         } else {
             dir(env.PROJECT_DIR) {
                 env.PR_COMMIT = shellScriptHelper(
                     GitLibrary.GetRemoteBranchHash, [env.PR_BRANCH]
                 )
             }
-            logger.stepInfo("PR_COMMIT: ${env.PR_COMMIT}")
         }
 
+        // Set up environment variables for report path
         assignReportPath()
 
+        // Set up environment variables for destination(default) branch
         dir(env.PROJECT_DIR) {
             String defaultBranch = shellScriptHelper(
                 GitLibrary.GetOriginDefaultBranch)
             env.DESTINATION_BRANCH = defaultBranch
-            logger.stepInfo("Default branch: ${defaultBranch}")
         }
         logger.stepInfo("DESTINATION_BRANCH: ${env.DESTINATION_BRANCH}")
 
         // Extract ticket number from PR branch name (e.g., "ABC-123"), or set to empty string if not found
         logger.stepStart("Extract ticket number from PR branch: ${env.PR_BRANCH}")
         env.TICKET_NUMBER = (env.PR_BRANCH.find(/[A-Za-z]+-[0-9]+/) ?: '')
-        logger.stepSuccess("Extract ticket number: ${env.TICKET_NUMBER}")
+        logger.stepInfo("Extract ticket number: ${env.TICKET_NUMBER}")
 
         // Get the first part of the job name before the first '/' as the folder name
         logger.stepStart("Get folder name: ${env.JOB_NAME}")
         env.FOLDER_NAME = "${env.JOB_NAME}".split('/').first()
-        logger.stepSuccess("Get folder name: ${env.FOLDER_NAME}")
+        logger.stepInfo("Get folder name: ${env.FOLDER_NAME}")
 
         shellScriptHelper(GitLibrary.FetchOrigin)
 
