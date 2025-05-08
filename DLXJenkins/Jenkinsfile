@@ -104,6 +104,11 @@ pipeline {
                 stageUnityExecution('Webgl')
             }
         }
+        stage('Send Build Results') {
+            steps {
+                stageSendBuildResults()
+            }
+        }
     }
 
     // When the pipeline finishes, sends the build status to Bitbucket.
