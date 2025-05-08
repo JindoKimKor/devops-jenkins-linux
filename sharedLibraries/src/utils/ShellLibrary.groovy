@@ -84,7 +84,7 @@ class ShellLibrary {
                     --no-parse \\
                     --output ${lintReportFile} \\
                     --config ${lintConfigFile} \\
-                    ${targetDir}""",
+                    ${targetDir}""".stripIndent(),
             label: "${description}"
         ]
     }

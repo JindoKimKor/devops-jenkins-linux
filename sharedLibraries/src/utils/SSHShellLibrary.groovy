@@ -10,7 +10,7 @@ class SSHShellLibrary {
         [
             script: """
             ssh -i ${sshKey} ${dlxWebHostUrl} rm -r -f /var/www/html/${remoteProjectFolderName}/PR-Builds/${ticketNumber}
-            """,
+            """.stripIndent(),
             label: 'Clean merged PR branch from host server',
             returnStdout: true
         ]
@@ -23,7 +23,7 @@ class SSHShellLibrary {
         [
             script: """
             ssh -i ${sshKey} ${dlxWebHostUrl} sudo mkdir -p /var/www/html/${remoteProjectFolderName} && sudo chown vconadmin:vconadmin /var/www/html/${remoteProjectFolderName}
-            """,
+            """.stripIndent(),
             label: 'Create directory and set permission',
             returnStatus: true
         ]
@@ -37,7 +37,7 @@ class SSHShellLibrary {
         [
             script: """
             scp -i ${sshKey} -rp ${projectDir}/Builds/* \"${dlxWebHostUrl}:/var/www/html/${remoteProjectFolderName}\"
-            """,
+            """.stripIndent(),
             label: 'Copy build to host server',
             returnStatus: true
         ]
@@ -50,7 +50,7 @@ class SSHShellLibrary {
         [
             script: """
             ssh -i ${sshKey} ${dlxWebHostUrl} 'bash ~/ShellScripts/UpdateBuildURL.sh /var/www/html/${remoteProjectFolderName}'
-            """,
+            """.stripIndent(),
             label: 'Update build URL',
             returnStatus: true
         ]
@@ -63,7 +63,7 @@ class SSHShellLibrary {
         [
             script: """
             ssh -i ${sshKey} ${dlxEconestogaUrl} sudo mkdir -p /var/www/html/${remoteProjectFolderName} && sudo chown vconadmin:vconadmin /var/www/html/${remoteProjectFolderName}
-            """,
+            """.stripIndent(),
             label: 'Create directory and set permission for econestoga dlx server',
             returnStatus: true
         ]
@@ -77,7 +77,7 @@ class SSHShellLibrary {
         [
             script: """
             scp -i ${sshKey} -rp ${projectDir}/Builds/* "\"${dlxEconestogaUrl}:/var/www/html/${remoteProjectFolderName}\""
-            """,
+            """.stripIndent(),
             label: 'Secured copy all WebGL components to the econestoga dlx server',
             returnStatus: true
         ]
@@ -90,7 +90,7 @@ class SSHShellLibrary {
         [
             script: """
             ssh -i ${sshKey} ${dlxEconestogaUrl} 'bash ~/ShellScripts/UpdateBuildURL.sh /var/www/html/${remoteProjectFolderName}'
-            """,
+            """.stripIndent(),
             label: 'Update build URL for econestoga dlx server by call shell script',
             returnStatus: true
         ]
