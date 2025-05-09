@@ -1,4 +1,4 @@
-def generalUtil
+gidef generalUtil
 def unityUtil
 def mainBranches = ['main', 'master']
 def sharedLib // Use this variable to store the shared library, work as import statement
