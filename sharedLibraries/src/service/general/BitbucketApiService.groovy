@@ -11,6 +11,9 @@ import org.apache.http.util.EntityUtils
 import java.nio.charset.StandardCharsets
 import org.apache.http.ConnectionClosedException
 import java.io.IOException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
+import javax.net.ssl.SSLHandshakeException
 
 class BitbucketApiService {
 
@@ -68,6 +71,14 @@ class BitbucketApiService {
                 }
             }
             result = [statusCode: statusCode, body: responseBody]
+        } catch (UnknownHostException uhe) {
+            logger.stepError("${serviceName}: Unable to resolve host - check DNS or URL", uhe)
+        } catch (ConnectException ce) {
+            logger.stepError("${serviceName}: Failed to establish TCP connection", ce)
+        } catch (SocketTimeoutException ste) {
+            logger.stepError("${serviceName}: Connection timed out - possible network issue", ste)
+        } catch (SSLHandshakeException sslEx) {
+            logger.stepError("${serviceName}: TLS Handshake failed - possible certificate error", sslEx)
         } catch (ConnectionClosedException cce) {
             // Catch the exception if it happens *outside* body reading (e.g., before getting status, unlikely here)
             // Or if the specific catch block inside didn't handle it as intended.
@@ -77,6 +88,8 @@ class BitbucketApiService {
             } else {
                 logger.stepError("${serviceName}: Connection closed prematurely during request execution", cce)
             }
+        } catch (IOException ioe) {
+            logger.stepError("${serviceName}: I/O error occurred", ioe)
         } catch (Exception e) {
             logger.stepError("${serviceName}: Exception occurred during API request", e)
         } finally {
