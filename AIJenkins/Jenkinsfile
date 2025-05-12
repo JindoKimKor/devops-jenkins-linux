@@ -1,0 +1,167 @@
+@Library('global-trusted-shared-library@Refactor-with-TDD') _
+
+import resource.Status
+import utils.ShellLibrary
+
+pipeline {
+    agent any
+
+    tools {
+        // Use the configured Groovy tool and JDK 21
+        groovy 'Groovy'
+        jdk 'JDK 17'
+        gradle 'Gradle'
+    }
+    // - During parameter refactoring (e.g., adding, updating, or removing),
+    // - it's useful to distinguish environment variables that:
+    //     • might be adjusted during pipeline testing via the Jenkins UI's Rebuild option
+    // - For values that are expected to remain stable,
+    // - defining them directly in the code can offer better clarity and control.
+
+    parameters {
+        string(name: 'PR_BRANCH', defaultValue: '', description: '')
+        string(name: 'PR_DESTINATION_BRANCH', defaultValue: '', description: '')
+        string(name: 'PR_REPO_HTML', defaultValue: '', description: '')
+        string(name: 'PR_REPO_NAME', defaultValue: '', description: '')
+        string(name: 'PR_COMMIT', defaultValue: '', description: '')
+        string(name: 'PR_PROJECT', defaultValue: '', description: '')
+        string(name: 'PR_STATE', defaultValue: '', description: '')
+        string(name: 'TEST_RUN', defaultValue: '',
+        description: 'This is a test run trigger. Fill in the parameter form with \'Y\' to run the pipeline without commit changes.')
+    }
+
+    triggers {
+        GenericTrigger(
+            genericVariables: [
+                /* groovylint-disable DuplicateStringLiteral */
+                [key: 'PR_BRANCH', value: '$.pullrequest.source.branch.name'],
+                [key: 'PR_DESTINATION_BRANCH', value: '$.pullrequest.destination.branch.name'],
+                [key: 'PR_REPO_HTML', value: '$.repository.links.self.href'],
+                [key: 'PR_REPO_NAME', value: '$.repository.name'],
+                [key: 'PR_COMMIT', value: '$.pullrequest.source.commit.hash'],
+                [key: 'PR_PROJECT', value: '$.repository.full_name'],
+                [key: 'PR_STATE', value: '$.pullrequest.state'],
+                [key: 'FULL_REQUEST_BODY', value: '$']
+                /* groovylint-enable DuplicateStringLiteral */
+            ],
+            genericHeaderVariables: [
+                // Warning: Please do not change the case of the key 'X-Event-Key' or use underscore instead of hyphen,
+                // or the trigger will not work.
+                [key: 'X-Event-Key', regexpFilter: '']
+            ],
+            tokenCredentialId: 'trigger-token',
+            regexpFilterText: '$PR_STATE',
+            regexpFilterExpression: '^(?!MERGED$).*'
+        )
+    }
+
+    environment {
+        CI_PIPELINE = 'true' // No need : by using OPEN State == Merged
+        REPO_SSH = "git@bitbucket.org:${params.PR_PROJECT}.git"
+        PROJECT_TYPE = 'Jenkins_Project'
+        PROJECT_DIR = "${env.WORKSPACE}/${params.PR_REPO_NAME}"
+        BITBUCKET_ACCESS_TOKEN = credentials('bitbucket-access-token') // no need: by using withCredentials function
+        /* groovylint-disable DuplicateStringLiteral */
+        JAVA_HOME = tool 'JDK 17'
+        GROOVY_HOME = tool 'Groovy'
+        /* groovylint-enable DuplicateStringLiteral */
+        PATH = "${JAVA_HOME}/bin:${GROOVY_HOME}/bin:${PATH}"
+        JOB_REPO = "${PR_REPO_HTML}" // Redundant
+
+        // Environmental variables for static analysis
+        SONARQUBE_SERVER = 'SonarServer'
+        SONARQUBE_SCANNER = 'sonarqube-scanner'
+        SONAR_PROJECT_KEY = "${env.JOB_NAME.split('/')[0]}-PR"
+    }
+
+    stages {
+        stage('Jenkins Initialization') {
+            steps {
+                stageInitialization()
+            }
+        }
+        stage('Project Preparation') {
+            steps {
+                stageProjectPrepare()
+            }
+        }
+
+        stage('AI Code Analysis') {
+            steps {
+                script {
+                    echo 'Running AI-powered static code analysis'
+                    dir("${PROJECT_DIR}") {
+                        aiUtil = load("${env.WORKSPACE}/groovy/aiHelper.groovy")
+
+                        // Run AI analysis
+                        def aiAnalysisResult = aiUtil.runAiAnalysis(PROJECT_DIR, REPORT_DIR)
+
+                        // Check quality gate
+                        def aiQualityGate = aiUtil.checkAiQualityGate(aiAnalysisResult.reportPath)
+
+                        // Publish report
+                        aiUtil.publishAiAnalysisReport(aiAnalysisResult.htmlReportPath, PR_REPO_NAME)
+
+                        // Archive artifacts for Jenkins UI
+                        archiveArtifacts artifacts: "${REPORT_DIR}/ai_analysis/**", allowEmptyArchive: true
+
+                        // Create HTML publisher report for Jenkins UI
+                        publishHTML(target: [
+                            allowMissing: false,
+                            alwaysLinkToLastBuild: true,
+                            keepAll: true,
+                            reportDir: "${REPORT_DIR}/ai_analysis",
+                            reportFiles: 'report.html',
+                            reportName: 'AI Code Analysis Report'
+                        ])
+
+                        // Fail the build if quality gate fails
+                        if (!aiQualityGate.passed) {
+                            catchError(stageResult: resultStatus.STAGE_STATUS.FAILURE) {
+                                echo "AI Quality gate failed! Critical issues: ${aiQualityGate.criticalIssues}/${aiQualityGate.criticalThreshold}, Major issues: ${aiQualityGate.majorIssues}/${aiQualityGate.majorThreshold}"
+                                error('AI Analysis quality gate failed!')
+                            }
+                        } else {
+                            echo "AI Quality gate passed! Critical issues: ${aiQualityGate.criticalIssues}/${aiQualityGate.criticalThreshold}, Major issues: ${aiQualityGate.majorIssues}/${aiQualityGate.majorThreshold}"
+                        }
+                    }
+                }
+            }
+        }
+
+        stage('Static Analysis') {
+            steps {
+                stageStaticAnalysis()
+            }
+        }
+    }
+    // TODO: Refactor this code and verify the logic and modularize this code
+    post {
+        always {
+            script {
+                currentBuild.description = "${env.PR_BRANCH}"
+            }
+        }
+        success {
+            script {
+                bitbucketApiHelper(
+                    bitbucketApiLibrary.createBuildStatusForCommit(Status.COMMIT_STATUS.SUCCESSFUL, '✅ Success')
+                )
+            }
+        }
+        failure {
+            script {
+                bitbucketApiHelper(
+                    bitbucketApiLibrary.createBuildStatusForCommit(Status.COMMIT_STATUS.FAILED, '❌ Failed')
+                )
+            }
+        }
+        aborted {
+            script {
+                bitbucketApiHelper(
+                    bitbucketApiLibrary.createBuildStatusForCommit(Status.COMMIT_STATUS.STOPPED, '🚫 Stopped')
+                )
+            }
+        }
+    }
+}
