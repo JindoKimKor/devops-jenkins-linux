@@ -40,6 +40,11 @@ dependencies {
     // https://mvnrepository.com/artifact/org.jenkins-ci.main/jenkins-core
     implementation 'org.jenkins-ci.main:jenkins-core:2.498'
 
+    // Apache HttpClient - required for API calls to Bitbucket
+    // https://mvnrepository.com/artifact/org.apache.httpcomponents/httpclient
+    implementation 'org.apache.httpcomponents:httpclient:4.5.14'
+
+
     /**
      * ─────────────────────────────────────────
      * Test Dependencies
