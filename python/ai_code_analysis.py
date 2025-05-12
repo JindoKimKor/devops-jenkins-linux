@@ -22,12 +22,13 @@ logging.basicConfig(
 logger = logging.getLogger("ai_code_analysis")
 
 # Try importing necessary libraries, install if missing
+# Try importing necessary libraries without requiring virtual environment
 try:
     from transformers import AutoTokenizer, AutoModelForSequenceClassification, pipeline
+    has_transformers = True
 except ImportError:
-    logger.info("Installing required packages...")
-    subprocess.check_call([sys.executable, "-m", "pip", "install", "transformers", "torch"])
-    from transformers import AutoTokenizer, AutoModelForSequenceClassification, pipeline
+    logger.info("Transformers library not found. Running with pattern-based analysis only.")
+    has_transformers = False
 
 # Language extensions mapping
 LANGUAGE_EXTENSIONS = {
@@ -229,8 +230,6 @@ def main():
     parser.add_argument('--path', required=True, help='Path to the codebase to analyze')
     parser.add_argument('--model', default='microsoft/codebert-base', help='Hugging Face model to use')
     parser.add_argument('--verbose', action='store_true', help='Enable verbose output')
-    parser.add_argument('--output', help='DEPRECATED: Not used anymore')
-    parser.add_argument('--html-report', help='DEPRECATED: Not used anymore')
     args = parser.parse_args()
     
     if args.verbose:
@@ -239,17 +238,20 @@ def main():
     logger.info(f"Starting AI code analysis on {args.path}")
     logger.info(f"Using model: {args.model}")
     
-    # Load model and tokenizer
-    try:
-        logger.info("Loading AI model and tokenizer...")
-        tokenizer = AutoTokenizer.from_pretrained(args.model)
-        model = AutoModelForSequenceClassification.from_pretrained(args.model)
-        logger.info("Model loaded successfully")
-    except Exception as e:
-        logger.error(f"Error loading model: {e}")
-        logger.info("Falling back to pattern-based analysis only")
-        tokenizer = None
-        model = None
+    # Load model and tokenizer if transformers is available
+    model = None
+    tokenizer = None
+    if has_transformers:
+        try:
+            logger.info("Loading AI model and tokenizer...")
+            tokenizer = AutoTokenizer.from_pretrained(args.model)
+            model = AutoModelForSequenceClassification.from_pretrained(args.model)
+            logger.info("Model loaded successfully")
+        except Exception as e:
+            logger.error(f"Error loading model: {e}")
+            logger.info("Falling back to pattern-based analysis only")
+    else:
+        logger.info("Running without AI analysis - using pattern matching only")
     
     # Find files to analyze
     logger.info("Finding files to analyze...")
