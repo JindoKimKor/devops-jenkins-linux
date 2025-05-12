@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
 """
 AI-powered code analysis script for Jenkins pipelines.
-This script analyzes code using the Hugging Face Transformers library with CodeBERT model.
+This script analyzes code using pattern matching and optionally the Hugging Face Transformers library.
 """
 
 import os
 import sys
-import json
 import glob
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -177,8 +176,22 @@ def find_files_to_analyze(base_path, ignore_patterns=None):
     
     return filtered_files
 
-def generate_report(issues, output_file):
-    """Generate a JSON report from the analysis results."""
+def print_analysis_results(issues):
+    """Print analysis results directly to console."""
+    # Count issues by severity
+    severity_counts = {
+        'CRITICAL': 0,
+        'MAJOR': 0,
+        'MINOR': 0,
+        'INFO': 0,
+        'WARNING': 0
+    }
+    
+    for issue in issues:
+        severity = issue.get('severity', 'INFO')
+        if severity in severity_counts:
+            severity_counts[severity] += 1
+    
     # Group issues by file
     issues_by_file = {}
     for issue in issues:
@@ -187,128 +200,37 @@ def generate_report(issues, output_file):
             issues_by_file[file_path] = []
         issues_by_file[file_path].append(issue)
     
-    # Count issues by severity
-    severity_counts = {
-        'CRITICAL': 0,
-        'MAJOR': 0,
-        'MINOR': 0,
-        'INFO': 0
-    }
+    # Print summary
+    print("\n===== AI CODE ANALYSIS SUMMARY =====")
+    print(f"Total issues found: {len(issues)}")
+    print(f"Files analyzed: {len(issues_by_file)}")
+    print(f"Critical issues: {severity_counts['CRITICAL']}")
+    print(f"Major issues: {severity_counts['MAJOR']}")
+    print(f"Warnings: {severity_counts['WARNING']}")
+    print(f"Minor issues: {severity_counts['MINOR']}")
+    print(f"Info: {severity_counts['INFO']}")
     
-    for issue in issues:
-        severity = issue.get('severity', 'INFO')
-        if severity in severity_counts:
-            severity_counts[severity] += 1
-    
-    # Generate summary
-    summary = {
-        'total_issues': len(issues),
-        'severity_counts': severity_counts,
-        'files_analyzed': len(issues_by_file),
-        'ai_analysis': True
-    }
-    
-    # Full report
-    report = {
-        'summary': summary,
-        'issues': issues,
-        'issues_by_file': {file: issues for file, issues in issues_by_file.items()}
-    }
-    
-    # Write to file
-    with open(output_file, 'w') as f:
-        json.dump(report, f, indent=2)
-    
-    return summary
-
-def generate_html_report(issues, output_file):
-    """Generate an HTML report from the analysis results."""
-    with open(output_file, 'w') as f:
-        f.write("""
-        <!DOCTYPE html>
-        <html>
-        <head>
-            <title>AI Code Analysis Report</title>
-            <style>
-                body { font-family: Arial, sans-serif; margin: 20px; }
-                h1 { color: #333; }
-                .summary { background-color: #f8f9fa; padding: 15px; border-radius: 5px; margin-bottom: 20px; }
-                .file { margin-bottom: 30px; }
-                .file-name { background-color: #e9ecef; padding: 8px; border-radius: 3px; }
-                .issue { margin: 10px 0; padding: 10px; border-left: 4px solid #ccc; background-color: #f8f9fa; }
-                .CRITICAL { border-left-color: #dc3545; }
-                .MAJOR { border-left-color: #fd7e14; }
-                .MINOR { border-left-color: #ffc107; }
-                .INFO { border-left-color: #17a2b8; }
-                .issue-header { font-weight: bold; margin-bottom: 5px; }
-                .issue-line { color: #6c757d; }
-                .issue-source { color: #6c757d; font-style: italic; }
-            </style>
-        </head>
-        <body>
-            <h1>AI Code Analysis Report</h1>
-        """)
-        
-        # Summary
-        critical_count = sum(1 for issue in issues if issue.get('severity') == 'CRITICAL')
-        major_count = sum(1 for issue in issues if issue.get('severity') == 'MAJOR')
-        minor_count = sum(1 for issue in issues if issue.get('severity') == 'MINOR')
-        info_count = sum(1 for issue in issues if issue.get('severity') == 'INFO')
-        
-        f.write(f"""
-            <div class="summary">
-                <h2>Summary</h2>
-                <p>Total issues: {len(issues)}</p>
-                <p>Critical: {critical_count}</p>
-                <p>Major: {major_count}</p>
-                <p>Minor: {minor_count}</p>
-                <p>Info: {info_count}</p>
-            </div>
-        """)
-        
-        # Group issues by file
-        issues_by_file = {}
-        for issue in issues:
-            file_path = issue['file']
-            if file_path not in issues_by_file:
-                issues_by_file[file_path] = []
-            issues_by_file[file_path].append(issue)
-        
-        # Write issues by file
-        for file_path, file_issues in issues_by_file.items():
-            f.write(f"""
-                <div class="file">
-                    <h3 class="file-name">{file_path}</h3>
-            """)
+    # Print detailed issues by file
+    print("\n===== DETAILED ANALYSIS =====")
+    for file_path, file_issues in issues_by_file.items():
+        print(f"\nFile: {file_path}")
+        for issue in file_issues:
+            severity = issue.get('severity', 'INFO')
+            message = issue.get('message', 'No message')
+            line = issue.get('line', 'N/A')
+            source = issue.get('source', 'unknown')
             
-            for issue in file_issues:
-                severity = issue.get('severity', 'INFO')
-                message = issue.get('message', 'No message')
-                line = issue.get('line', 'N/A')
-                source = issue.get('source', 'unknown')
-                
-                f.write(f"""
-                    <div class="issue {severity}">
-                        <div class="issue-header">{severity}: {message}</div>
-                        <div class="issue-line">Line: {line}</div>
-                        <div class="issue-source">Source: {source}</div>
-                    </div>
-                """)
-            
-            f.write("</div>")
-        
-        f.write("""
-        </body>
-        </html>
-        """)
+            print(f"  [{severity}] Line {line}: {message} ({source})")
+    
+    print("\n===== END OF ANALYSIS =====")
 
 def main():
     parser = argparse.ArgumentParser(description='AI Code Analysis Tool')
     parser.add_argument('--path', required=True, help='Path to the codebase to analyze')
-    parser.add_argument('--output', required=True, help='Output file for the analysis report')
-    parser.add_argument('--html-report', help='Output file for HTML report')
     parser.add_argument('--model', default='microsoft/codebert-base', help='Hugging Face model to use')
     parser.add_argument('--verbose', action='store_true', help='Enable verbose output')
+    parser.add_argument('--output', help='DEPRECATED: Not used anymore')
+    parser.add_argument('--html-report', help='DEPRECATED: Not used anymore')
     args = parser.parse_args()
     
     if args.verbose:
@@ -355,22 +277,9 @@ def main():
                 ai_issues = analyze_file_with_ai(file_path, model, tokenizer)
                 all_issues.extend(ai_issues)
     
-    # Generate reports
+    # Display results directly in console
     logger.info(f"Analysis complete. Found {len(all_issues)} issues.")
-    summary = generate_report(all_issues, args.output)
-    
-    if args.html_report:
-        logger.info(f"Generating HTML report at {args.html_report}")
-        generate_html_report(all_issues, args.html_report)
-    
-    # Print summary to console
-    print(f"\nAI Code Analysis Summary:")
-    print(f"Total issues: {summary['total_issues']}")
-    print(f"Files analyzed: {summary['files_analyzed']}")
-    print(f"Critical issues: {summary['severity_counts']['CRITICAL']}")
-    print(f"Major issues: {summary['severity_counts']['MAJOR']}")
-    print(f"Minor issues: {summary['severity_counts']['MINOR']}")
-    print(f"Info: {summary['severity_counts']['INFO']}")
+    print_analysis_results(all_issues)
     
     # Return success
     return 0
