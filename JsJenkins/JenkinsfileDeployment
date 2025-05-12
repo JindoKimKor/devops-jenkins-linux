@@ -2,7 +2,7 @@ def generalUtil
 def jsUtil
 def mainBranches = ['main', 'master']
 
-@Library('global-trusted-shared-library@Refactor-with-TDD') _
+@Library('global-trusted-shared-library@main') _
 
 import resource.Status
 

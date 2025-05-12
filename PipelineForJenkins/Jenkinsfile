@@ -1,4 +1,4 @@
-@Library('global-trusted-shared-library@Refactor-with-TDD') _
+@Library('global-trusted-shared-library@main') _
 
 import resource.Status
 import utils.ShellLibrary
