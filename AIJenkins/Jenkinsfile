@@ -91,7 +91,7 @@ pipeline {
                 script {
                     echo 'Running AI-powered static code analysis'
                     dir("${PROJECT_DIR}") {
-                        aiUtil = load("${env.WORKSPACE}/groovy/aiHelper.groovy")
+                        def aiUtil = load("${env.WORKSPACE}/groovy/aiHelper.groovy")
 
                         // Run AI analysis
                         def aiAnalysisResult = aiUtil.runAiAnalysis(PROJECT_DIR, REPORT_DIR)
