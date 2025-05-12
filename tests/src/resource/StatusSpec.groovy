@@ -1,7 +1,7 @@
 import spock.lang.Specification
-import resource.ResultStatus
+import resource.Status
 
-class ResultStatusSpec extends Specification {
+class StatusSpec extends Specification {
 
     def "STAGE_STATUS map should have correct key-value pairs"() {
         given: 'Expected STAGE_STATUS map'
@@ -14,7 +14,7 @@ class ResultStatusSpec extends Specification {
         ]
 
         when: 'Accessing the STAGE_STATUS map'
-        def actualStageStatus = ResultStatus.STAGE_STATUS
+        def actualStageStatus = Status.STAGE_STATUS
 
         then: 'The map should match the expected values'
         actualStageStatus == expectedStageStatus
@@ -32,7 +32,7 @@ class ResultStatusSpec extends Specification {
         ]
 
         when: 'Accessing the BUILD_STATUS map'
-        def actualBuildStatus = ResultStatus.BUILD_STATUS
+        def actualBuildStatus = Status.BUILD_STATUS
 
         then: 'The map should match the expected values'
         actualBuildStatus == expectedBuildStatus

@@ -1,7 +1,9 @@
 def generalUtil
 def jsUtil
-def sharedLib // Use this variable to store the shared library, work as import statement
-def resultStatus // Use this variable to store the package of result status, work as import statement
+
+@Library('global-trusted-shared-library@Refactor-with-TDD') _
+
+import resource.Status
 
 pipeline {
     agent any
@@ -46,12 +48,10 @@ pipeline {
         CI_PIPELINE = 'true'
         PROJECT_TYPE = 'JS_Project'
         PROJECT_DIR = "${env.WORKSPACE}/${PROJECT_TYPE}"
-        REPORT_DIR = "${env.WORKSPACE}/PRJob/${PR_BRANCH}/Build_${BUILD_NUMBER}"
         JOB_REPO = "${PR_REPO_HTML}"
         BITBUCKET_ACCESS_TOKEN = credentials('bitbucket-access-token')
         // JENKINS_API_KEY = credentials('jenkins-api-key')
         REPO_SSH = "git@bitbucket.org:${PR_PROJECT}.git"
-        DESTINATION_BRANCH = "${PR_DESTINATION_BRANCH}"
 
         // Environmental variables for static analysis
         SONARQUBE_SERVER = 'SonarServer'
@@ -60,37 +60,6 @@ pipeline {
     }
 
     stages {
-        stage('Load Shared Library') {
-            steps {
-                script {
-                    try {
-                        def LIBRARY_PATH = 'sharedLibraries'
-                        echo "Loading local shared library from ${WORKSPACE}/${LIBRARY_PATH}"
-
-                        // Create temporary Git repository
-                        sh """
-                            cd ${WORKSPACE}/${LIBRARY_PATH} && \
-                            (rm -rf .git || true) && \
-                            git init && \
-                            git add --all && \
-                            git commit -m 'init'
-                        """
-
-                        // Get the path of the temporary Git repository
-                        def repoPath = sh(returnStdout: true, script: 'pwd').trim() + "/${LIBRARY_PATH}"
-
-                        // Shared Library Registration
-                        sharedLib = library identifier: 'local-lib@master',
-                                retriever: modernSCM([$class: 'GitSCMSource', remote: "${repoPath}"]),
-                                changelog: false
-                        echo 'Successfully loaded shared library'
-                    } catch (Exception e) {
-                        echo "Failed to load shared library: ${e.message}"
-                        error('Shared Library Loading Failed')
-                    }
-                }
-            }
-        }
         // Prepare WORKSPACE: Environment Setup, WORKSPACE Preparation(Branch Management),
         //  Unity Setup, Initial running the project on Unity Editor
         stage('Prepare WORKSPACE') {
@@ -102,14 +71,12 @@ pipeline {
                         sh 'env'
 
                         // Load the necessary packages
-                        resultStatus = sharedLib.resource.ResultStatus
-
                         generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
                         jsUtil = load("${env.WORKSPACE}/groovy/jsHelper.groovy")
 
                         if (generalUtil.isBranchUpToDateWithRemote(PR_BRANCH)) {
                             echo 'Current branch is up-to-date with origin/${destinationBranch}. Aborting pipeline.'
-                            currentBuild.result = resultStatus.BUILD_STATUS.ABORTED
+                            currentBuild.result = Status.BUILD_STATUS.ABORTED
                             error('Branch is up to date, no changes.')
                         }
 
@@ -161,7 +128,7 @@ pipeline {
                     echo "Run ${params.CLIENT_SOURCE_FOLDER} lint test"
                     int clientLintTestResult = jsUtil.runLintTest("${PROJECT_DIR}/${params.CLIENT_SOURCE_FOLDER}")
                     if (clientLintTestResult != 0) {
-                        catchError(buildResult: resultStatus.BUILD_STATUS.SUCCESS, stageResult: resultStatus.STAGE_STATUS.FAILURE) {
+                        catchError(buildResult: Status.BUILD_STATUS.SUCCESS, stageResult: Status.STAGE_STATUS.FAILURE) {
                             error("${params.CLIENT_SOURCE_FOLDER}'s lint test failed with exit code: ${clientLintTestResult}")
                         }
                     }
@@ -170,7 +137,7 @@ pipeline {
                     echo "Run ${params.SERVER_SOURCE_FOLDER} lint test"
                     int serverLintTestResult = jsUtil.runLintTest("${PROJECT_DIR}/${params.SERVER_SOURCE_FOLDER}")
                     if (serverLintTestResult != 0) {
-                        catchError(buildResult: resultStatus.BUILD_STATUS.SUCCESS, stageResult: resultStatus.STAGE_STATUS.FAILURE) {
+                        catchError(buildResult: Status.BUILD_STATUS.SUCCESS, stageResult: Status.STAGE_STATUS.FAILURE) {
                             error("${params.SERVER_SOURCE_FOLDER}'s lint test failed with exit code: ${clientLintTestResult}")
                         }
                     }
@@ -188,7 +155,7 @@ pipeline {
                     echo "Run ${params.CLIENT_SOURCE_FOLDER} unit test"
                     int clientUnitTestResult = jsUtil.runUnitTest("${PROJECT_DIR}/${params.CLIENT_SOURCE_FOLDER}")
                     if (clientUnitTestResult != 0) {
-                        catchError(buildResult: resultStatus.BUILD_STATUS.FAILURE, stageResult: resultStatus.STAGE_STATUS.FAILURE) {
+                        catchError(buildResult: Status.BUILD_STATUS.FAILURE, stageResult: Status.STAGE_STATUS.FAILURE) {
                             error("${params.CLIENT_SOURCE_FOLDER}'s unit test failed with exit code: ${clientUnitTestResult}")
                         }
                     }
@@ -197,7 +164,7 @@ pipeline {
                     echo "Run ${params.SERVER_SOURCE_FOLDER} unit test"
                     int serverUnitTestResult = jsUtil.runUnitTest("${PROJECT_DIR}/${params.SERVER_SOURCE_FOLDER}")
                     if (serverUnitTestResult != 0) {
-                        catchError(buildResult: resultStatus.BUILD_STATUS.FAILURE, stageResult: resultStatus.STAGE_STATUS.FAILURE) {
+                        catchError(buildResult: Status.BUILD_STATUS.FAILURE, stageResult: Status.STAGE_STATUS.FAILURE) {
                             error("${params.SERVER_SOURCE_FOLDER}'s unit test failed with exit code: ${serverUnitTestResult}")
                         }
                     }
@@ -334,7 +301,7 @@ pipeline {
                     script {
                         Map status = generalUtil.checkQualityGateStatus(SONAR_PROJECT_KEY , env.SONAR_QUBE_AUTH_TOKEN)
 
-                        catchError(stageResult: resultStatus.STAGE_STATUS.FAILURE) {
+                        catchError(stageResult: Status.STAGE_STATUS.FAILURE) {
                             final String STATUS_OK = 'OK'
 
                             if ((status.entireCodeStatus != STATUS_OK) || (status.newCodeStatus != STATUS_OK)) {
