@@ -97,20 +97,17 @@ stage('AI Code Analysis')
             {
                 def aiUtil = load("${env.WORKSPACE}/groovy/aiHelper.groovy")
 
-                // Run the analysis directly using global Python environment
                 def consoleOutput = sh(
                     script: """
-                        python3 "${env.WORKSPACE}/ai_code_analysis.py" \
+                        python3 "${env.WORKSPACE}/devops-linux-jenkins/python/create_bitbucket_coverage_report.py" \
                             --path "${PROJECT_DIR}" \
                             --verbose
                     """,
                     returnStdout: true
                 )
                 
-                // Process the console output to extract metrics
                 def aiQualityGate = aiUtil.processAnalysisOutput(consoleOutput)
 
-                // Fail the build if quality gate fails
                 if (!aiQualityGate.passed) 
                 {
                     catchError(stageResult: resultStatus.STAGE_STATUS.FAILURE) {
@@ -126,6 +123,7 @@ stage('AI Code Analysis')
         }
     }
 }
+
 
 
         stage('Static Analysis') {
