@@ -86,48 +86,47 @@ pipeline {
             }
         }
 
-        stage('AI Code Analysis') 
+stage('AI Code Analysis') 
+{
+    steps 
+    {
+        script 
         {
-            steps 
+            echo 'Running AI-powered static code analysis'
+            dir("${PROJECT_DIR}") 
             {
-                script 
+                def aiUtil = load("${env.WORKSPACE}/groovy/aiHelper.groovy")
+
+                // Run the analysis directly using global Python environment
+                def consoleOutput = sh(
+                    script: """
+                        python3 "${env.WORKSPACE}/ai_code_analysis.py" \
+                            --path "${PROJECT_DIR}" \
+                            --verbose
+                    """,
+                    returnStdout: true
+                )
+                
+                // Process the console output to extract metrics
+                def aiQualityGate = aiUtil.processAnalysisOutput(consoleOutput)
+
+                // Fail the build if quality gate fails
+                if (!aiQualityGate.passed) 
                 {
-                    echo 'Running AI-powered static code analysis'
-                    dir("${PROJECT_DIR}") 
-                    {
-                        def aiUtil = load("${env.WORKSPACE}/groovy/aiHelper.groovy")
-
-                        // Capture console output for processing
-                        def consoleOutput = sh(
-                            script: """
-                                . "${env.WORKSPACE}/ai_env/bin/activate"
-                                python "${env.WORKSPACE}/ai_code_analysis.py" \
-                                    --path "${PROJECT_DIR}" \
-                                    --verbose
-                                deactivate
-                            """,
-                            returnStdout: true
-                        )
-                        
-                        // Process the console output to extract metrics
-                        def aiQualityGate = aiUtil.processAnalysisOutput(consoleOutput)
-
-                        // Fail the build if quality gate fails
-                        if (!aiQualityGate.passed) 
-                        {
-                            catchError(stageResult: resultStatus.STAGE_STATUS.FAILURE) {
-                                echo "AI Quality gate failed! Critical issues: ${aiQualityGate.criticalIssues}/${aiQualityGate.criticalThreshold}, Major issues: ${aiQualityGate.majorIssues}/${aiQualityGate.majorThreshold}"
-                                error('AI Analysis quality gate failed!')
-                            }
-                        } 
-                        else 
-                        {
-                            echo "AI Quality gate passed! Critical issues: ${aiQualityGate.criticalIssues}/${aiQualityGate.criticalThreshold}, Major issues: ${aiQualityGate.majorIssues}/${aiQualityGate.majorThreshold}"
-                        }
+                    catchError(stageResult: resultStatus.STAGE_STATUS.FAILURE) {
+                        echo "AI Quality gate failed! Critical issues: ${aiQualityGate.criticalIssues}/${aiQualityGate.criticalThreshold}, Major issues: ${aiQualityGate.majorIssues}/${aiQualityGate.majorThreshold}"
+                        error('AI Analysis quality gate failed!')
                     }
+                } 
+                else 
+                {
+                    echo "AI Quality gate passed! Critical issues: ${aiQualityGate.criticalIssues}/${aiQualityGate.criticalThreshold}, Major issues: ${aiQualityGate.majorIssues}/${aiQualityGate.majorThreshold}"
                 }
             }
         }
+    }
+}
+
 
         stage('Static Analysis') {
             steps {
