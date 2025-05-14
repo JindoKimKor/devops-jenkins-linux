@@ -101,9 +101,9 @@ stage('AI Code Analysis')
                     
                 def consoleOutput = sh(
 
-                    sh 'ls -R "${env.WORKSPACE}"'
-
+            
                     script: """
+                    
                         python3 "${env.WORKSPACE}/devops-linux-jenkins/python/create_bitbucket_coverage_report.py" \
                             --path "${PROJECT_DIR}" \
                             --verbose
