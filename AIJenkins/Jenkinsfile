@@ -104,7 +104,7 @@ stage('AI Code Analysis')
             
                     script: """
                     
-                        python "${env.WORKSPACE}/devops-linux-jenkins/python/create_bitbucket_coverage_report.py" \
+                        python "${env.WORKSPACE}/python/create_bitbucket_coverage_report.py" \
                             --path "${PROJECT_DIR}" \
                             --verbose
                     """,
