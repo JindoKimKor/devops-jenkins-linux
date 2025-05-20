@@ -37,7 +37,7 @@ def call() {
                 python '${env.WORKSPACE}/python/Lint_groovy_report.py' \
                 '${env.WORKSPACE}/groovy-lint-report.json' \
                 '${env.WORKSPACE}/jenkins-lint-report.json' \
-                ${env.GIT_COMMIT} \
+                ${env.PR_COMMIT} \
                 Fail '${env.PROJECT_DIR}'
             """.stripIndent()
 
@@ -73,7 +73,7 @@ def call() {
                 python '${env.WORKSPACE}/python/Lint_groovy_report.py' \
                 '${env.WORKSPACE}/groovy-lint-report.json' \
                 '${env.WORKSPACE}/jenkins-lint-report.json' \
-                ${env.GIT_COMMIT} \
+                ${env.PR_COMMIT} \
                 Fail '${env.PROJECT_DIR}'
             """.stripIndent()
 
@@ -86,7 +86,7 @@ def call() {
                 python '${env.WORKSPACE}/python/Lint_groovy_report.py' \
                 '${env.WORKSPACE}/groovy-lint-report.json' \
                 '${env.WORKSPACE}/jenkins-lint-report.json' \
-                ${env.GIT_COMMIT} \
+                ${env.PR_COMMIT} \
                 Pass '${env.PROJECT_DIR}'
             """.stripIndent()
         }

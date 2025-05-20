@@ -13,10 +13,10 @@ def createBuildStatusForCommit(String status, String description = '') {
     final String buildUrlPipelineGraphSuffix = 'pipeline-graph/'
     final String method = 'POST'
 
-    logger.stepStart("${className}: Starting createBuildStatusForCommit execution")
+    logger.stepStart("[${className}]: Starting createBuildStatusForCommit execution")
     if (!(status in Status.COMMIT_STATUS.values())) {
-        logger.stepError("${className}: Invalid status: ${status}",
-            new IllegalArgumentException("${className}: Invalid status: ${status}"))
+        logger.stepError("[${className}]: Invalid status: ${status}",
+            new IllegalArgumentException("[${className}]: Invalid status: ${status}"))
     }
 
     String jobRepo = ''
@@ -30,7 +30,7 @@ def createBuildStatusForCommit(String status, String description = '') {
     try {
         // 1. Configure request variables
         jobRepo = env.JOB_REPO
-        prCommit = env.GIT_COMMIT
+        prCommit = env.PR_COMMIT
         key = env.PR_STATE == 'MERGED' ?
             env.BUILD_ID + '-Merge-Request' :
             env.BUILD_ID + '-Pull-Request'
@@ -39,7 +39,7 @@ def createBuildStatusForCommit(String status, String description = '') {
         apiUrlString = ''
         requestBody = ''
     } catch (Exception e) {
-        logger.stepError("${className}: Exception occurred during API request", e)
+        logger.stepError("[${className}]: Exception occurred during API request", e)
     }
 
     // 1.1. Configure API URL
@@ -47,8 +47,8 @@ def createBuildStatusForCommit(String status, String description = '') {
 
     // 2. Validate request variables
     if (!jobRepo || !prCommit || !key || !buildPipelineGraphUrl || !prBranch || !apiUrlString) {
-        logger.stepError("${className}: Missing required environment variables",
-            new IllegalStateException("${className}: Missing required environment variables."))
+        logger.stepError("[${className}]: Missing required environment variables",
+            new IllegalStateException("[${className}]: Missing required environment variables."))
     }
 
     // 3. Create API Request Body and API URL
@@ -60,10 +60,10 @@ def createBuildStatusForCommit(String status, String description = '') {
             url        : buildPipelineGraphUrl,
             refname    : prBranch
         ])
-        logger.stepProcessing("${className}: Target API URL: ${apiUrlString}")
-        logger.stepProcessing("${className}: Request Body: ${requestBody}")
+        logger.stepProcessing("[${className}]: Target API URL: ${apiUrlString}")
+        logger.stepProcessing("[${className}]: Request Body: ${requestBody}")
     } catch (Exception e) {
-        logger.stepError("${className}: Exception occurred during API request", e)
+        logger.stepError("[${className}]: Exception occurred during API request", e)
     }
     return [apiUrlString: apiUrlString, requestBody: requestBody, method: method]
 }
