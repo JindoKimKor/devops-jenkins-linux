@@ -1,31 +1,54 @@
 import resource.Status
+import utils.ShellLibrary
+
+def sonarqubeScanner() {
+    logger.stepsGroupStart('SonarQube Scanner')
+    // To check sonarqube analysis parameters, please refer https://docs.sonarsource.com/sonarqube-server/latest/analyzing-source-code/analysis-parameters/
+
+    String scannerHome = tool SONARQUBE_SCANNER
+    String scannerLauncher = "${scannerHome}/bin/sonar-scanner"
+    String sonarProjectKey = env.SONAR_PROJECT_KEY
+    String sonarHostUrl = 'http://localhost:9000/sonarqube'
+    String sonarSources = '.'
+    String sonarLogLevel = 'DEBUG' // LogLevel: INFO, DEBUG, TRACE
+    String sonarVerbose = 'true' // This works only with LogLevel: DEBUG
+    String sonarLangPatternsGroovy = '**/*.groovy,**/Jenkinsfile,**/JenkinsfileDeployment'
+    String sonarExclusions = '**/python/log-template/logs.html,**/Builder.cs,**/build.gradle,**/Bash/**'
+    String sonarPythonVersion = '3.10'
+
+    logger.stepInfo "Sonarqube scanner located at: ${scannerHome}"
+
+    withSonarQubeEnv(SONARQUBE_SERVER) {
+        shellScriptHelper(
+            ShellLibrary.SonarqubeScanner,
+            [
+                scannerLauncher,
+                sonarProjectKey,
+                sonarHostUrl,
+                sonarSources,
+                sonarLogLevel,
+                sonarVerbose,
+                sonarLangPatternsGroovy,
+                sonarExclusions,
+                sonarPythonVersion
+            ]
+        )
+    }
+
+    logger.stepsGroupEnd('SonarQube Scanner')
+}
 
 // TODO: Refactor this code and verify the logic
 def call() {
     script {
+        logger.stageStart(env.STAGE_NAME)
         dir("${env.PROJECT_DIR}") {
-            catchError(buildResult: Status.BUILD_STATUS.SUCCESS, stageResult: Status.STAGE_STATUS.FAILURE) {
-                String scannerHome = tool SONARQUBE_SCANNER
-                echo "SonarQube scanner located at: ${scannerHome}"
-
-                withSonarQubeEnv(SONARQUBE_SERVER) {
-                    String sonarCommand = "\"${scannerHome}/bin/sonar-scanner\" " +
-                "\"-Dsonar.projectKey=${env.SONAR_PROJECT_KEY}\" " +
-                '\"-Dsonar.host.url=http://localhost:9000/sonarqube\" ' +
-                '\"-Dsonar.sources=.\" ' +
-                '\"-Dsonar.log.level=DEBUG\" ' +
-                '\"-Dsonar.verbose=true\" ' +
-                '\"-Dsonar.lang.patterns.grvy="**/*.groovy,**/Jenkinsfile,**/JenkinsfileDeployment"\" ' +
-                '\"-Dsonar.exclusions=**/python/log-template/logs.html,**/Builder.cs,**/build.gradle,**/Bash/**\" ' +
-                '\"-Dsonar.python.version=3.10\"'
-
-                    echo "Executing SonarQube scanner with command: ${sonarCommand}"
-                    sh sonarCommand
-                }
+            catchError(buildResult: null, stageResult: Status.STAGE_STATUS.FAILURE) {
+                sonarqubeScanner()
             }
 
             withCredentials([string(credentialsId: 'SonarQube', variable: 'SONAR_QUBE_AUTH_TOKEN')]) {
-                catchError(buildResult: Status.BUILD_STATUS.SUCCESS, stageResult: Status.STAGE_STATUS.FAILURE) {
+                catchError(buildResult: null, stageResult: Status.STAGE_STATUS.FAILURE) {
                     def generalUtil = load "${env.WORKSPACE}/groovy/generalHelper.groovy"
                     Map status = generalUtil.checkQualityGateStatus(SONAR_PROJECT_KEY, env.SONAR_QUBE_AUTH_TOKEN)
 
@@ -40,5 +63,6 @@ def call() {
                 }
             }
         }
+        logger.stageEnd(env.STAGE_NAME)
     }
 }

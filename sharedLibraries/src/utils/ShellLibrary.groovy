@@ -98,9 +98,7 @@ class ShellLibrary {
         String workspace,
         String projectDir ->
         [
-            script: """
-            python '${workspace}/python/get_unity_version.py' '${projectDir}' executable-path
-            """.stripIndent().trim(),
+            script: "python '${workspace}/python/get_unity_version.py' '${projectDir}' executable-path",
             returnStdout: true,
             label: 'Get Unity executable path'
         ]
@@ -109,9 +107,7 @@ class ShellLibrary {
     static final Closure CreateLintingResultsDir = {
         String workingDir ->
         [
-            script: """
-            mkdir -p '${workingDir}/linting_results'
-            """.stripIndent().trim(),
+            script: "mkdir -p '${workingDir}/linting_results'",
             label: 'Create linting results directory',
             returnStatus: true
         ]
@@ -133,9 +129,7 @@ class ShellLibrary {
         String workingDir,
         String projectDir ->
         [
-            script: """
-            cp -f '${workingDir}/Bash/.editorconfig' '${projectDir}'
-            """.stripIndent().trim(),
+            script: "cp -f '${workingDir}/Bash/.editorconfig' '${projectDir}'",
             label: 'Copy .editorconfig to project directory',
             returnStatus: true
         ]
@@ -204,6 +198,33 @@ class ShellLibrary {
             """.stripIndent().trim(),
             returnStatus: true,
             label: 'Create Bitbucket test report'
+        ]
+    }
+
+    static final Closure SonarqubeScanner = {
+        String scannerLauncher,
+        String sonarProjectKey,
+        String sonarHostUrl,
+        String sonarSources,
+        String sonarLogLevel,
+        String sonarVerbose,
+        String sonarLangPatternsGroovy,
+        String sonarExclusions,
+        String sonarPythonVersion ->
+        [
+            script: """
+            ${scannerLauncher} \
+            -Dsonar.projectKey=${sonarProjectKey} \
+            -Dsonar.host.url=${sonarHostUrl} \
+            -Dsonar.sources=${sonarSources} \
+            -Dsonar.log.level=${sonarLogLevel} \
+            -Dsonar.verbose=${sonarVerbose} \
+            -Dsonar.lang.patterns.grvy="${sonarLangPatternsGroovy}" \
+            -Dsonar.exclusions="${sonarExclusions}" \
+            -Dsonar.python.version=${sonarPythonVersion}
+            """.stripIndent().trim(),
+            returnStatus: true,
+            label: 'Sonarqube scanner'
         ]
     }
 
