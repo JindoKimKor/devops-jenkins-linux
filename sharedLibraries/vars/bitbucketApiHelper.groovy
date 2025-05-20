@@ -1,4 +1,4 @@
-import service.general.BitbucketApiService
+import service.general.HttpApiService
 
 /**
  * This function is used to encapsulate the bitbucket api action of sending a request into a reusable function
@@ -7,27 +7,30 @@ import service.general.BitbucketApiService
  */
 def call(Map bitbucketApiMap) {
     final String className = this.class.simpleName
-    logger.stepStart("${className}: bitbucketApiHelper execution started")
+    def apiResponse = null
+    logger.stepStart("[${className}]: ${bitbucketApiMap} execution started")
     try {
-        BitbucketApiService bitbucketApiService = new BitbucketApiService(this)
+        HttpApiService httpApiService = new HttpApiService(this)
 
-        withCredentials([string(credentialsId: 'bitbucket-access-token', variable: 'bitbucketAccessToken')]) {
+        apiResponse = withCredentials(
+            [string(credentialsId: 'bitbucket-access-token', variable: 'bitbucketAccessToken')]) {
             if (bitbucketApiMap.method == 'POST') {
-                return bitbucketApiService.post(
+                return httpApiService.post(
                     bitbucketApiMap.apiUrlString,
                     bitbucketApiMap.requestBody,
                     bitbucketAccessToken
                 )
             }
             else if (bitbucketApiMap.method == 'GET') {
-                return bitbucketApiService.get(
+                return httpApiService.get(
                     bitbucketApiMap.apiUrlString,
                     bitbucketAccessToken
                 )
             }
         }
+        logger.stepSuccess("[${className}]: ${bitbucketApiMap} execution completed")
     } catch (Exception e) {
-        logger.stepError("${className}: Exception occurred during bitbucketApiHelper execution", e)
+        logger.stepError("[${className}]: ${bitbucketApiMap} execution failed", e)
     }
-    logger.stepSuccess("${className}: bitbucketApiHelper execution completed")
+    return apiResponse
 }
