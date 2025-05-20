@@ -1,45 +1,65 @@
 void stageStart(String stageName) {
-    echo "===== STAGE Starting: [ ${stageName} ] ====="
+    echo '--------------------------------\n' +
+         "   STAGE START: ${stageName}\n" +
+         '--------------------------------'
 }
 
 void stageEnd(String stageName) {
-    echo "===== STAGE Completed: [ ${stageName} ] ====="
+    echo '--------------------------------\n' +
+         "   STAGE END: ${stageName}\n" +
+         '--------------------------------'
 }
 
 void stepsGroupStart(String groupName) {
-    echo "--- STEPS Starting Group: [ ${groupName} ] ---"
+    echo "🧱\n🧱 === ${groupName} ===\n🧱"
 }
 
 void stepsGroupEnd(String groupName) {
-    echo "--- STEPS Completed Group: [ ${groupName} ] ---"
+    echo "🧱 === End of ${groupName} ==="
 }
 
 void stepStart(String description) {
-    echo "➡️ Step Starting: \n[ ${description} ]..."
+    echo "➡️ STEP Start: ${description}"
 }
 
 void stepShellExecutedResult(String description) {
-    echo "💡 Step Shell Executed Result: \n[ ${description} ]"
+    echo "✅ STEP Executed: ${description}"
+}
+
+void stepShellExecutedResultStdout(String description) {
+    echo "📤 STEP Output ${description}"
+}
+
+void stepShellExecutedResultStatusSuccess(int exitCode) {
+    echo "✅ STEP Exit Status: ${exitCode}"
+}
+
+void stepShellExecutedResultStatusFailed(int exitCode) {
+    echo "❌ STEP Exit Status: ${exitCode}"
 }
 
 void stepInfo(String description) {
-    echo "💬 Step Info: \n[ ${description} ]"
+    echo "🗒️ STEP Info: ${description}"
+}
+
+void stepAttention(String description) {
+    echo "❗ STEP Attention: ${description}"
 }
 
 void stepProcessing(String description) {
-    echo "🏃 Step Processing: \n[ ${description} ]"
+    echo "🏃 STEP Processing: ${description}"
 }
 
 void stepSuccess(String description) {
-    echo "✅ Step Completed: \n[ ${description} ]"
+    echo "✅ STEP Completed: ${description}"
 }
 
 void stepWarning(String description) {
-    echo "⚠️ Step Warning: \n[ ${description} ]"
+    echo "⚠️ STEP Warning: ${description}"
 }
 
 void stepFailed(String description) {
-    echo "❌ Step Failed: \n[ ${description} ]"
+    echo "❌ STEP Failed: ${description}"
 }
 
 /**
@@ -51,7 +71,7 @@ void stepError(String description, Throwable err) {
     err.printStackTrace(pw)
     String stackTrace = sw.toString()
     println "🔥🔥🔥 Full Stack Trace for Error \n[${description}]\n${stackTrace}"
-    error("🔥 Step Error: \n[ ${description} ] - Error: ${err.getMessage()} (See console log for full stack trace)")
+    error("🔥 STEP Error: \n[ ${description} ] - Error: ${err.getMessage()} (See console log for full stack trace)")
 }
 
 /**
@@ -59,5 +79,5 @@ void stepError(String description, Throwable err) {
  * Used for validation failures or other errors where no Exception is thrown.
  */
 void stepError(String description) {
-    error("🔥 Step Error: \n[ ${description} ]")
+    error("🔥 STEP Error: \n[ ${description} ]")
 }
