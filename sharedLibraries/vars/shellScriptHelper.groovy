@@ -44,14 +44,9 @@ private int executeReturnStatus(Map shMap) {
     }
     // Status check logic
     if (status != 0) {
-        logger.stepWarning("Failed with status ${status}: ${shMap.script}")
+        logger.stepShellExecutedResultStatusFailed(status)
     } else {
-        logger.stepShellExecutedResult(
-            """
-            Successful Executed: ${shMap.script}
-            Exit code: ${status}
-            """.stripIndent()
-        )
+        logger.stepShellExecutedResultStatusSuccess(status)
     }
     return status
 }
@@ -63,17 +58,11 @@ private String executeReturnStdout(Map shMap) {
     } catch (Exception e) {
         logger.stepError("Error during execution: ${shMap.script}", e)
     }
-    // Output validation logic
+
     if (!output) {
-        logger.stepWarning("Failed to retrieve valid output (empty/null): ${shMap.script}")
+        logger.stepWarning('Failed to retrieve valid output (empty/null)')
     } else {
-        logger.stepShellExecutedResult(
-            """
-            Script: ${shMap.script}
-            Label: ${shMap.label}
-            ReturnStdout: ${output}
-            """.stripIndent().trim()
-        )
+        logger.stepShellExecutedResultStdout("(returnStdout): ${output}")
     }
     return output
 }
@@ -81,11 +70,7 @@ private String executeReturnStdout(Map shMap) {
 private void executeReturnVoid(Map shMap) {
     try {
         sh(shMap)
-        logger.stepShellExecutedResult(
-            """
-            Successful Executed: ${shMap.script}
-            """.stripIndent()
-        )
+        logger.stepShellExecutedResult("${shMap.label}")
     } catch (Exception e) {
         logger.stepError("Error during execution: ${shMap.script}", e)
     }
@@ -96,7 +81,13 @@ def call(Closure shellScriptClosure, List args = []) {
         // Pass the elements of the list as individual arguments to the closure by using the spread operator (*args)
         Map shMap = shellScriptClosure(*args)
         Map validatedShMap = validateShMap(shMap)
-        logger.stepStart("'${validatedShMap.script}' '${validatedShMap.label}' (Execute)")
+        def scriptInline = validatedShMap.script
+            .tokenize('\n')
+            .collect { it.replace('\\', '').trim() }
+            .findAll { it }
+            .join('')
+
+        logger.stepStart("${validatedShMap.label}\n📜 Command: ${scriptInline}")
 
         if (validatedShMap.returnStatus) {
             return executeReturnStatus(validatedShMap)
