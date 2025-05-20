@@ -1,54 +1,116 @@
 import utils.GitLibrary
 import utils.ShellLibrary
 
-def checkoutAndCleanProjectWorkspace() {
-    boolean isProjectDirectoryExists = fileExists(env.PROJECT_DIR)
-    logger.stepInfo("Project directory exists: ${isProjectDirectoryExists}")
-    boolean hasGitDirectory = fileExists("${env.PROJECT_DIR}/.git")
-    logger.stepInfo("Has git directory: ${hasGitDirectory}")
-    boolean isGitIndexLockExists = fileExists("${env.PROJECT_DIR}/.git/index.lock")
-    logger.stepInfo("Has git index lock file: ${isGitIndexLockExists}")
+def runUnityPrepStage() {
+    logger.stepsGroupStart('Get Unity Executable & Synchronize Unity and Rider IDE solution files')
+    dir(env.PROJECT_DIR) {
+        env.UNITY_EXECUTABLE = shellScriptHelper(ShellLibrary.GetUnityExecutable, [env.WORKSPACE, env.PROJECT_DIR])
+        def unityUtil = load("${env.WORKSPACE}/groovy/unityHelper.groovy")
+        unityUtil.runUnityStage('Rider', 'Synchronizing Unity and Rider IDE solution files failed')
+    }
+    logger.stepsGroupEnd('Get Unity Executable & Synchronize Unity and Rider IDE solution files')
+}
 
-    if (isProjectDirectoryExists) {
-        dir(env.PROJECT_DIR) {
-                logger.stepInfo("Project directory: ${env.PROJECT_DIR}")
-                if (hasGitDirectory) {
-                    shellScriptHelper(GitLibrary.ShowCurrentBranch)
-                    shellScriptHelper(GitLibrary.FetchBranch, [env.PR_BRANCH])
-                    if (isGitIndexLockExists) {
-                        shellScriptHelper(GitLibrary.RemoveIndexLock)
-                    }
-                    int branchExists = shellScriptHelper(GitLibrary.CheckBranchExists, [env.PR_BRANCH])
-                    if (branchExists != 0) {
-                        logger.stepError("Branch ${env.PR_BRANCH} does not exist in the remote repository.")
-                    }
-                    shellScriptHelper(GitLibrary.ResetHardHead)
-                    shellScriptHelper(GitLibrary.CleanUntracked)
-                    shellScriptHelper(GitLibrary.CheckoutBranch, [env.PR_BRANCH])
-                    shellScriptHelper(GitLibrary.ResetHardOriginBranch, [env.PR_BRANCH])
-                    shellScriptHelper(GitLibrary.ShowCurrentBranch)
-                    shellScriptHelper(GitLibrary.Pull)
-                } else {
-                    // Warning: Delete project dir from workspace to avoid CWD error, then re-clone.
-                    dir(env.WORKSPACE) {
-                        // See Jenkins doc for deleteDir:
-                        // https://www.jenkins.io/doc/pipeline/steps/workflow-basic-steps/#deletedir-recursively-delete-the-current-directory-from-the-workspace
-                        dir(env.PROJECT_DIR) {
-                            deleteDir()
-                        }
-                        shellScriptHelper(GitLibrary.CloneRepository, [env.REPO_SSH, env.PROJECT_DIR])
-                    }
-                }
-        }
-    } else {
+def cloneProject() {
+    logger.stepStart("Clone Git repository from ${env.REPO_SSH} into ${env.PROJECT_DIR}")
+    dir(env.WORKSPACE) {
         shellScriptHelper(GitLibrary.CloneRepository, [env.REPO_SSH, env.PROJECT_DIR])
     }
 }
 
+def deleteAndRecloneProject() {
+    logger.stepStart('Delete and re-clone due to missing .git directory')
+    dir(env.WORKSPACE) {
+        dir(env.PROJECT_DIR) {
+            // Jenkins doc for deleteDir:
+            // https://www.jenkins.io/doc/pipeline/steps/workflow-basic-steps/#deletedir-recursively-delete-the-current-directory-from-the-workspace
+            deleteDir()
+        }
+        shellScriptHelper(GitLibrary.CloneRepository, [env.REPO_SSH, env.PROJECT_DIR])
+    }
+}
+
+def cleanIfDirty() {
+    dir(env.PROJECT_DIR) {
+        String statusPorcelainOutput = shellScriptHelper(GitLibrary.StatusPorcelain).trim()
+
+        if (statusPorcelainOutput == '') {
+            logger.stepInfo('Working directory and index are clean.')
+        } else if (statusPorcelainOutput.startsWith('fatal:')) {
+            logger.stepError("${statusPorcelainOutput}")
+        } else {
+            logger.stepInfo("Working directory and index changes detected.\n${statusPorcelainOutput}")
+
+            boolean isUntrackedFiles = false
+            boolean isIgnoredFiles = false
+            boolean isUncommittedChanges = false
+
+            statusPorcelainOutput.split('\n').each { line ->
+                String trimmedLine = line.trim()
+                if (trimmedLine.startsWith('M') || trimmedLine.startsWith('A') || trimmedLine.startsWith('D')) {
+                    isUncommittedChanges = true
+                } else if (trimmedLine.startsWith('??')) {
+                    isUntrackedFiles = true
+                } else if (trimmedLine.startsWith('!!')) {
+                    isIgnoredFiles = true
+                }
+            }
+
+            if (isUncommittedChanges) {
+                logger.stepInfo('Working directory and index changes detected.')
+                shellScriptHelper(GitLibrary.ResetHard)
+            }
+
+            if (isUntrackedFiles) {
+                logger.stepInfo('Untracked files detected.')
+                shellScriptHelper(GitLibrary.CleanUntracked)
+            }
+
+            if (isIgnoredFiles) {
+                logger.stepAttention('Ignored files detected.')
+            }
+        }
+    }
+}
+
+def prepareExistingGitProject(boolean isGitIndexLockExists, String targetBranch) {
+    logger.stepsGroupStart('Checkout & Clean Project Workspace')
+    dir(env.PROJECT_DIR) {
+        if (isGitIndexLockExists) {
+            shellScriptHelper(GitLibrary.RemoveIndexLock)
+        }
+
+        String currentBranch = shellScriptHelper(GitLibrary.ShowCurrentBranch).trim()
+        if (currentBranch.startsWith('fatal:')) {
+            logger.stepError("${currentBranch}")
+        } else if (currentBranch == '') {
+            logger.stepWarning('Detached HEAD: no branch name returned.')
+        }
+
+        cleanIfDirty()
+        shellScriptHelper(GitLibrary.CheckoutBranch, [targetBranch])
+
+        if (targetBranch != currentBranch) {
+            logger.stepAttention("Branch changed from ${currentBranch} → ${targetBranch}, cleaning workspace again.")
+            cleanIfDirty()
+        }
+
+        int fetchStatus = shellScriptHelper(GitLibrary.FetchOriginBranchReturnStatus, [targetBranch])
+        if (fetchStatus != 0) {
+            String error = shellScriptHelper(GitLibrary.FetchOriginBranchReturnStdout, [targetBranch])
+            logger.stepError("Failed to fetch ${targetBranch}:\n${error}")
+        } else {
+            shellScriptHelper(GitLibrary.ResetHardOriginBranch, [targetBranch])
+            shellScriptHelper(GitLibrary.Pull)
+        }
+    }
+    logger.stepsGroupEnd('Checkout & Clean Project Workspace')
+}
+
 def synchronizeWithDefaultBranch() {
+    logger.stepsGroupStart('Synchronize with Default Branch')
     dir(env.PROJECT_DIR) {
         String defaultBranch = shellScriptHelper(GitLibrary.GetOriginDefaultBranch)
-        shellScriptHelper(GitLibrary.FetchOrigin)
         int defaultBranchExists = shellScriptHelper(GitLibrary.CheckOriginBranchExists, [defaultBranch])
         if (defaultBranchExists != 0) {
             logger.stepError("Branch ${defaultBranch} does not exist in the remote repository.")
@@ -66,48 +128,56 @@ def synchronizeWithDefaultBranch() {
         //TODO: Sending a message to Bitbucket about this issue.
         }
     }
+    logger.stepsGroupEnd('Synchronize with Default Branch')
 }
 
 def call() {
     script {
-        String stepsGroupName = ''
         logger.stageStart(env.STAGE_NAME)
 
-        stepsGroupName = 'Checkout & Clean Project Workspace'
-        logger.stepsGroupStart(stepsGroupName)
+        logger.stepsGroupStart('Validate Project Workspace')
+        boolean isProjectDirectoryExists = fileExists(env.PROJECT_DIR)
+        if (!isProjectDirectoryExists) {
+            logger.stepAttention("Project directory does not exist: ${env.PROJECT_DIR}")
+        }
+        boolean hasGitDirectory = fileExists("${env.PROJECT_DIR}/.git")
+        if (!hasGitDirectory) {
+            logger.stepAttention("Git directory does not exist: ${env.PROJECT_DIR}/.git")
+        }
+        boolean isGitIndexLockExists = fileExists("${env.PROJECT_DIR}/.git/index.lock")
+        if (isGitIndexLockExists) {
+            logger.stepAttention("Git index lock file exists: ${env.PROJECT_DIR}/.git/index.lock")
+        }
+        String targetBranch = (env.PR_STATE == 'MERGED') ? env.DESTINATION_BRANCH : env.PR_BRANCH
 
-        checkoutAndCleanProjectWorkspace()
+        logger.stepsGroupEnd('Validate Project Workspace')
 
-        logger.stepsGroupEnd(stepsGroupName)
-
-        stepsGroupName = 'Synchronize with Default Branch'
-        logger.stepsGroupStart(stepsGroupName)
+        if (isProjectDirectoryExists == false) {
+            cloneProject()
+        } else if (isProjectDirectoryExists == true && hasGitDirectory == false) {
+            deleteAndRecloneProject()
+        } else if (isProjectDirectoryExists == true && hasGitDirectory == true) {
+            prepareExistingGitProject(isGitIndexLockExists, targetBranch)
+        } else {
+            logger.stepError("Unexpected state: Project directory exists: ${isProjectDirectoryExists}, Git directory exists: ${hasGitDirectory}")
+        }
 
         if (env.PR_STATE != 'MERGED') {
             synchronizeWithDefaultBranch()
         }
 
-        logger.stepsGroupEnd(stepsGroupName)
-
-        String untrackedFiles = shellScriptHelper(GitLibrary.LfsListUntrackedFiles)
-        if (!untrackedFiles.trim().isEmpty()) {
-            shellScriptHelper(GitLibrary.LfsFetchAndCheckout)
+        String missingFiles = shellScriptHelper(GitLibrary.LfsFilesMissingFromGitIndex)
+        if (!missingFiles.trim().isEmpty()) {
+            int lfsFetchAndCheckoutStatus = shellScriptHelper(GitLibrary.LfsFetchAndCheckout)
+            if (lfsFetchAndCheckoutStatus != 0) {
+                logger.stepError('LFS fetch/checkout may have failed')
+            } else {
+                logger.stepInfo('LFS fetch/checkout completed successfully')
+            }
         }
 
         if (env.PROJECT_TYPE == 'Unity_Project') {
-            stepsGroupName = 'Get Unity Executable & Synchronize Unity and Rider IDE solution files'
-            logger.stepsGroupStart(stepsGroupName)
-
-            dir(env.PROJECT_DIR) {
-                env.UNITY_EXECUTABLE = shellScriptHelper(ShellLibrary.GetUnityExecutable, [env.WORKSPACE, env.PROJECT_DIR])
-
-                String stageName = 'Rider'
-                String errorMassage = 'Synchronizing Unity and Rider IDE solution files failed'
-                def unityUtil = load("${env.WORKSPACE}/groovy/unityHelper.groovy")
-                unityUtil.runUnityStage(stageName, errorMassage)
-            }
-
-            logger.stepsGroupEnd(stepsGroupName)
+            runUnityPrepStage()
         }
 
         logger.stageEnd(env.STAGE_NAME)

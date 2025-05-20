@@ -104,7 +104,7 @@ pipeline {
                 currentBuild.description = "${env.PR_BRANCH}"
                 dir(env.PROJECT_DIR) {
                     shellScriptHelper(GitLibrary.ShowCurrentBranch)
-                    shellScriptHelper(GitLibrary.ResetHardHead)
+                    shellScriptHelper(GitLibrary.ResetHard)
                     shellScriptHelper(GitLibrary.CleanUntracked)
                     shellScriptHelper(GitLibrary.CheckoutBranch, [env.DESTINATION_BRANCH])
                     shellScriptHelper(GitLibrary.ShowCurrentBranch)

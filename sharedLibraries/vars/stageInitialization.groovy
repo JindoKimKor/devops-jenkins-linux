@@ -23,8 +23,6 @@ def assignReportPath() {
 
 def call() {
     script {
-        String stepsGroupName = ''
-
         shellScriptHelper(ShellLibrary.PrintJenkinsEnv)
 
         logger.stepInfo("FULL_REQUEST_BODY: ${env.FULL_REQUEST_BODY}")
@@ -32,8 +30,7 @@ def call() {
         logger.stageStart(env.STAGE_NAME)
 
         // === STEPS Group: Set Up Environment Variables ===
-        stepsGroupName = 'Set Up Environment Variables'
-        logger.stepsGroupStart(stepsGroupName)
+        logger.stepsGroupStart('Set Up Environment Variables')
 
         logger.stepInfo("X-Event-Key: ${env.x_event_key}")
 
@@ -74,13 +71,18 @@ def call() {
         env.FOLDER_NAME = "${env.JOB_NAME}".split('/').first()
         logger.stepInfo("Get folder name: ${env.FOLDER_NAME}")
 
-        shellScriptHelper(GitLibrary.FetchOrigin)
+        dir(env.PROJECT_DIR) {
+            int fetchOriginExitCode = shellScriptHelper(GitLibrary.FetchOriginReturnStatus)
+            if (fetchOriginExitCode != 0) {
+                String fetchOriginStdout = shellScriptHelper(GitLibrary.FetchOriginReturnStdout)
+                logger.stepError("Failed to fetch origin: \n${fetchOriginStdout}")
+            }
+        }
 
-        logger.stepsGroupEnd(stepsGroupName)
+        logger.stepsGroupEnd('Set Up Environment Variables')
 
         // === STEPS Group: Send Build Status to Bitbucket ===
-        stepsGroupName = 'Send Build Status to Bitbucket'
-        logger.stepsGroupStart(stepsGroupName)
+        logger.stepsGroupStart('Send Build Status to Bitbucket')
 
         def bitbucketApiHelperResponse = bitbucketApiHelper(
             bitbucketApiLibrary.createBuildStatusForCommit(
@@ -90,7 +92,7 @@ def call() {
         )
         logger.stepInfo("Bitbucket API Helper Response: \n${bitbucketApiHelperResponse}")
 
-        logger.stepsGroupEnd(stepsGroupName)
+        logger.stepsGroupEnd('Send Build Status to Bitbucket')
 
         logger.stageEnd(env.STAGE_NAME)
     }

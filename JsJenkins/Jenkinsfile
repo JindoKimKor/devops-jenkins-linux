@@ -34,13 +34,19 @@ pipeline {
                 [key: 'PR_REPO_NAME', value: '$.repository.name'],
                 [key: 'PR_COMMIT', value: '$.pullrequest.source.commit.hash'],
                 [key: 'PR_PROJECT', value: '$.repository.full_name'],
-                [key: 'PR_STATE', value: '$.pullrequest.state']
+                [key: 'PR_STATE', value: '$.pullrequest.state'],
+                [key: 'FULL_REQUEST_BODY', value: '$']
                 /* groovylint-enable DuplicateStringLiteral */
+            ],
+            genericHeaderVariables: [
+                // Warning: Please do not change the case of the key 'X-Event-Key' or use underscore instead of hyphen,
+                // or the trigger will not work.
+                [key: 'X-Event-Key', regexpFilter: '']
             ],
 
             tokenCredentialId: 'trigger-token',
             regexpFilterText: '$PR_STATE',
-            regexpFilterExpression: 'OPEN'
+            regexpFilterExpression: '^(?!MERGED$).*' // This will allow all states except MERGED
         )
     }
 
@@ -60,8 +66,16 @@ pipeline {
     }
 
     stages {
-        // Prepare WORKSPACE: Environment Setup, WORKSPACE Preparation(Branch Management),
-        //  Unity Setup, Initial running the project on Unity Editor
+        stage('Jenkins Initialization') {
+            steps {
+                stageInitialization()
+            }
+        }
+        stage('Project Preparation') {
+            steps {
+                stageProjectPrepare()
+            }
+        }
         stage('Prepare WORKSPACE') {
             steps {
                 dir("${PROJECT_DIR}") {

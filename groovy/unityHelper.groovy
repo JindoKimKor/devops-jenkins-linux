@@ -207,7 +207,9 @@ int runUnityBatchMode(String unityExecutable, String projectDirectory, String re
     batchModeBaseCommand = "${unityExecutable} \
         -projectPath ${projectDirectory} \
         -batchmode \
-        -logFile ${logFilePath}"
+        -logFile ${logFilePath} \
+        -timestamps \
+        -stackTraceLogType Full"
 
     // Generate test run arguments
     testRunArgs = [EDIT_MODE, PLAY_MODE].contains(stageName) ? getTestRunArgs(reportDirectory, stageName) : ''

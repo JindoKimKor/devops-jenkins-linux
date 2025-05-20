@@ -33,16 +33,35 @@ package utils
 
 class GitLibrary {
 
-    static final Closure FetchOrigin = {
+    static final Closure FetchOriginReturnStatus = {
         [
             script: 'git fetch origin',
             label: 'Fetch all remote branches from origin',
+            returnStatus: true
         ]
     }
-    static final Closure FetchBranch = { String branchName ->
+
+    static final Closure FetchOriginReturnStdout = {
+        [
+            script: 'git fetch origin 2>&1',
+            label: 'Fetch all remote branches from origin',
+            returnStdout: true
+        ]
+    }
+
+    static final Closure FetchOriginBranchReturnStatus = { String branchName ->
         [
             script: "git fetch origin ${branchName}",
             label: "Fetch remote branch '${branchName}' from origin",
+            returnStatus: true
+        ]
+    }
+
+    static final Closure FetchOriginBranchReturnStdout = { String branchName ->
+        [
+            script: "git fetch origin ${branchName} 2>&1",
+            label: "Fetch remote branch '${branchName}' from origin",
+            returnStdout: true
         ]
     }
 
@@ -61,10 +80,59 @@ class GitLibrary {
         ]
     }
 
+    /**
+     * Purpose: Attempt to get the current Git branch name, including stderr output if it fails.
+     *
+     * Behavior:
+     *   - On success: returns branch name (e.g. "main")
+     *   - On detached HEAD: returns an empty string ""
+     *   - On error (e.g., no .git): returns `fatal: ...` in output (captured from stderr)
+     *
+     * Developer-intended use:
+     *   Use `returnStdout: true` to capture both stdout and stderr together for parsing or debugging
+     *
+     * Action: Runs `git branch --show-current 2>&1`
+     */
     static final Closure ShowCurrentBranch = {
         [
-            script: 'git branch --show-current',
-            label: 'Display name of the currently checked-out Git branch',
+            script: 'git branch --show-current 2>&1',
+            label: 'Get current Git branch with full output (stdout + stderr)',
+            returnStdout: true
+        ]
+    }
+
+    /**
+     * Purpose: Check the current working directory and staging area for any modifications
+     *          compared to the latest commit (HEAD), in a script-friendly format.
+     *
+     * Affects:
+     *   ✅ index (staging area) → inspected
+     *   ✅ working directory → inspected
+     *   ✅ untracked files → detected (with `??`)
+     *   ✅ ignored files → detected (with `!!`)
+     *
+     * Output:
+     *   - Each line is a two-character status code followed by the filename.
+     *   - Codes include:
+     *       M  → Modified
+     *       A  → Added
+     *       D  → Deleted
+     *       ?? → Untracked
+     *       !! → Ignored (i.e., listed in .gitignore)
+     *
+     * Format:
+     *   - Output is minimal and machine-parsable (no headers or colors).
+     *   - Used for scripting and decision-making in CI/CD pipelines.
+     *
+     * Example Output:
+     *   " M file1.txt\n?? newfile.tmp\n!! node_modules/"
+     *
+     * Action: Runs `git status --porcelain`
+     */
+    static final Closure StatusPorcelain = {
+        [
+            script: 'git status --porcelain 2>&1',
+            label: 'Get working directory and index changes in porcelain format',
             returnStdout: true
         ]
     }
@@ -81,34 +149,133 @@ class GitLibrary {
     }
 
     /**
-     * Purpose: Discard all local changes (staged and unstaged) and reset to HEAD.
-     * Warning: This is a destructive operation for local modifications.
-     * Action:  Runs `git reset --hard`.
+     * Purpose: Forcefully restore both the **working directory** and the **staging area (index)**
+     *          to match the latest commit (HEAD), discarding all local changes.
+     *
+     * Affects:
+     *   ✅ index (staging area) → fully reset to HEAD
+     *   ✅ working directory → overwritten to match HEAD
+     *   ❌ untracked files → NOT affected
+     *   ❌ ignored files (.gitignore) → NOT affected
+     *
+     * Equivalent Command:
+     *   git reset --hard
+     *
+     * Comparison to other reset modes:
+     *   - `--soft`   → keeps both working directory & index, only moves HEAD
+     *   - `--mixed`  → resets index (unstages), keeps working directory changes
+     *   - `--hard`   → resets both index and working directory (most destructive)
+     *   - `--merge`  → like hard but preserves uncommitted merge changes
+     *   - `--keep`   → like hard but aborts if working directory has changes
+     *
+     * Use Case:
+     *   - Clean up dirty repository in CI/CD
+     *   - Recover from broken or conflicting working states
+     *
+     * Warning:
+     *   🚨 This is a destructive operation — ALL local **tracked** changes (both staged & unstaged)
+     *       will be permanently lost and cannot be recovered unless you have backups or use `reflog`
+     *
+     * Action: Runs `git reset --hard`
      */
-    static final Closure ResetHardHead = {
+    static final Closure ResetHard = {
         [
             script: 'git reset --hard',
-            label: 'Discard local changes and reset to HEAD (git reset --hard)',
+            label: 'Reset index and working directory to match HEAD (staged + unstaged)',
             returnStdout: true
         ]
     }
 
     /**
-     * Purpose: Remove all untracked files and directories.
-     * Warning: This is a destructive operation for non-Git tracked files.
-     * Action:  Runs `git clean -fd`.
+     * Purpose: Remove all **untracked files and directories** from the working directory,
+     *          leaving only files that are tracked by Git.
+     *
+     * Affects:
+     *   ❌ index (staging area) → not affected
+     *   ❌ tracked files → not affected
+     *   ✅ untracked files → deleted (files not under version control)
+     *   ✅ untracked directories → deleted
+     *   ❌ ignored files (listed in .gitignore) → not affected
+     *
+     * Equivalent to:
+     *   git clean -fd
+     *
+     * Use Case:
+     *   - Safe cleanup in CI/CD environments
+     *   - Use after checking for `??` entries from `git status --porcelain`
+     *
+     * Example:
+     *   Suppose `git status --porcelain` shows:
+     *     ?? temp.txt
+     *     ?? logs/debug/
+     *
+     *   This command will remove both `temp.txt` and `logs/debug/`,
+     *   but **will not** touch `.gitignored` paths like `node_modules/` or `build/`
+     *
+     * Warning:
+     *   - This is a destructive operation — untracked files are **permanently deleted**
+     *   - Use `git clean -fdx` if you also want to delete `.gitignore`-ed files (**not recommended** by default)
+     *
+     * Action: Runs `git clean -fd`
      */
     static final Closure CleanUntracked = {
         [
             script: 'git clean -fd',
-            label: 'Remove untracked files and directories (git clean -fd)',
+            label: 'Remove all untracked files and directories',
             returnStdout: true
         ]
     }
 
     /**
-     * Purpose: Checkout a specific branch.
-     * Action:  Runs `git checkout <branchName>`.
+     * Purpose: Revert all **unstaged changes** in the working directory
+     *          to match the latest commit (HEAD), **without affecting the index (staging area)**.
+     *
+     * Affects:
+     *   ✅ working directory → restored (unstaged changes discarded)
+     *   ❌ index (staging area) → NOT affected
+     *   ❌ untracked files → NOT affected
+     *   ❌ ignored files → NOT affected
+     *
+     * Equivalent to:
+     *   git restore .
+     *
+     * Use Case:
+     *   - When you want to discard **unstaged edits** but keep staged changes intact
+     *   - Softer alternative to `git reset --hard`
+     *
+     * Example:
+     *   - You edited `file.txt` but haven’t staged it yet (`git add` not run)
+     *   - Running `git restore .` will discard those edits
+     *   - If `file2.cs` is already staged, it will remain unchanged
+     *
+     * Warning:
+     *   - Does **not touch untracked files** (use `git clean -fd` separately)
+     *   - Does **not restore staged changes** (use `git reset` or `git restore --staged` for that)
+     *
+     * Action: Runs `git restore .`
+     */
+    static final Closure RestoreWorkingDirectory = {
+        [
+            script: 'git restore .',
+            label: 'Restore working directory to match HEAD (unstaged only)',
+            returnStdout: true
+        ]
+    }
+
+    /**
+     * Purpose: Switch to the specified branch and update HEAD to point to it.
+     *
+     * Affects:
+     *   ✅ HEAD → updated to the target branch
+     *   ✅ working directory → updated to match target branch (with file changes)
+     *   ✅ index (staging area) → also updated
+     *   ⚠️ Local modifications → may prevent checkout if they would be overwritten
+     *
+     * Warning:
+     *   - Uncommitted changes (staged or unstaged) in tracked files may block checkout
+     *   - Untracked files usually remain, but may also block checkout if a file of the same name exists in the target branch
+     *
+     * Action:  Runs `git checkout <branchName>`
      */
     static final Closure CheckoutBranch = { String branchName ->
         [
@@ -239,36 +406,74 @@ class GitLibrary {
     }
 
     /**
-    * Purpose: Prepare arguments to list LFS files that are present locally but not yet tracked by Git (status '-').
-    * This helps identify files potentially missed by `git add`, often due to case-insensitivity discrepancies
-    * between filenames and `.gitattributes` patterns (e.g., 'File.ABC' on Windows vs. '*.abc' pattern/Linux).
-    * Particularly useful in mixed Windows/Linux environments.
-    * Action:  Prepare arguments for the 'sh' step to retrieve a list of files managed by Git LFS
-    * but not yet tracked by Git (untracked).
-    */
-    static final Closure LfsListUntrackedFiles = {
+     * Purpose: List files that are **tracked by Git LFS**, but **not yet staged or committed in Git**.
+     *
+     * These are LFS-managed files with status `-` from `git lfs ls-files`, which means:
+     *   - They are present locally
+     *   - They are referenced in `.gitattributes` as LFS files
+     *   - But they have not been added via `git add` yet (i.e., not in Git index)
+     *
+     * Affects:
+     *   ✅ LFS tracked files → inspected (via `git lfs ls-files`)
+     *   ❌ Normal Git tracked/untracked files → not inspected
+     *
+     * Use Case:
+     *   - Especially useful in **cross-platform teams** (e.g., Windows ↔ Linux)
+     *   - Case-insensitive OS (Windows) may allow filenames like `File.ABC`
+     *   - Meanwhile, `.gitattributes` may expect `*.abc`, leading to mismatches
+     *   - This results in files that are LFS-tracked by pattern but silently **not added to Git**
+     *
+     * Example:
+     *   - `.gitattributes` → `*.fbx filter=lfs diff=lfs merge=lfs -text`
+     *   - `model.FBX` exists on disk (Windows) and is treated as matched
+     *   - But Git on Linux (case-sensitive) doesn’t match it to `*.fbx`
+     *   - So `git lfs ls-files` shows it as `- model.FBX`, indicating **missing from Git index**
+     *
+     * Equivalent to:
+     *   git lfs ls-files | awk '$2 == "-" {print $3}'
+     *
+     * Action: Prepares shell script to list LFS files missing from Git index
+     */
+    static final Closure LfsFilesMissingFromGitIndex = {
         [
             script: '''
             git lfs ls-files | \\
             awk '$2 == "-" {print $3}'
             '''.stripIndent().trim(),
-            label: 'List untracked Git LFS files',
+            label: 'List Git LFS files that are missing from Git index',
             returnStdout: true
         ]
     }
 
     /**
-    * Purpose: Ensure Git LFS file content is downloaded from the remote LFS store and
-    * correctly populated (checked out) into the local working directory, replacing any pointer files.
-    * Action:  Defines the script to run `git lfs fetch && git lfs checkout`. The `&&` ensures checkout
-    * only runs if the fetch is successful.
-    */
+     * Purpose: Ensure all Git LFS files referenced in the repository are properly fetched
+     *          from the remote LFS store and checked out (i.e., materialized) into the working directory.
+     *
+     * This resolves the issue where Git LFS files exist as lightweight pointer files (e.g., 128-byte SHA pointers)
+     * instead of full binary content — which can happen after clone or checkout.
+     *
+     * Action:
+     *   - Runs `git lfs fetch && git lfs checkout 2>&1`
+     *   - `fetch`: Downloads required LFS objects from the LFS server
+     *   - `checkout`: Replaces pointer files in working directory with actual content
+     *
+     * Use Case:
+     *   - After switching branches that contain new or updated LFS files
+     *   - After detecting LFS files that are missing from Git index (`-` status)
+     *   - After a fresh clone where Git has pointers but LFS content isn’t present yet
+     *
+     * Equivalent to:
+     *   git lfs fetch && git lfs checkout 2>&1
+     *
+     * Notes:
+     *   - (Deprecated) `2>&1` is used to merge stderr into stdout for full log visibility
+     *   - (Deprecated) `returnStdout` allows the script to capture logs and display them programmatically
+     *   - Use `returnStatus` instead to focus on success/failure of the operation
+     */
     static final Closure LfsFetchAndCheckout = {
         [
-            script: '''
-            git lfs fetch && git lfs checkout
-            '''.stripIndent().trim(),
-            label: 'Fetch and checkout Git LFS content',
+            script: 'git lfs fetch && git lfs checkout 2>&1',
+            label: 'Fetch and checkout Git LFS content into working directory',
             returnStatus: true
         ]
     }
