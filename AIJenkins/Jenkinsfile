@@ -117,7 +117,7 @@ stage('AI Code Analysis')
 
                 if (!aiQualityGate.passed) 
                 {
-                    catchError(stageResult: resultStatus.STAGE_STATUS.FAILURE) {
+                    catchError(stageResult: Status.STAGE_STATUS.FAILURE) {
                         echo "AI Quality gate failed! Critical issues: ${aiQualityGate.criticalIssues}/${aiQualityGate.criticalThreshold}, Major issues: ${aiQualityGate.majorIssues}/${aiQualityGate.majorThreshold}"
                         error('AI Analysis quality gate failed!')
                     }
