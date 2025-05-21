@@ -347,8 +347,8 @@ def main():
     logger.info(f"Starting AI code analysis on {args.path}")
     logger.info(f"Using model: {args.model}")
     
-    # Create requirements file if needed
-    create_requirements_file()
+    # # Create requirements file if needed
+    # create_requirements_file()
     
     # Load model and tokenizer if transformers is available
     model = None
