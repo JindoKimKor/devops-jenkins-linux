@@ -34,7 +34,7 @@ def runAiAnalysis(String projectDir, String reportDir) {
     def result = sh(
         script: """
             . "${env.WORKSPACE}/ai_env/bin/activate"
-            python "${env.WORKSPACE}/ai_code_analysis.py" \
+            python "${env.WORKSPACE}/python/ai_code_analysis.py" \
                 --path "${projectDir}" \
                 --verbose
             deactivate

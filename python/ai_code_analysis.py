@@ -8,6 +8,7 @@ import os
 import sys
 import glob
 import argparse
+import json
 from concurrent.futures import ThreadPoolExecutor
 import subprocess
 import re
@@ -225,11 +226,70 @@ def print_analysis_results(issues):
     
     print("\n===== END OF ANALYSIS =====")
 
+def generate_json_report(issues):
+    """Generate a JSON report from the analysis results."""
+    # Count issues by severity
+    severity_counts = {
+        'CRITICAL': 0,
+        'MAJOR': 0,
+        'MINOR': 0,
+        'INFO': 0,
+        'WARNING': 0
+    }
+    
+    for issue in issues:
+        severity = issue.get('severity', 'INFO')
+        if severity in severity_counts:
+            severity_counts[severity] += 1
+    
+    # Group issues by file
+    issues_by_file = {}
+    for issue in issues:
+        file_path = issue['file']
+        if file_path not in issues_by_file:
+            issues_by_file[file_path] = []
+        issues_by_file[file_path].append(issue)
+    
+    # Create the report object
+    report = {
+        'summary': {
+            'total_issues': len(issues),
+            'files_analyzed': len(issues_by_file),
+            'severity_counts': severity_counts
+        },
+        'issues_by_file': {}
+    }
+    
+    # Add detailed issues by file
+    for file_path, file_issues in issues_by_file.items():
+        report['issues_by_file'][file_path] = []
+        for issue in file_issues:
+            report['issues_by_file'][file_path].append({
+                'severity': issue.get('severity', 'INFO'),
+                'message': issue.get('message', 'No message'),
+                'line': issue.get('line', 'N/A'),
+                'source': issue.get('source', 'unknown')
+            })
+    
+    return report
+
+def save_json_report(report, output_path):
+    """Save the JSON report to a file."""
+    try:
+        with open(output_path, 'w', encoding='utf-8') as f:
+            json.dump(report, f, indent=2)
+        logger.info(f"JSON report saved to {output_path}")
+        return True
+    except Exception as e:
+        logger.error(f"Error saving JSON report: {e}")
+        return False
+
 def main():
     parser = argparse.ArgumentParser(description='AI Code Analysis Tool')
     parser.add_argument('--path', required=True, help='Path to the codebase to analyze')
     parser.add_argument('--model', default='microsoft/codebert-base', help='Hugging Face model to use')
     parser.add_argument('--verbose', action='store_true', help='Enable verbose output')
+    parser.add_argument('--report', default='report.json', help='Path to save JSON report')
     args = parser.parse_args()
     
     if args.verbose:
@@ -282,6 +342,17 @@ def main():
     # Display results directly in console
     logger.info(f"Analysis complete. Found {len(all_issues)} issues.")
     print_analysis_results(all_issues)
+    
+    # Generate and save JSON report
+    report = generate_json_report(all_issues)
+    report_path = args.report
+    # Ensure the report is saved in the workspace root
+    if not os.path.isabs(report_path):
+        workspace = os.environ.get('WORKSPACE', os.getcwd())
+        report_path = os.path.join(workspace, report_path)
+    
+    logger.info(f"Saving JSON report to {report_path}")
+    save_json_report(report, report_path)
     
     # Return success
     return 0

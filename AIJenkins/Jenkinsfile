@@ -106,7 +106,8 @@ stage('AI Code Analysis')
                     
                         python "${env.WORKSPACE}/python/ai_code_analysis.py" \
                             --path "${PROJECT_DIR}" \
-                            --verbose
+                            --verbose \
+                            --report "${env.WORKSPACE}/report.json"
                     """,
                     returnStdout: true
                 )
@@ -128,7 +129,6 @@ stage('AI Code Analysis')
         }
     }
 }
-
 
 
         stage('Static Analysis') {
