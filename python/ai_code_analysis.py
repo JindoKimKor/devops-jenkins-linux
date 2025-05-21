@@ -13,6 +13,7 @@ from concurrent.futures import ThreadPoolExecutor
 import subprocess
 import re
 import logging
+import pkg_resources
 
 # Setup logging
 logging.basicConfig(
@@ -22,13 +23,25 @@ logging.basicConfig(
 )
 logger = logging.getLogger("ai_code_analysis")
 
-# Try importing necessary libraries, install if missing
-# Try importing necessary libraries without requiring virtual environment
+# Automatically install required packages if missing
+required_packages = ['transformers', 'torch', 'tensorflow']
+installed_packages = {pkg.key for pkg in pkg_resources.working_set}
+
+for package in required_packages:
+    if package not in installed_packages:
+        logger.info(f"Installing required package: {package}")
+        subprocess.check_call([sys.executable, '-m', 'pip', 'install', package])
+
+# Try importing necessary libraries after ensuring installation
 try:
+    import torch
     from transformers import AutoTokenizer, AutoModelForSequenceClassification, pipeline
     has_transformers = True
-except ImportError:
-    logger.info("Transformers library not found. Running with pattern-based analysis only.")
+    logger.info("Successfully loaded transformers library")
+    logger.info(f"Using torch version: {torch.__version__}")
+except ImportError as e:
+    logger.error(f"Error importing transformers: {e}")
+    logger.info("Running with pattern-based analysis only.")
     has_transformers = False
 
 # Language extensions mapping
@@ -111,29 +124,49 @@ def analyze_file_with_ai(file_path, model, tokenizer):
 
     # Skip empty files or very large files
     if not content or len(content) > 100000:  # Skip files larger than 100KB
+        logger.debug(f"Skipping {file_path}: Empty or too large")
         return []
 
-    # Initialize the code quality classifier
-    classifier = pipeline("text-classification", 
-                         model=model, 
-                         tokenizer=tokenizer)
+    logger.debug(f"Creating classifier pipeline for {file_path}")
+    # Initialize the code quality classifier with device placement
+    try:
+        # Check if GPU is available and use it if possible
+        device = 0 if torch.cuda.is_available() else -1
+        logger.debug(f"Using device: {'GPU' if device == 0 else 'CPU'}")
+        
+        classifier = pipeline(
+            "text-classification", 
+            model=model, 
+            tokenizer=tokenizer,
+            device=device
+        )
+        logger.debug("Pipeline created successfully")
+    except Exception as e:
+        logger.error(f"Error creating pipeline: {e}")
+        return []
     
     # Analyze code quality
     try:
+        logger.debug(f"Starting analysis of {file_path}")
         # For large files, analyze by chunks
         if len(content) > 512:
             chunks = [content[i:i+512] for i in range(0, len(content), 512)]
             results = []
-            for chunk in chunks[:10]:  # Limit to first 10 chunks to avoid excessive processing
+            for i, chunk in enumerate(chunks[:10]):  # Limit to first 10 chunks
+                logger.debug(f"Analyzing chunk {i+1}/{min(10, len(chunks))}")
                 result = classifier(chunk)
                 results.append(result[0])
+                logger.debug(f"Chunk score: {result[0]['score']}")
         else:
+            logger.debug("Analyzing whole file at once")
             results = [classifier(content)[0]]
+            logger.debug(f"File score: {results[0]['score']}")
         
         # Extract average score
         avg_score = sum(result['score'] for result in results) / len(results)
+        logger.debug(f"Average score: {avg_score}")
         
-        # Generate insights based on score
+        # Basic code quality analysis based on score
         if avg_score < 0.4:
             message = "Code quality concerns: Consider refactoring for better maintainability"
             severity = "CRITICAL"
@@ -143,7 +176,20 @@ def analyze_file_with_ai(file_path, model, tokenizer):
         else:
             message = "Good code quality: Well-structured code"
             severity = "INFO"
-            
+        
+        # Analyze code patterns for common issues
+        common_issues = []
+        if "try" in content and "except:" in content and "Exception" not in content:
+            common_issues.append("Bare except clause detected")
+        
+        if content.count("TODO") > 0:
+            common_issues.append(f"Found {content.count('TODO')} TODO comments")
+        
+        # Include common issues in the analysis
+        if common_issues:
+            message += f" - Issues: {', '.join(common_issues)}"
+        
+        logger.debug(f"AI analysis complete for {file_path}")
         return [{
             'file': file_path,
             'line': 1,  # AI analysis is for the whole file
@@ -155,6 +201,7 @@ def analyze_file_with_ai(file_path, model, tokenizer):
         
     except Exception as e:
         logger.error(f"Error in AI analysis for {file_path}: {e}")
+        logger.error(f"Exception details: {str(e)}")
         return []
 
 def find_files_to_analyze(base_path, ignore_patterns=None):
@@ -287,9 +334,11 @@ def save_json_report(report, output_path):
 def main():
     parser = argparse.ArgumentParser(description='AI Code Analysis Tool')
     parser.add_argument('--path', required=True, help='Path to the codebase to analyze')
-    parser.add_argument('--model', default='microsoft/codebert-base', help='Hugging Face model to use')
+    parser.add_argument('--model', default='distilbert-base-uncased', help='Hugging Face model to use')
     parser.add_argument('--verbose', action='store_true', help='Enable verbose output')
     parser.add_argument('--report', default='report.json', help='Path to save JSON report')
+    parser.add_argument('--ai-only', action='store_true', help='Run only AI analysis')
+    parser.add_argument('--patterns-only', action='store_true', help='Run only pattern-based analysis')
     args = parser.parse_args()
     
     if args.verbose:
@@ -298,20 +347,38 @@ def main():
     logger.info(f"Starting AI code analysis on {args.path}")
     logger.info(f"Using model: {args.model}")
     
+    # Create requirements file if needed
+    create_requirements_file()
+    
     # Load model and tokenizer if transformers is available
     model = None
     tokenizer = None
-    if has_transformers:
+    if has_transformers and not args.patterns_only:
         try:
             logger.info("Loading AI model and tokenizer...")
-            tokenizer = AutoTokenizer.from_pretrained(args.model)
-            model = AutoModelForSequenceClassification.from_pretrained(args.model)
+            # Use a smaller, classification-ready model by default
+            model_name = args.model
+            logger.info(f"Using model: {model_name}")
+            
+            tokenizer = AutoTokenizer.from_pretrained(model_name)
+            model = AutoModelForSequenceClassification.from_pretrained(model_name)
+            
             logger.info("Model loaded successfully")
+            if torch.cuda.is_available():
+                logger.info("CUDA available, will use GPU acceleration")
+                model = model.to('cuda')
+            else:
+                logger.info("CUDA not available, using CPU")
         except Exception as e:
             logger.error(f"Error loading model: {e}")
+            logger.error(f"Detailed error: {str(e)}")
             logger.info("Falling back to pattern-based analysis only")
+            model = None
+            tokenizer = None
+    elif args.patterns_only:
+        logger.info("Running with pattern-based analysis only (--patterns-only flag)")
     else:
-        logger.info("Running without AI analysis - using pattern matching only")
+        logger.info("Transformers library not available. Running with pattern-based analysis only.")
     
     # Find files to analyze
     logger.info("Finding files to analyze...")
@@ -321,23 +388,31 @@ def main():
     # Analyze files
     all_issues = []
     
-    # First run pattern-based analysis (faster)
-    logger.info("Running pattern-based analysis...")
-    with ThreadPoolExecutor(max_workers=os.cpu_count()) as executor:
-        pattern_results = list(executor.map(analyze_file_with_patterns, files))
+    # Run pattern-based analysis if not explicitly disabled
+    if not args.ai_only:
+        logger.info("Running pattern-based analysis...")
+        with ThreadPoolExecutor(max_workers=os.cpu_count()) as executor:
+            pattern_results = list(executor.map(analyze_file_with_patterns, files))
+        
+        for issues in pattern_results:
+            all_issues.extend(issues)
     
-    for issues in pattern_results:
-        all_issues.extend(issues)
-    
-    # Then run AI analysis if model is available
+    # Run AI analysis if model and tokenizer are available
     if model and tokenizer:
         logger.info("Running AI-based analysis...")
+        analyzed_count = 0
         for file_path in files:
             # Only analyze certain file types with AI to save time
             if get_file_language(file_path) in ['javascript', 'python', 'java']:
                 logger.debug(f"AI analyzing {file_path}")
                 ai_issues = analyze_file_with_ai(file_path, model, tokenizer)
                 all_issues.extend(ai_issues)
+                analyzed_count += 1
+                if analyzed_count % 10 == 0:
+                    logger.info(f"AI analyzed {analyzed_count} files so far")
+        logger.info(f"AI analysis completed for {analyzed_count} files")
+    elif args.ai_only:
+        logger.error("AI analysis was requested but transformers library or model loading failed")
     
     # Display results directly in console
     logger.info(f"Analysis complete. Found {len(all_issues)} issues.")

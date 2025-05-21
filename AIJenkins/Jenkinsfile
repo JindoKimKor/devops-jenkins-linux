@@ -97,17 +97,18 @@ stage('AI Code Analysis')
             {
                 def aiUtil = load("${env.WORKSPACE}/groovy/aiHelper.groovy")
 
-                
+                // Install required Python packages first
+                sh """
+                    python -m pip install transformers torch tensorflow --upgrade
+                """
                     
                 def consoleOutput = sh(
-
-            
                     script: """
-                    
                         python "${env.WORKSPACE}/python/ai_code_analysis.py" \
                             --path "${PROJECT_DIR}" \
                             --verbose \
-                            --report "${env.WORKSPACE}/report.json"
+                            --report "${env.WORKSPACE}/report.json" \
+                            --model "distilbert-base-uncased"
                     """,
                     returnStdout: true
                 )
