@@ -1,4 +1,4 @@
-@Library('global-trusted-shared-library@main') _
+@Library('global-trusted-shared-library@Temporary-Branch') _
 
 import resource.Status
 import utils.ShellLibrary
@@ -86,207 +86,203 @@ pipeline {
             }
         }
 
-stage('AI Code Analysis') {
-    steps {
-        script {
-            echo 'Starting AI-powered static code analysis'
-            
-            try {
-                dir("${PROJECT_DIR}") {
-                    def aiUtil = load("${env.WORKSPACE}/groovy/aiHelper.groovy")
-                    
-                    // Validate environment first
-                    if (!aiUtil.validateEnvironment()) {
-                        echo "Environment validation failed, skipping AI analysis"
-                        currentBuild.result = 'UNSTABLE'
-                        return
-                    }
-                    
-                    // Check if analysis should run
-                    if (!aiUtil.shouldRunAnalysis("${PROJECT_DIR}")) {
-                        echo "No code files found or analysis not needed, skipping AI analysis"
-                        return
-                    }
-                    
-                    echo 'Installing required Python packages...'
-                    sh """
+        stage('AI Code Analysis') {
+            steps {
+                script {
+                    echo 'Starting AI-powered static code analysis'
+
+                    try {
+                        dir("${PROJECT_DIR}") {
+                            def aiUtil = load("${env.WORKSPACE}/groovy/aiHelper.groovy")
+
+                            // Validate environment first
+                            if (!aiUtil.validateEnvironment()) {
+                                echo 'Environment validation failed, skipping AI analysis'
+                                currentBuild.result = 'UNSTABLE'
+                                return
+                            }
+
+                            // Check if analysis should run
+                            if (!aiUtil.shouldRunAnalysis("${PROJECT_DIR}")) {
+                                echo 'No code files found or analysis not needed, skipping AI analysis'
+                                return
+                            }
+
+                            echo 'Installing required Python packages...'
+                            sh '''
                         python -m pip install --quiet --upgrade pip
                         python -m pip install --quiet transformers torch tensorflow
-                    """
-                    
-                    // Create unique report filename with timestamp
-                    def timestamp = new Date().format('yyyyMMdd_HHmmss')
-                    def reportFile = "${env.WORKSPACE}/ai_report_${timestamp}.json"
-                    def logFile = "${env.WORKSPACE}/ai_analysis_${timestamp}.log"
-                    
-                    echo "Analysis will save report to: ${reportFile}"
-                    
-                    // Run the AI analysis
-                    def analysisResult = null
-                    def consoleOutput = ""
-                    
-                    try {
-                        echo 'Running AI code analysis...'
-                        consoleOutput = sh(
+                    '''
+
+                            // Create unique report filename with timestamp
+                            def timestamp = new Date().format('yyyyMMdd_HHmmss')
+                            def reportFile = "${env.WORKSPACE}/ai_report_${timestamp}.json"
+                            def logFile = "${env.WORKSPACE}/ai_analysis_${timestamp}.log"
+
+                            echo "Analysis will save report to: ${reportFile}"
+
+                            // Run the AI analysis
+                            def analysisResult = null
+                            def consoleOutput = ''
+
+                            try {
+                                echo 'Running AI code analysis...'
+                                consoleOutput = sh(
                             script: """
                                 set -e
                                 echo "Starting analysis at \$(date)"
                                 echo "Project directory: ${PROJECT_DIR}"
                                 echo "Report file: ${reportFile}"
-                                
+
                                 python "${env.WORKSPACE}/python/ai_code_analysis.py" \
                                     --path "${PROJECT_DIR}" \
                                     --verbose \
                                     --report "${reportFile}" \
                                     --model "distilbert-base-uncased" 2>&1 | tee "${logFile}"
-                                    
+
                                 echo "Analysis completed at \$(date)"
                                 echo "Exit code: \$?"
                             """,
                             returnStdout: true
                         )
-                        
-                        echo "AI Analysis Console Output:"
-                        echo consoleOutput
-                        
-                        // Process the analysis output
-                        analysisResult = aiUtil.processAnalysisOutput(consoleOutput)
-                        
+
+                                echo 'AI Analysis Console Output:'
+                                echo consoleOutput
+
+                                // Process the analysis output
+                                analysisResult = aiUtil.processAnalysisOutput(consoleOutput)
                     } catch (Exception e) {
-                        echo "Error during AI analysis execution: ${e.getMessage()}"
-                        echo "Console output so far:"
-                        echo consoleOutput
-                        
-                        // Try to read the log file if it exists
-                        if (fileExists(logFile)) {
-                            echo "Analysis log file content:"
-                            sh "cat '${logFile}' || echo 'Could not read log file'"
-                        }
-                        
-                        analysisResult = aiUtil.handleAnalysisFailure(e, "execution")
-                    }
-                    
-                    // Generate quality report
-                    def qualityReport = aiUtil.generateQualityReport(analysisResult)
-                    
-                    // Archive results
-                    try {
-                        if (fileExists(reportFile)) {
-                            archiveArtifacts artifacts: "ai_report_*.json", allowEmptyArchive: true
-                            echo "Report archived successfully"
+                                echo "Error during AI analysis execution: ${e.getMessage()}"
+                                echo 'Console output so far:'
+                                echo consoleOutput
+
+                                // Try to read the log file if it exists
+                                if (fileExists(logFile)) {
+                                    echo 'Analysis log file content:'
+                                    sh "cat '${logFile}' || echo 'Could not read log file'"
+                                }
+
+                                analysisResult = aiUtil.handleAnalysisFailure(e, 'execution')
+                            }
+
+                            // Generate quality report
+                            def qualityReport = aiUtil.generateQualityReport(analysisResult)
+
+                            // Archive results
+                            try {
+                                if (fileExists(reportFile)) {
+                                    archiveArtifacts artifacts: 'ai_report_*.json', allowEmptyArchive: true
+                                    echo 'Report archived successfully'
                         } else {
-                            echo "Warning: Report file not found at ${reportFile}"
-                        }
-                        
-                        if (fileExists(logFile)) {
-                            archiveArtifacts artifacts: "ai_analysis_*.log", allowEmptyArchive: true
-                            echo "Log file archived successfully"
-                        }
+                                    echo "Warning: Report file not found at ${reportFile}"
+                                }
+
+                                if (fileExists(logFile)) {
+                                    archiveArtifacts artifacts: 'ai_analysis_*.log', allowEmptyArchive: true
+                                    echo 'Log file archived successfully'
+                                }
                     } catch (Exception e) {
-                        echo "Warning: Could not archive artifacts: ${e.getMessage()}"
-                    }
-                    
-                    // Evaluate quality gate
-                    if (analysisResult.passed) {
-                        echo "✅ AI Quality Gate PASSED!"
-                        echo "Quality Score: ${analysisResult.qualityScore}/100"
-                        echo "Critical: ${analysisResult.criticalIssues}/${analysisResult.criticalThreshold}"
-                        echo "Major: ${analysisResult.majorIssues}/${analysisResult.majorThreshold}"
-                        echo "Warnings: ${analysisResult.warningIssues}/${analysisResult.warningThreshold}"
-                        
-                        // Set build status to success
-                        currentBuild.result = currentBuild.result ?: 'SUCCESS'
-                        
+                                echo "Warning: Could not archive artifacts: ${e.getMessage()}"
+                            }
+
+                            // Evaluate quality gate
+                            if (analysisResult.passed) {
+                                echo '✅ AI Quality Gate PASSED!'
+                                echo "Quality Score: ${analysisResult.qualityScore}/100"
+                                echo "Critical: ${analysisResult.criticalIssues}/${analysisResult.criticalThreshold}"
+                                echo "Major: ${analysisResult.majorIssues}/${analysisResult.majorThreshold}"
+                                echo "Warnings: ${analysisResult.warningIssues}/${analysisResult.warningThreshold}"
+
+                                // Set build status to success
+                                currentBuild.result = currentBuild.result ?: 'SUCCESS'
                     } else {
-                        echo "❌ AI Quality Gate FAILED!"
-                        echo "Quality Score: ${analysisResult.qualityScore}/100"
-                        echo "Issues found:"
-                        echo "  Critical: ${analysisResult.criticalIssues}/${analysisResult.criticalThreshold} (❌)"
-                        echo "  Major: ${analysisResult.majorIssues}/${analysisResult.majorThreshold} ${analysisResult.majorIssues > analysisResult.majorThreshold ? '(❌)' : '(✅)'}"
-                        echo "  Warnings: ${analysisResult.warningIssues}/${analysisResult.warningThreshold} ${analysisResult.warningIssues > analysisResult.warningThreshold ? '(❌)' : '(✅)'}"
-                        echo "  Minor: ${analysisResult.minorIssues}"
-                        echo "  Info: ${analysisResult.infoIssues}"
-                        
-                        // Determine build result based on severity
-                        if (analysisResult.criticalIssues > 0) {
-                            currentBuild.result = 'FAILURE'
-                            error("Build failed due to critical code quality issues!")
+                                echo '❌ AI Quality Gate FAILED!'
+                                echo "Quality Score: ${analysisResult.qualityScore}/100"
+                                echo 'Issues found:'
+                                echo "  Critical: ${analysisResult.criticalIssues}/${analysisResult.criticalThreshold} (❌)"
+                                echo "  Major: ${analysisResult.majorIssues}/${analysisResult.majorThreshold} ${analysisResult.majorIssues > analysisResult.majorThreshold ? '(❌)' : '(✅)'}"
+                                echo "  Warnings: ${analysisResult.warningIssues}/${analysisResult.warningThreshold} ${analysisResult.warningIssues > analysisResult.warningThreshold ? '(❌)' : '(✅)'}"
+                                echo "  Minor: ${analysisResult.minorIssues}"
+                                echo "  Info: ${analysisResult.infoIssues}"
+
+                                // Determine build result based on severity
+                                if (analysisResult.criticalIssues > 0) {
+                                    currentBuild.result = 'FAILURE'
+                                    error('Build failed due to critical code quality issues!')
                         } else {
-                            currentBuild.result = 'UNSTABLE'
-                            unstable("Build marked unstable due to code quality issues")
+                                    currentBuild.result = 'UNSTABLE'
+                                    unstable('Build marked unstable due to code quality issues')
+                                }
+                            }
+
+                            // Clean up old reports (keep last 5)
+                            aiUtil.cleanupOldReports("${env.WORKSPACE}", 5)
+                        }
+            } catch (Exception e) {
+                        echo "Fatal error in AI Code Analysis stage: ${e.getMessage()}"
+                        echo 'Stack trace:'
+                        e.printStackTrace()
+
+                        currentBuild.result = 'UNSTABLE'
+                        unstable("AI Code Analysis failed with error: ${e.getMessage()}")
+                    }
+                }
+            }
+
+            post {
+                always {
+                    script {
+                        echo 'AI Code Analysis stage completed'
+
+                        // Try to publish any reports that were generated
+                        try {
+                            if (fileExists('ai_report_*.json')) {
+                                echo 'Found AI analysis reports to archive'
+                                archiveArtifacts artifacts: 'ai_report_*.json', allowEmptyArchive: true
+                            }
+
+                            if (fileExists('ai_analysis_*.log')) {
+                                echo 'Found AI analysis logs to archive'
+                                archiveArtifacts artifacts: 'ai_analysis_*.log', allowEmptyArchive: true
+                            }
+                } catch (Exception e) {
+                            echo "Warning: Could not archive artifacts in post section: ${e.getMessage()}"
                         }
                     }
-                    
-                    // Clean up old reports (keep last 5)
-                    aiUtil.cleanupOldReports("${env.WORKSPACE}", 5)
                 }
-                
-            } catch (Exception e) {
-                echo "Fatal error in AI Code Analysis stage: ${e.getMessage()}"
-                echo "Stack trace:"
-                e.printStackTrace()
-                
-                currentBuild.result = 'UNSTABLE'
-                unstable("AI Code Analysis failed with error: ${e.getMessage()}")
-            }
-        }
-    }
-    
-    post {
-        always {
-            script {
-                echo 'AI Code Analysis stage completed'
-                
-                // Try to publish any reports that were generated
-                try {
-                    if (fileExists('ai_report_*.json')) {
-                        echo "Found AI analysis reports to archive"
-                        archiveArtifacts artifacts: 'ai_report_*.json', allowEmptyArchive: true
-                    }
-                    
-                    if (fileExists('ai_analysis_*.log')) {
-                        echo "Found AI analysis logs to archive"
-                        archiveArtifacts artifacts: 'ai_analysis_*.log', allowEmptyArchive: true
-                    }
-                } catch (Exception e) {
-                    echo "Warning: Could not archive artifacts in post section: ${e.getMessage()}"
+
+                success {
+                    echo '✅ AI Code Analysis completed successfully'
                 }
-            }
-        }
-        
-        success {
-            echo '✅ AI Code Analysis completed successfully'
-        }
-        
-        unstable {
-            echo '⚠️  AI Code Analysis completed with warnings'
-        }
-        
-        failure {
-            echo '❌ AI Code Analysis failed'
-        }
-        
-        cleanup {
-            script {
-                // Optional: Clean up temporary files older than 7 days
-                try {
-                    sh '''
+
+                unstable {
+                    echo '⚠️  AI Code Analysis completed with warnings'
+                }
+
+                failure {
+                    echo '❌ AI Code Analysis failed'
+                }
+
+                cleanup {
+                    script {
+                        // Optional: Clean up temporary files older than 7 days
+                        try {
+                            sh '''
                         find "${WORKSPACE}" -name "ai_report_*.json" -mtime +7 -delete 2>/dev/null || true
                         find "${WORKSPACE}" -name "ai_analysis_*.log" -mtime +7 -delete 2>/dev/null || true
                     '''
-                    echo "Cleaned up old AI analysis files"
+                            echo 'Cleaned up old AI analysis files'
                 } catch (Exception e) {
-                    echo "Note: Could not clean up old files: ${e.getMessage()}"
+                            echo "Note: Could not clean up old files: ${e.getMessage()}"
+                        }
+                    }
                 }
             }
         }
-    }
-}
-
 
         stage('Static Analysis') {
             steps {
-                stageStaticAnalysis()
+                stageStaticAnalysis('test')
             }
         }
     }
