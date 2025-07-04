@@ -437,8 +437,7 @@ class GitLibrary {
     static final Closure LfsFilesMissingFromGitIndex = {
         [
             script: '''
-            git lfs ls-files | \\
-            awk '$2 == "-" {print $3}'
+            git lfs ls-files | awk '$2 == "-" {print $3}'
             '''.stripIndent().trim(),
             label: 'List Git LFS files that are missing from Git index',
             returnStdout: true

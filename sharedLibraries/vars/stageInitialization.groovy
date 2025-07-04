@@ -50,6 +50,10 @@ def call() {
             logger.stepInfo("PR_STATE: ${env.PR_STATE}")
         }
 
+        if (!env.PR_BRANCH || env.PR_BRANCH == 'main') {
+            error("❌ PR_BRANCH is '${env.PR_BRANCH}', pipeline is not allowed to proceed.")
+        }
+
         // Set up environment variables for report path
         assignReportPath()
 

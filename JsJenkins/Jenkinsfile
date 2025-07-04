@@ -1,7 +1,7 @@
 def generalUtil
 def jsUtil
 
-@Library('global-trusted-shared-library@main') _
+@Library('global-trusted-shared-library@Temporary-Branch') _
 
 import resource.Status
 
@@ -76,49 +76,18 @@ pipeline {
                 stageProjectPrepare()
             }
         }
-        stage('Prepare WORKSPACE') {
-            steps {
-                dir("${PROJECT_DIR}") {
-                    //send 'In Progress' status to Bitbucket
-                    script {
-                        // print jenkins env configurations
-                        sh 'env'
-
-                        // Load the necessary packages
-                        generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
-                        jsUtil = load("${env.WORKSPACE}/groovy/jsHelper.groovy")
-
-                        if (generalUtil.isBranchUpToDateWithRemote(PR_BRANCH)) {
-                            echo 'Current branch is up-to-date with origin/${destinationBranch}. Aborting pipeline.'
-                            currentBuild.result = Status.BUILD_STATUS.ABORTED
-                            error('Branch is up to date, no changes.')
-                        }
-
-                        COMMIT_HASH = generalUtil.getFullCommitHash(env.WORKSPACE, PR_BRANCH, PR_COMMIT)
-
-                        echo 'initialize environment'
-                        generalUtil.initializeEnvironment(env.WORKSPACE, COMMIT_HASH, PR_BRANCH)
-
-                        echo 'clone Or Update Repo'
-                        generalUtil.cloneOrUpdateRepo(PROJECT_TYPE, env.WORKSPACE, PROJECT_DIR, REPO_SSH, PR_BRANCH)
-
-                        echo 'merge Branch If Needed'
-                        generalUtil.mergeBranchIfNeeded()
-
-                        // Save directories pipeline is going to test. unique to JS pipeline
-                        echo 'find Testing Dirs'
-                        env.TEST_DIRECTORIES = jsUtil.findTestingDirs("${env.WORKSPACE}/${PROJECT_TYPE}")
-                        echo "Testing directories: ${env.TEST_DIRECTORIES}"
-                    }
-                }
-            }
-        }
         stage('Install Dependencies') {
             steps {
                 script {
                     //MUST USE BAT for npm commands, otherwise jenkins tries to use WSL for a linux distro
                     echo 'Dependencies step'
                     echo 'Check NPM'
+
+                    jsUtil = load("${env.WORKSPACE}/groovy/jsHelper.groovy")
+
+                    echo 'find Testing Dirs'
+                    env.TEST_DIRECTORIES = jsUtil.findTestingDirs("${env.WORKSPACE}/${PROJECT_TYPE}")
+                    echo "Testing directories: ${env.TEST_DIRECTORIES}"
 
                     jsUtil.checkNodeVersion()
 
@@ -183,150 +152,120 @@ pipeline {
                         }
                     }
 
-                    // groovylint-disable-next-line DuplicateStringLiteral
+                // groovylint-disable-next-line DuplicateStringLiteral
                 }
 
-                script {
-                    skipMessage = 'Skip report sending process...'
-                    echo 'Publish test results html to dlx-webhost server...'
-                    generalUtil.publishTestResultsHtmlToWebServer(
-                        FOLDER_NAME, TICKET_NUMBER,
-                        "${PROJECT_DIR}/${params.SERVER_SOURCE_FOLDER}/coverage/${params.SERVER_SOURCE_FOLDER}/lcov-report",
-                        "${params.SERVER_SOURCE_FOLDER}")
-                    generalUtil.publishTestResultsHtmlToWebServer(
-                        FOLDER_NAME, TICKET_NUMBER,
-                        "${PROJECT_DIR}/${params.CLIENT_SOURCE_FOLDER}/coverage/${params.CLIENT_SOURCE_FOLDER}/lcov-report",
-                        "${params.CLIENT_SOURCE_FOLDER}")
+                // script {
+                //     skipMessage = 'Skip report sending process...'
+                //     echo 'Publish test results html to dlx-webhost server...'
 
-                    echo 'Retrieve file paths of test summary JSON files'
-                    final String COVERAGE_SUMMARY_FILE_NAME = 'coverage-summary.json'
-                    final String TEST_SUMMARY_FILE_NAME = 'test-results.json'
+                //     generalUtil = load("${env.WORKSPACE}/groovy/generalHelper.groovy")
 
-                    // Processing the sending Bitbucket Coverage report
-                    // Check whether project has a server-side codes or not
-                    if (params.SERVER_SOURCE_FOLDER?.trim()) {
-                        // Retrive paths of server-side test summary files
-                        Map serverTestSummaryDirs = jsUtil.retrieveReportSummaryDirs(
-                            "${env.PROJECT_DIR}/${params.SERVER_SOURCE_FOLDER?.trim() ?: ''}",
-                            COVERAGE_SUMMARY_FILE_NAME,
-                            TEST_SUMMARY_FILE_NAME
-                        )
+                //     generalUtil.publishTestResultsHtmlToWebServer(
+                //         FOLDER_NAME, TICKET_NUMBER,
+                //         "${PROJECT_DIR}/${params.SERVER_SOURCE_FOLDER}/coverage/${params.SERVER_SOURCE_FOLDER}/lcov-report",
+                //         "${params.SERVER_SOURCE_FOLDER}")
+                //     generalUtil.publishTestResultsHtmlToWebServer(
+                //         FOLDER_NAME, TICKET_NUMBER,
+                //         "${PROJECT_DIR}/${params.CLIENT_SOURCE_FOLDER}/coverage/${params.CLIENT_SOURCE_FOLDER}/lcov-report",
+                //         "${params.CLIENT_SOURCE_FOLDER}")
 
-                        // Check the return value
-                        // groovylint-disable-next-line InvertedIfElse
-                        if (!serverTestSummaryDirs.isEmpty()) {
-                            /* groovylint-disable DuplicateStringLiteral */
-                            echo 'Server-side summary files are founded.'
-                            echo "Coverage Summary Path: ${serverTestSummaryDirs['coverageSummaryDir']}"
-                            echo "Test Summary Path: ${serverTestSummaryDirs['testSummaryDir']}"
+                //     echo 'Retrieve file paths of test summary JSON files'
+                //     final String COVERAGE_SUMMARY_FILE_NAME = 'coverage-summary.json'
+                //     final String TEST_SUMMARY_FILE_NAME = 'test-results.json'
 
-                            echo 'Send the server-side coverage report to Bitbucket'
-                            String cmdArgs =
-                                " ${COMMIT_HASH}" +
-                                " ${params.SERVER_SOURCE_FOLDER}" +
-                                " ${serverTestSummaryDirs['coverageSummaryDir']}" +
-                                " ${serverTestSummaryDirs['testSummaryDir']}"
+                //     // Processing the sending Bitbucket Coverage report
+                //     // Check whether project has a server-side codes or not
+                //     if (params.SERVER_SOURCE_FOLDER?.trim()) {
+                //         // Retrive paths of server-side test summary files
+                //         Map serverTestSummaryDirs = jsUtil.retrieveReportSummaryDirs(
+                //             "${env.PROJECT_DIR}/${params.SERVER_SOURCE_FOLDER?.trim() ?: ''}",
+                //             COVERAGE_SUMMARY_FILE_NAME,
+                //             TEST_SUMMARY_FILE_NAME
+                //         )
 
-                            // Pass '--debug' flag to create_bitbucket_coverage_report.py when a developer enable 'DEBUG_MODE'
-                            if ((params.DEBUG_MODE ?: '').toUpperCase() == 'Y') {
-                                cmdArgs += ' --debug'
-                                echo "cmdArgs: ${cmdArgs}"
-                            }
+                //         // Check the return value
+                //         // groovylint-disable-next-line InvertedIfElse
+                //         if (!serverTestSummaryDirs.isEmpty()) {
+                //             /* groovylint-disable DuplicateStringLiteral */
+                //             echo 'Server-side summary files are founded.'
+                //             echo "Coverage Summary Path: ${serverTestSummaryDirs['coverageSummaryDir']}"
+                //             echo "Test Summary Path: ${serverTestSummaryDirs['testSummaryDir']}"
 
-                            sh " python python/create_bitbucket_coverage_report.py ${cmdArgs}"
-                            /* groovylint-enable DuplicateStringLiteral */
-                        }
-                        else {
-                            echo 'Server-side summary files are not founded.'
-                            echo skipMessage
-                        }
-                    }
-                    else {
-                        echo 'params.SERVER_SOURCE_FOLDER is not founded...'
-                        echo skipMessage
-                    }
+                //             echo 'Send the server-side coverage report to Bitbucket'
+                //             String cmdArgs =
+                //                 " ${env.PR_COMMIT}" +
+                //                 " ${params.SERVER_SOURCE_FOLDER}" +
+                //                 " ${serverTestSummaryDirs['coverageSummaryDir']}" +
+                //                 " ${serverTestSummaryDirs['testSummaryDir']}"
 
-                    // Check whether project has a client-side codes or not
-                    if (params.CLIENT_SOURCE_FOLDER?.trim()) {
-                        // Retrive paths of server-side test summary files
-                        Map clientTestSummaryDirs = jsUtil.retrieveReportSummaryDirs(
-                            "${env.PROJECT_DIR}/${params.CLIENT_SOURCE_FOLDER?.trim() ?: ''}",
-                            COVERAGE_SUMMARY_FILE_NAME,
-                            TEST_SUMMARY_FILE_NAME
-                        )
+                //             // Pass '--debug' flag to create_bitbucket_coverage_report.py when a developer enable 'DEBUG_MODE'
+                //             if ((params.DEBUG_MODE ?: '').toUpperCase() == 'Y') {
+                //                 cmdArgs += ' --debug'
+                //                 echo "cmdArgs: ${cmdArgs}"
+                //             }
 
-                        // Check the return value
-                        // groovylint-disable-next-line InvertedIfElse
-                        if (!clientTestSummaryDirs.isEmpty()) {
-                            /* groovylint-disable DuplicateStringLiteral */
-                            echo 'Client-side summary files are founded.'
-                            echo "Coverage Summary Path: ${clientTestSummaryDirs['coverageSummaryDir']}"
-                            echo "Test Summary Path: ${clientTestSummaryDirs['testSummaryDir']}"
+                //             sh " python python/create_bitbucket_coverage_report.py ${cmdArgs}"
+                //             /* groovylint-enable DuplicateStringLiteral */
+                //         }
+                //         else {
+                //             echo 'Server-side summary files are not founded.'
+                //             echo skipMessage
+                //         }
+                //     }
+                //     else {
+                //         echo 'params.SERVER_SOURCE_FOLDER is not founded...'
+                //         echo skipMessage
+                //     }
 
-                            String cmdArgs =
-                                " ${COMMIT_HASH}" +
-                                " ${params.CLIENT_SOURCE_FOLDER}" +
-                                " ${clientTestSummaryDirs['coverageSummaryDir']}" +
-                                " ${clientTestSummaryDirs['testSummaryDir']}"
+                //     // Check whether project has a client-side codes or not
+                //     if (params.CLIENT_SOURCE_FOLDER?.trim()) {
+                //         // Retrive paths of server-side test summary files
+                //         Map clientTestSummaryDirs = jsUtil.retrieveReportSummaryDirs(
+                //             "${env.PROJECT_DIR}/${params.CLIENT_SOURCE_FOLDER?.trim() ?: ''}",
+                //             COVERAGE_SUMMARY_FILE_NAME,
+                //             TEST_SUMMARY_FILE_NAME
+                //         )
 
-                            // Pass '--debug' flag to create_bitbucket_coverage_report.py when a developer enable 'DEBUG_MODE'
-                            if ((params.DEBUG_MODE ?: '').toUpperCase() == 'Y') {
-                                cmdArgs += ' --debug'
-                                echo "cmdArgs: ${cmdArgs}"
-                            }
+                //         // Check the return value
+                //         // groovylint-disable-next-line InvertedIfElse
+                //         if (!clientTestSummaryDirs.isEmpty()) {
+                //             /* groovylint-disable DuplicateStringLiteral */
+                //             echo 'Client-side summary files are founded.'
+                //             echo "Coverage Summary Path: ${clientTestSummaryDirs['coverageSummaryDir']}"
+                //             echo "Test Summary Path: ${clientTestSummaryDirs['testSummaryDir']}"
 
-                            sh " python python/create_bitbucket_coverage_report.py ${cmdArgs}"
-                            /* groovylint-enable DuplicateStringLiteral */
-                        }
-                        else {
-                            echo 'Client-side summary files are not founded.'
-                            echo skipMessage
-                        }
-                    }
-                    else {
-                        echo 'params.CLIENT_SOURCE_FOLDER is not founded...'
-                        echo skipMessage
-                    }
-                }
+                //             String cmdArgs =
+                //                 " ${env.PR_COMMIT}" +
+                //                 " ${params.CLIENT_SOURCE_FOLDER}" +
+                //                 " ${clientTestSummaryDirs['coverageSummaryDir']}" +
+                //                 " ${clientTestSummaryDirs['testSummaryDir']}"
+
+                //             // Pass '--debug' flag to create_bitbucket_coverage_report.py when a developer enable 'DEBUG_MODE'
+                //             if ((params.DEBUG_MODE ?: '').toUpperCase() == 'Y') {
+                //                 cmdArgs += ' --debug'
+                //                 echo "cmdArgs: ${cmdArgs}"
+                //             }
+
+                //             sh " python python/create_bitbucket_coverage_report.py ${cmdArgs}"
+                //             /* groovylint-enable DuplicateStringLiteral */
+                //         }
+                //         else {
+                //             echo 'Client-side summary files are not founded.'
+                //             echo skipMessage
+                //         }
+                //     }
+                //     else {
+                //         echo 'params.CLIENT_SOURCE_FOLDER is not founded...'
+                //         echo skipMessage
+                //     }
+                // }
             }
         }
         // Runs static code analysis using SonarQube installed in Jenkins virtual machine.
         stage('Static Analysis') {
             steps {
-                dir("${PROJECT_DIR}") {
-                    script {
-                        pwd()
-                        String scannerHome = tool SONARQUBE_SCANNER
-                        echo "SonarQube scanner located at: ${scannerHome}"
-
-                        withSonarQubeEnv(SONARQUBE_SERVER) {
-                            String sonarCommand = "\"${scannerHome}/bin/sonar-scanner\" " +
-                                                "\"-Dsonar.projectKey=${env.SONAR_PROJECT_KEY}\" " +
-                                                '\"-Dsonar.host.url=http://localhost:9000/sonarqube\" ' +
-                                                '\"-Dsonar.sources=.\" '  +
-                                                '\"-Dsonar.python.version=3.10\"'
-
-                            echo "Executing SonarQube scanner with command: ${sonarCommand}"
-                            sh sonarCommand
-                        }
-                    }
-                }
-                withCredentials([string(credentialsId: 'SonarQube', variable: 'SONAR_QUBE_AUTH_TOKEN')]) {
-                    script {
-                        Map status = generalUtil.checkQualityGateStatus(SONAR_PROJECT_KEY , env.SONAR_QUBE_AUTH_TOKEN)
-
-                        catchError(stageResult: Status.STAGE_STATUS.FAILURE) {
-                            final String STATUS_OK = 'OK'
-
-                            if ((status.entireCodeStatus != STATUS_OK) || (status.newCodeStatus != STATUS_OK)) {
-                                echo "Entire Code Status: ${status.entireCodeStatus}, New Code Status: ${status.newCodeStatus}"
-                                echo 'Quality gate failed!'
-                            } else {
-                                echo 'Quality gate passed!'
-                            }
-                        }
-                    }
-                }
+                stageStaticAnalysis('test')
             }
         }
     }
@@ -342,17 +281,17 @@ pipeline {
         }
         success {
             script {
-                generalUtil.sendBuildStatus(env.WORKSPACE, 'SUCCESSFUL', COMMIT_HASH, false)
+                generalUtil.sendBuildStatus(env.WORKSPACE, 'SUCCESSFUL', env.PR_COMMIT, false)
             }
         }
         failure {
             script {
-                generalUtil.sendBuildStatus(env.WORKSPACE, 'FAILED', COMMIT_HASH, false)
+                generalUtil.sendBuildStatus(env.WORKSPACE, 'FAILED', env.PR_COMMIT, false)
             }
         }
         aborted {
             script {
-                generalUtil.sendBuildStatus(env.WORKSPACE, 'STOPPED', COMMIT_HASH, false)
+                generalUtil.sendBuildStatus(env.WORKSPACE, 'STOPPED', env.PR_COMMIT, false)
             }
         }
     }

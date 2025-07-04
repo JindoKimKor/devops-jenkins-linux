@@ -84,7 +84,8 @@ def call(String stageName) {
             playMode()
         } else if (stageName == 'Coverage') {
             coverage()
-            sendTestReports()
+            // Commented out regarding report/webgl server deleted
+            // sendTestReports()
         } else if (stageName == 'Webgl') {
             shellScriptHelper(ShellLibrary.CopyWebGLBuilder, [env.PROJECT_DIR])
 

@@ -210,7 +210,9 @@ class ShellLibrary {
         String sonarVerbose,
         String sonarLangPatternsGroovy,
         String sonarExclusions,
-        String sonarPythonVersion ->
+        String sonarPythonVersion,
+        String sonarTests,
+        String sonarTestInclusions ->
         [
             script: """
             ${scannerLauncher} \
@@ -221,10 +223,29 @@ class ShellLibrary {
             -Dsonar.verbose=${sonarVerbose} \
             -Dsonar.lang.patterns.grvy="${sonarLangPatternsGroovy}" \
             -Dsonar.exclusions="${sonarExclusions}" \
-            -Dsonar.python.version=${sonarPythonVersion}
+            -Dsonar.python.version=${sonarPythonVersion} \
+            -Dsonar.tests=${sonarTests} \
+            -Dsonar.test.inclusions=${sonarTestInclusions}
             """.stripIndent().trim(),
             returnStatus: true,
             label: 'Sonarqube scanner'
+        ]
+    }
+
+    static final Closure UploadWebGLBuildToWebStorageContainer = { 
+        String destinationPath,
+        String sourceDir ->
+        [
+            script: """
+                az storage blob upload-batch \
+                --account-name devopstempblob \
+                --destination '\$web' \
+                --destination-path '${destinationPath}' \
+                --source '${sourceDir}' \
+                --overwrite true
+            """.stripIndent().trim(),
+            returnStatus: true,
+            label: 'Upload WebGL build to static website container'
         ]
     }
 

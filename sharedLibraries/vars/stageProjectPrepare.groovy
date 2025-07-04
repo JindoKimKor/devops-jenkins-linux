@@ -118,7 +118,7 @@ def synchronizeWithDefaultBranch() {
 
         int isRemoteBranchAncestorOfHead = shellScriptHelper(GitLibrary.CheckIsRemoteBranchAncestor, [defaultBranch])
         if (isRemoteBranchAncestorOfHead != 0) {
-            logger.stepError("The ${env.PR_BRANCH} branch is not up-to-date with the ${defaultBranch} branch.")
+            logger.stepWarning("The ${env.PR_BRANCH} branch is not up-to-date with the ${defaultBranch} branch.")
         //TODO: Sending a message to Bitbucket about this issue.
         }
 
@@ -166,16 +166,17 @@ def call() {
             synchronizeWithDefaultBranch()
         }
 
-        String missingFiles = shellScriptHelper(GitLibrary.LfsFilesMissingFromGitIndex)
-        if (!missingFiles.trim().isEmpty()) {
-            int lfsFetchAndCheckoutStatus = shellScriptHelper(GitLibrary.LfsFetchAndCheckout)
-            if (lfsFetchAndCheckoutStatus != 0) {
-                logger.stepError('LFS fetch/checkout may have failed')
+        dir(env.PROJECT_DIR) {
+            String missingFiles = shellScriptHelper(GitLibrary.LfsFilesMissingFromGitIndex)
+            if (!missingFiles.trim().isEmpty()) {
+                int lfsFetchAndCheckoutStatus = shellScriptHelper(GitLibrary.LfsFetchAndCheckout)
+                if (lfsFetchAndCheckoutStatus != 0) {
+                    logger.stepError('LFS fetch/checkout may have failed')
             } else {
-                logger.stepInfo('LFS fetch/checkout completed successfully')
+                    logger.stepInfo('LFS fetch/checkout completed successfully')
+                }
             }
         }
-
         if (env.PROJECT_TYPE == 'Unity_Project') {
             runUnityPrepStage()
         }

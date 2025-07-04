@@ -17,6 +17,14 @@ def sendBuildResults() {
 def call() {
     script {
         shellScriptHelper(
+            ShellLibrary.UploadWebGLBuildToWebStorageContainer,
+            [
+                "${env.PR_PROJECT}/${env.PR_BRANCH}",
+                "${env.PROJECT_DIR}/Builds"
+            ]
+        )
+
+        shellScriptHelper(
             ShellLibrary.CreateBitbucketBuildReport,
             [
                 env.WORKSPACE,
@@ -26,6 +34,6 @@ def call() {
             ]
         )
 
-        sendBuildResults()
+    // sendBuildResults()
     }
 }

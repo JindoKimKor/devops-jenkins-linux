@@ -1,4 +1,4 @@
-@Library('global-trusted-shared-library@main') _
+@Library('global-trusted-shared-library@Temporary-Branch') _
 
 import resource.Status
 import utils.GitLibrary
